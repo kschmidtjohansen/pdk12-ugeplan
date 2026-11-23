@@ -21,7 +21,12 @@ Der er sket meget i PolyPlan de seneste 14 dage. Her er de vigtigste ændringer:
 **Notifikationer**
 - Læste fridagsansøgninger og bemandingsvarsler genoprettes ikke længere som nye ulæste beskeder ved genindlæsning. Nye hændelser giver fortsat nye beskeder.
 
-**3D-scanninger**
+**3D-scanninger – hvorfor vi har bygget det**
+Vi har lavet vores eget 3D-modul i PolyPlan for at fjerne udgifterne til Floorfy og give en hurtigere ekspedition: rundvisninger oprettes, måles og deles med forsikringen direkte fra PolyPlan, uden et ekstra system og ekstra licenser.
+
+Målet på sigt er, at vi kan bruge LiDAR-scanning, så teknikeren kun skal have én enhed med ude på skaden, og at scanningerne kan tale sammen med plantegningerne fra Encircle. Så langt er vi ikke endnu – det er retningen, og det nuværende modul er fundamentet for det.
+
+**3D-scanninger – nyt de seneste 14 dage**
 - 3D-scanninger bruger PolyPlans login, menu og visuelle udtryk. Afdeling kan skiftes direkte i 3D mellem de afdelinger, man har adgang til; IT Support har adgang til alle afdelinger, og vagtpartnere kan skifte mellem deres rundvisninger.
 - Indstillinger ligger i en selvstændig 3D-fane under Admin for IT Support.
 - Vægflader, vinduer og inventar kan måles i højde, bredde og areal. Sokkel-/gulvreferencen genbruges på det samme billede og kan nulstilles med “Skift væg”. Målinger fra 360-billeder er skøn og bør kontrolleres mod kendte mål.
