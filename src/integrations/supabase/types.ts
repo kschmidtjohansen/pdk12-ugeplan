@@ -1106,6 +1106,44 @@ export type Database = {
           },
         ]
       }
+      p360_link_views: {
+        Row: {
+          device: string
+          id: string
+          opened_at: string
+          rooms: number
+          seconds: number
+          seen_at: string
+          token: string
+        }
+        Insert: {
+          device?: string
+          id?: string
+          opened_at?: string
+          rooms?: number
+          seconds?: number
+          seen_at?: string
+          token: string
+        }
+        Update: {
+          device?: string
+          id?: string
+          opened_at?: string
+          rooms?: number
+          seconds?: number
+          seen_at?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "p360_link_views_token_fkey"
+            columns: ["token"]
+            isOneToOne: false
+            referencedRelation: "p360_links"
+            referencedColumns: ["token"]
+          },
+        ]
+      }
       p360_links: {
         Row: {
           created_at: string
@@ -2074,6 +2112,13 @@ export type Database = {
       emergency_log_cleanup: { Args: never; Returns: Json }
       enhanced_security_monitor: { Args: never; Returns: Json }
       ensure_logs_rls_consistency: { Args: never; Returns: string }
+      estimate_drive: {
+        Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
+        Returns: {
+          distance_km: number
+          duration_min: number
+        }[]
+      }
       example_function: { Args: never; Returns: Json }
       final_database_optimization: { Args: never; Returns: Json }
       generate_database_summary: { Args: never; Returns: Json }
@@ -2240,6 +2285,15 @@ export type Database = {
         }[]
       }
       get_enhanced_system_metrics: { Args: never; Returns: Json }
+      get_my_day_drive_estimates: {
+        Args: { p_date?: string }
+        Returns: {
+          assignment_id: string
+          distance_km: number
+          duration_min: number
+          from_assignment_id: string
+        }[]
+      }
       get_profile_detailed: {
         Args: { profile_user_id: string }
         Returns: {
