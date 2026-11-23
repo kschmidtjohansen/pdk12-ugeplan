@@ -90,6 +90,8 @@ serve(async (req) => {
     let reason: Reason = "approved_vacation";
     let vacationId: string | null = null;
     let vacationDeptId: string | null = null;
+    // null = unrestricted (super_admin); otherwise only these departments' assignments are touched
+    let allowedDeptIds: Set<string> | null = null;
 
     if (body.vacationId) {
       const { data: vacation, error: vacErr } = await admin
@@ -137,6 +139,7 @@ serve(async (req) => {
         .from("user_roles").select("role").eq("user_id", callerId);
       const roles = (roleRows || []).map((r: { role: string }) => r.role);
       let allowed = roles.includes("super_admin");
+      const scopedDepts = new Set<string>();
       if (!allowed && (roles.includes("administrator") || roles.includes("skadeleder"))) {
         const [{ data: callerAccess }, { data: targetAccess }, { data: targetProfile }] = await Promise.all([
           admin.from("user_access").select("department_id").eq("user_id", callerId),
@@ -147,14 +150,20 @@ serve(async (req) => {
         const targetDepts = (targetAccess || []).map((r: { department_id: string }) => r.department_id);
         const home = (targetProfile as { home_department_id?: string } | null)?.home_department_id;
         if (home) targetDepts.push(home);
-        allowed = targetDepts.some((d) => callerDepts.has(d));
+        const shared = targetDepts.filter((d) => callerDepts.has(d));
+        shared.forEach((d) => scopedDepts.add(d));
+        allowed = shared.length > 0;
       }
       // Approvers with the approve_vacations permission (role or personal grant)
       // may clean up after approving a vacation in a department they can access.
       if (!allowed && reason === "approved_vacation" && vacationDeptId) {
         const { data: canReview } = await userClient.rpc("can_review_vacations", { _department_id: vacationDeptId });
-        allowed = canReview === true;
+        if (canReview === true) {
+          scopedDepts.add(vacationDeptId);
+          allowed = true;
+        }
       }
+      if (!roles.includes("super_admin")) allowedDeptIds = scopedDepts;
       if (!allowed) {
         return new Response(
           JSON.stringify({ error: "Forbidden" }),
@@ -178,7 +187,7 @@ serve(async (req) => {
     const { data: aeRows, error: aeErr } = await admin
       .from("assignments_employees")
       .select(
-        "assignment_id, user_id, assignments!inner(id, assignment_date, from_time, to_time, title, case_number, responsible_user_id, published)",
+        "assignment_id, user_id, assignments!inner(id, assignment_date, from_time, to_time, title, case_number, responsible_user_id, published, department_id)",
       )
       .eq("user_id", userId)
       .gte("assignments.assignment_date", startDate)
@@ -188,7 +197,7 @@ serve(async (req) => {
     // 2) responsible rows
     const { data: respRows, error: respErr } = await admin
       .from("assignments")
-      .select("id, assignment_date, from_time, to_time, title, case_number, responsible_user_id, published")
+      .select("id, assignment_date, from_time, to_time, title, case_number, responsible_user_id, published, department_id")
       .eq("responsible_user_id", userId)
       .gte("assignment_date", startDate)
       .lte("assignment_date", endDate);
@@ -197,8 +206,10 @@ serve(async (req) => {
     const overlaps = (a: any) =>
       !isPartial || timesOverlap(partialStartTime, partialEndTime, a.from_time, a.to_time);
 
-    const aeToDelete = (aeRows || []).filter((r: any) => overlaps(r.assignments));
-    const respToClear = (respRows || []).filter((r: any) => overlaps(r));
+    const inScope = (a: any) =>
+      allowedDeptIds === null || (!!a?.department_id && allowedDeptIds.has(a.department_id));
+    const aeToDelete = (aeRows || []).filter((r: any) => inScope(r.assignments) && overlaps(r.assignments));
+    const respToClear = (respRows || []).filter((r: any) => inScope(r) && overlaps(r));
 
     log(`Found ${aeToDelete.length} ae rows and ${respToClear.length} resp rows`);
 

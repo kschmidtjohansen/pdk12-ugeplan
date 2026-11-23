@@ -157,6 +157,21 @@ serve(async (req) => {
     const roles: string[] = Array.isArray(body.roles) && body.roles.length > 0
       ? body.roles
       : (role ? [role] : []);
+
+    const VALID_ROLES = ['administrator', 'skadeleder', 'servicemedarbejder', 'vikar', 'super_admin', 'fugttekniker'];
+    if (roles.some((r) => typeof r !== 'string' || !VALID_ROLES.includes(r))) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid role' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const callerIsSuperAdmin = roleRows.some((r: { role: string }) => r.role === 'super_admin');
+    if (roles.includes('super_admin') && !callerIsSuperAdmin) {
+      return new Response(
+        JSON.stringify({ error: 'Only IT Support can assign this role' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     
     const isTemporary = userData?.is_temporary || false;
 
