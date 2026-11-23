@@ -1,9 +1,20 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const SECRET_KEY = envKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const SERVICE_ROLE_KEY = SECRET_KEY;
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
@@ -59,8 +70,6 @@ async function getAccessibleDepartments(userId: string) {
 
 /** Demo login accounts are never real employees and must never be notified. */
 const DEMO_EMAILS = new Set(['test@polygongroup.com']);
-
-
 
 /** Shared recipient resolution so preview and send can never drift apart. */
 async function resolveRecipients(
@@ -134,9 +143,6 @@ function parseUserIds(value: unknown): string[] {
     ? value.filter((v: unknown) => typeof v === 'string' && UUID_RE.test(v)).slice(0, 500)
     : [];
 }
-
-
-
 
 async function generateNotification(rawText: string, audience: string) {
   const key = Deno.env.get('LOVABLE_API_KEY');
@@ -214,7 +220,6 @@ async function generateNotification(rawText: string, audience: string) {
   return { title, message };
 }
 
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -291,7 +296,6 @@ Deno.serve(async (req) => {
       }
 
       const recipients = await resolveRecipients(departmentId, targetRoles, actor.id, userIds);
-
 
       if (recipients.size === 0) return json({ ok: true, recipients: 0 });
 

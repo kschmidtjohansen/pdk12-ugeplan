@@ -2,8 +2,20 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const SECRET_KEY = envKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
+
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const SERVICE_ROLE_KEY = SECRET_KEY;
 const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY')!;
 const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY')!;
 const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:support@pdk12.dk';
@@ -120,7 +132,6 @@ async function recordDelivery(
   }
 }
 
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -189,7 +200,6 @@ Deno.serve(async (req) => {
           : 'failed';
 
       await recordDelivery(notification.id, campaignId, status, attempts, result.lastError ?? null);
-
 
       return new Response(JSON.stringify({ ok: true, ...result }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

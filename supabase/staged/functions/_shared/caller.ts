@@ -4,6 +4,18 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const SECRET_KEY = envKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
+
 export type Caller = { id: string; roles: string[]; deptIds: string[] };
 
 export function json(status: number, body: unknown): Response {
@@ -15,7 +27,7 @@ export function json(status: number, body: unknown): Response {
 
 export function serviceClient(): SupabaseClient {
   const url = Deno.env.get('SUPABASE_URL');
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const key = SECRET_KEY;
   if (!url || !key) throw new Error('server_misconfigured');
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

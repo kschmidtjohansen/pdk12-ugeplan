@@ -1,5 +1,18 @@
 // Address lookups via Datafordeleren (DAR GraphQL). DAWA was shut down (410 Gone).
 // Responses keep the old DAWA-compatible shape so the frontend stays unchanged.
+// Kun for indloggede brugere: kaldet skal have brugerens session-token, ellers 401 (beskytter Datafordeler-kvoten).
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// Supabase-nøgler: den nye publishable-nøgle bruges først; den gamle anon kun som reserve, indtil den slås fra.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const PUBLISHABLE_KEY = envKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -137,8 +150,17 @@ async function searchAddresses(text: string, limit: number, mode: 'startsWith' |
   });
 }
 
+const isSignedIn = async (req: Request): Promise<boolean> => {
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+  if (!token || token.startsWith('sb_')) return false;
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await sb.auth.getUser(token);
+  return !error && !!data?.user;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  if (!(await isSignedIn(req))) return json({ error: 'unauthorized' }, 401);
   const url = new URL(req.url);
 
   // Route 1: full address -> coordinates

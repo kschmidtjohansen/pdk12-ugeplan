@@ -1,3 +1,4 @@
+import { fetchAsUser, functionUrl } from '@/lib/functionsFetch';
 import { useState, useEffect, useRef } from 'react';
 
 export interface DawaSuggestion {
@@ -37,12 +38,9 @@ export const useDawaAutocomplete = (query: string) => {
       abortRef.current = new AbortController();
 
       try {
-        const res = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dawa-proxy?q=${encodeURIComponent(query.trim())}`,
-          { signal: abortRef.current.signal }
-        );
+        const res = await fetchAsUser(functionUrl('dawa-proxy', { q: query.trim() }), { signal: abortRef.current.signal });
 
-        if (!res.ok) {
+        if (!res?.ok) {
           setSuggestions([]);
           return;
         }

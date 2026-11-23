@@ -1,3 +1,4 @@
+import { fetchAsUser, functionUrl } from '@/lib/functionsFetch';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -101,10 +102,8 @@ export const usePostalCodeCoordinates = (postalCodes: string[]) => {
       const results = await Promise.all(
         postalCodes.map(async nr => {
           try {
-            const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dawa-proxy?postnr=${nr}`, {
-              headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-            });
-            if (!res.ok) return null;
+            const res = await fetchAsUser(functionUrl('dawa-proxy', { postnr: nr }));
+            if (!res?.ok) return null;
             const j = await res.json();
             const c = j?.visueltcenter;
             if (!Array.isArray(c)) return null;

@@ -1,3 +1,10 @@
+## 2026-11-23 – Supabases nye nøgler
+
+- Appen, 3D-scanninger og alle edge functions er klar til Supabases nye nøgler (publishable og secret), som afløser anon og service_role ved udgangen af 2026.
+- Adresseopslag (dawa-proxy) kræver nu login.
+- En gammel, ugyldig nøgle er fjernet fra en migration, og det døde cron-job, der brugte den, fjernes med staged 007.
+- Vejledning til at slå de gamle nøgler fra og skifte signeringsnøgle: docs/security/supabase-noegler.md.
+
 ## 2026-11-20 – Lærredets login
 
 - Login-siden følger lærredet: lys himmel med glasflader, "Hele dagen. Ét overblik." til venstre og login-kortet i glas til højre. Den mørke brandflade er væk.

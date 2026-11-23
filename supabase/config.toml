@@ -28,14 +28,13 @@ redirect_urls = [
   "http://127.0.0.1"
 ]
 
-[functions.generate-calibration-pdf]
+# Alle funktioner tjekker selv brugeren i koden. verify_jwt er slået fra, fordi platformens tjek
+# kun forstår de gamle JWT-nøgler og ikke virker sammen med nye signeringsnøgler (docs/security/supabase-noegler.md).
+[functions.admin-create-user]
 verify_jwt = false
 
-[functions.admin-create-user]
-verify_jwt = true
-
 [functions.check-user-email]
-verify_jwt = true
+verify_jwt = false
 
 
 # verify_jwt is disabled because this function performs manual JWT validation
@@ -45,13 +44,13 @@ verify_jwt = true
 verify_jwt = false
 
 [functions.admin-user-role]
-verify_jwt = true
+verify_jwt = false
 
 [functions.admin-user-delete]
-verify_jwt = true
+verify_jwt = false
 
 [functions.admin-user-status]
-verify_jwt = true
+verify_jwt = false
 
 [functions.cleanup-expired-users]
 verify_jwt = false
@@ -63,7 +62,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.swap-duties]
-verify_jwt = true
+verify_jwt = false
 
 [functions.dawa-proxy]
 verify_jwt = false
@@ -77,4 +76,13 @@ verify_jwt = false
 
 # 3D-scanninger: AI analysis of 360 photos. JWT required; the function also checks p360_can_edit().
 [functions.p360-ai]
-verify_jwt = true
+verify_jwt = false
+
+[functions.admin-list-users]
+verify_jwt = false
+
+[functions.send-push]
+verify_jwt = false
+
+[functions.vacation-cleanup-assignments]
+verify_jwt = false
