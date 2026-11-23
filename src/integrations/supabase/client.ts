@@ -2,8 +2,12 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const supabaseUrl = 'https://cyuyrpwtkljfiqwgasmn.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5dXlycHd0a2xqZmlxd2dhc21uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY3Njg5ODEsImV4cCI6MjA2MjM0NDk4MX0.j6NYT5jwYaYhZYVsRqW20T6_I9WkcqSmZ-rHyA78k5U';
+/** Projektets adresse og publishable-nøgle. Nøglen er offentlig af natur (den er i hver browser) og giver kun det, adgangsreglerne tillader.
+ *  Den gamle anon-nøgle (JWT) er udfaset; se docs/security/supabase-noegler.md. Hemmelige nøgler hører aldrig hjemme i frontend. */
+export const SUPABASE_URL = 'https://cyuyrpwtkljfiqwgasmn.supabase.co';
+const supabaseUrl = SUPABASE_URL;
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_34JZ5wpgUyxeyitVa0kNHA_5UMu0W9H';
+const supabaseKey = SUPABASE_PUBLISHABLE_KEY;
 
 /**
  * "Husk mig"-aware storage:

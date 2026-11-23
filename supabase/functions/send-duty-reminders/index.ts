@@ -1,6 +1,18 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { format } from 'https://esm.sh/date-fns@4.1.0';
 import { da } from 'https://esm.sh/date-fns@4.1.0/locale/da';
+
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const SECRET_KEY = envKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -35,7 +47,7 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseServiceKey = SECRET_KEY;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     console.log('Starting duty reminder check...');

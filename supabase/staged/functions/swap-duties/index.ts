@@ -6,6 +6,18 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { json, serviceClient } from '../_shared/caller.ts';
 import { isUuid } from '../_shared/policies.ts';
 
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const PUBLISHABLE_KEY = envKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+
 const ERR_MAP: Record<string, number> = { '42501': 403, P0002: 404, '22023': 400, '40001': 409, '55P03': 409 };
 
 Deno.serve(async (req) => {
@@ -16,7 +28,7 @@ Deno.serve(async (req) => {
     const auth = req.headers.get('Authorization') ?? '';
     if (!auth.startsWith('Bearer ')) return json(401, { error: 'unauthorized' });
     // User-scoped client: the RPC evaluates auth.uid() itself.
-    const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    const userClient = createClient(Deno.env.get('SUPABASE_URL')!, PUBLISHABLE_KEY, {
       global: { headers: { Authorization: auth } }, auth: { persistSession: false },
     });
     const { data: u, error: uErr } = await userClient.auth.getUser();

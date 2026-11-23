@@ -2,7 +2,19 @@
 // Tjekker tokenet og giver tidsbegrænsede adresser til netop den rundvisnings billeder.
 // Tæller også visninger i p360_link_views: en række pr. åbning (tid, rum og skærmtype, ingen IP eller browser),
 // som fremviseren holder ved lige med et lille "stadig her" hvert 20. sekund, mens fanen er synlig.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const SECRET_KEY = envKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -23,7 +35,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const { token } = body ?? {};
     if (typeof token !== "string" || !/^[a-z0-9]{12,40}$/.test(token)) return json({ error: "not_found" }, 404);
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, SECRET_KEY, { auth: { persistSession: false } });
     // "still here" from an open viewer: only raises time and rooms, and never past the time since the link was opened
     if (body.view !== undefined) {
       if (typeof body.view !== "string" || !UUID.test(body.view)) return json({ ok: false });

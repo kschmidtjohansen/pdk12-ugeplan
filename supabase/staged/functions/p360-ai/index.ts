@@ -2,7 +2,19 @@
 //  kind "room": rumtype, etage, gulvhjørner, åbninger, trapper og indhold i ét billede.
 //  kind "link": hvor i billede A stod stativet til billede B (og omvendt), til automatiske gulvringe, og om de to billeder er taget i samme rum.
 // Billederne sendes fra browseren som JPEG med et koordinatgitter (0-1000) og gemmes ikke her.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
+// de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
+const envKey = (json: string, legacy: string): string => {
+  try {
+    const keys = JSON.parse(Deno.env.get(json) ?? '') as Record<string, string>;
+    const key = keys?.default ?? Object.values(keys ?? {})[0];
+    if (typeof key === 'string' && key) return key;
+  } catch { /* ikke sat */ }
+  return Deno.env.get(legacy) ?? '';
+};
+const PUBLISHABLE_KEY = envKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -77,7 +89,7 @@ Deno.serve(async (req) => {
   try {
     const auth = req.headers.get("Authorization") ?? "";
     if (!auth.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, PUBLISHABLE_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
     const { data: canEdit, error: ce } = await sb.rpc("p360_can_edit");
     if (ce || canEdit !== true) return json({ error: "forbidden" }, 403);
     const key = Deno.env.get("LOVABLE_API_KEY");

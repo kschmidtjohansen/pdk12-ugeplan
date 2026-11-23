@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { fetchAsUser, functionUrl } from '@/lib/functionsFetch';
 
 /**
  * Fetch GPS coordinates for a Danish postcode via DAWA API (through dawa-proxy edge function).
@@ -12,21 +12,8 @@ export const fetchPostnrCoords = async (
   }
 
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-    const res = await fetch(
-      `${supabaseUrl}/functions/v1/dawa-proxy?postnr=${postnr.trim()}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${session?.access_token || anonKey}`,
-          'apikey': anonKey,
-        },
-      }
-    );
-
-    if (!res.ok) return null;
+    const res = await fetchAsUser(functionUrl('dawa-proxy', { postnr: postnr.trim() }));
+    if (!res?.ok) return null;
 
     const data = await res.json();
 
@@ -53,21 +40,8 @@ export const fetchAddressCoords = async (
   if (trimmed.length < 3) return null;
 
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-    const res = await fetch(
-      `${supabaseUrl}/functions/v1/dawa-proxy?adresse=${encodeURIComponent(trimmed)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${session?.access_token || anonKey}`,
-          'apikey': anonKey,
-        },
-      }
-    );
-
-    if (!res.ok) return null;
+    const res = await fetchAsUser(functionUrl('dawa-proxy', { adresse: trimmed }));
+    if (!res?.ok) return null;
     const data = await res.json();
     return typeof data?.lat === 'number' && typeof data?.lng === 'number'
       ? { lat: data.lat, lng: data.lng }
