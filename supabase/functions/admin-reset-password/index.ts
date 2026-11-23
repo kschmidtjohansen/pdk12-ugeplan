@@ -86,6 +86,8 @@ serve(async (req) => {
     const origin = req.headers.get('origin');
     
     const allowedOrigins = [
+      'https://polyplan.dk',
+      'https://www.polyplan.dk',
       'https://www.pdk12.dk',
       'https://pdk12.dk'
     ];
