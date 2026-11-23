@@ -21,7 +21,7 @@ function Labels({ date, data }: { date: string; data: PlannerResourcesData }) {
       {trainingLoading || sickLoading ? '…' : serviceCount}{'\u00a0'}{da ? (serviceCount === 1 ? 'Service' : 'Service') : 'service staff available'}{'\u00a0'}{da ? 'ledige' : ''}
     </span>
     <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs text-info-soft-foreground tabular-nums">
-      {trainingLoading || sickLoading ? '…' : technicianCount} {da ? (technicianCount === 1 ? 'fugttekniker ledig' : 'fugtteknikere ledige') : 'moisture technicians available'}
+      {trainingLoading || sickLoading ? '…' : technicianCount}{'\u00a0'}{da ? 'Teknikere' : 'moisture technicians available'}{'\u00a0'}{da ? 'ledige' : ''}
     </span>
   </>;
 }
