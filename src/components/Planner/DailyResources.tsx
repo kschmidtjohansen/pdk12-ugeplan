@@ -18,7 +18,7 @@ function Labels({ date, data }: { date: string; data: PlannerResourcesData }) {
   const technicianCount = roles.fugtteknikere.length;
   return <>
     <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs text-success-soft-foreground tabular-nums">
-      {trainingLoading || sickLoading ? '…' : serviceCount} {da ? (serviceCount === 1 ? 'servicemedarbejder ledig' : 'servicemedarbejdere ledige') : 'service staff available'}
+      {trainingLoading || sickLoading ? '…' : serviceCount}{'\u00a0'}{da ? (serviceCount === 1 ? 'Service' : 'Service') : 'service staff available'}{'\u00a0'}{da ? 'ledige' : ''}
     </span>
     <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs text-info-soft-foreground tabular-nums">
       {trainingLoading || sickLoading ? '…' : technicianCount} {da ? (technicianCount === 1 ? 'fugttekniker ledig' : 'fugtteknikere ledige') : 'moisture technicians available'}
