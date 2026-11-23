@@ -1,3 +1,8 @@
+## 2026-11-23 – Ikke-tildelte ressourcer øverst i dagen
+
+- Ugeplanens Liste/Gitter (DaySection) viser nu "Ikke-tildelte ressourcer" øverst i hver dag, direkte under fraværsrækken og før dagens opgaver, så ledige ressourcer ses sammen med fravær. Brugerønske; tidligere bundplacering ophævet.
+- Ressourcelabels i dagens header omdøbt: "servicemedarbejdere ledige" → "Service ledige", "fugtteknikere ledige" → "Teknikere ledige".
+
 ## 2026-11-23 – Samlet fraværsoverblik, daglige ressourcer og læste notifikationer
 
 - Fridages Overblik farvelægger ferie, feriefridag, afspadsering, kursus/uddannelse, sygdom, barn syg og omsorgsdag via fælles display-klassifikation og semantiske light/dark-tokens. Eksisterende kursusperioder og dagens sygdomsflag tilføjes via autoriserede læsere; skjulte sygdomsårsager forbliver neutrale.

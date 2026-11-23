@@ -195,6 +195,8 @@ const DaySection: React.FC<DaySectionProps> = ({
 
       {isExpanded && <DayAbsenceRow dateKey={dateKey} />}
 
+      {isExpanded && <DailyResourcesPanel date={dateKey} />}
+
       {isExpanded && (
         <div className={`w-full grid gap-3 items-stretch  ${gridLayout ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
           {Array.isArray(dayAssignments) && dayAssignments.length > 0 ? (
@@ -251,7 +253,6 @@ const DaySection: React.FC<DaySectionProps> = ({
           )}
         </div>
       )}
-      {isExpanded && <DailyResourcesPanel date={dateKey} />}
     </div>
   );
 };
