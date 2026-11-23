@@ -8,6 +8,7 @@ import type { Assignment } from '@/types/assignment';
 import { initials } from '@/lib/employeeToday';
 import { loadTone, type BoardRow } from '@/lib/plannerBoard';
 import { assignmentTypeInfo } from './assignmentType';
+import { DailyResourceLabels, DailyResourcesPanel } from '../DailyResources';
 
 interface Props {
   rows: BoardRow[];
@@ -37,10 +38,12 @@ const PlannerBoard: React.FC<Props> = ({ rows, days, today, selectedId, onSelect
           {days.map(d => {
             const isToday = d === today, day = parseISO(d);
             return (
-              <div role="columnheader" key={d} className={cn('flex items-center gap-2 px-3 py-3', isToday && 'bg-primary/5')}>
+              <div role="columnheader" key={d} className={cn('flex flex-wrap items-center gap-2 px-3 py-3', isToday && 'bg-primary/5')}>
                 <span className={cn('text-[11px] font-semibold uppercase tracking-[0.06em]', isToday ? 'text-primary-strong' : 'text-muted-foreground')}>{format(day, 'EEE', { locale }).replace('.', '')}</span>
                 <span className={cn('font-display text-[15px] font-bold', isToday && 'rounded-full bg-primary px-2 text-primary-foreground shadow-[0_0_14px_hsl(var(--primary)/0.55)]')}>{format(day, 'd')}</span>
                 {isToday && <span className="sr-only text-xs font-semibold text-primary-strong 2xl:not-sr-only">{da ? 'I dag' : 'Today'}</span>}
+                <span className="w-full text-xs text-muted-foreground">{new Set(rows.flatMap(r => r.cells.filter(c => c.date === d).flatMap(c => c.tasks.map(a => a.id)))).size} {da ? 'opgaver' : 'tasks'}</span>
+                <span className="flex w-full flex-wrap gap-1.5"><DailyResourceLabels date={d} /></span>
               </div>
             );
           })}
@@ -100,6 +103,10 @@ const PlannerBoard: React.FC<Props> = ({ rows, days, today, selectedId, onSelect
             </div>
           );
         })}
+        <div role="row" className="grid border-t border-border" style={cols}>
+          <div role="rowheader" className="p-3 text-xs font-semibold text-muted-foreground">{da ? 'Ikke-tildelte ressourcer' : 'Unassigned resources'}</div>
+          {days.map(date => <div role="cell" key={date} className="min-w-0 border-l border-border [&_h2]:text-xs [&_h4]:text-xs [&_.md\:grid-cols-3]:grid-cols-1"><DailyResourcesPanel date={date} /></div>)}
+        </div>
       </div>
     </div>
   );

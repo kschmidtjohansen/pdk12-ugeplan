@@ -5,12 +5,10 @@ import { cn } from '@/lib/utils';
 import type { Vacation } from '@/types/vacation';
 import { kindOf, weeksTouched, WEEKS, type Kind } from '@/lib/vacationTimeline';
 import { initials } from '@/lib/employeeToday';
+import { ABSENCE_COLORS, absenceKind } from '@/lib/absenceKind';
 
 const CELL: Record<Kind, string> = {
-  Ferie: 'bg-success',
-  Feriefridag: 'bg-primary',
-  Afspadsering: 'bg-muted-foreground/60',
-  other: 'bg-muted-foreground/40',
+  ...ABSENCE_COLORS,
   pending: 'facet-hatch-pending',
 };
 
@@ -26,7 +24,8 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
       const name = v.user?.name || '–';
       const row = byUser.get(v.user_id) ?? { name, cells: Array(WEEKS).fill(null), titles: Array(WEEKS).fill(''), labels: [] };
       const k = kindOf(v);
-      const label = `${k === 'pending' ? (da ? 'Afventer' : 'Pending') : k === 'other' ? (da ? 'Fri' : 'Off') : k} ${format(parseISO(v.start_date), 'd. MMM', { locale })} – ${format(parseISO(v.end_date), 'd. MMM', { locale })}`;
+      const type = absenceKind(v.reason);
+      const label = `${k === 'pending' ? (da ? 'Afventer · ' : 'Pending · ') : ''}${type === 'other' ? (v.reason || (da ? 'Fri' : 'Off')) : type} ${format(parseISO(v.start_date), 'd. MMM', { locale })} – ${format(parseISO(v.end_date), 'd. MMM', { locale })}`;
       const touched = weeksTouched(v, start);
       if (touched.length) row.labels.push(label);
       touched.forEach(i => {
@@ -49,7 +48,13 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
   }, [start, locale]);
   const legend = [
     { cls: CELL.Ferie, label: 'Ferie' }, { cls: CELL.Feriefridag, label: 'Feriefridag' },
-    { cls: CELL.Afspadsering, label: 'Afspadsering' }, { cls: CELL.pending, label: da ? 'Afventer godkendelse' : 'Pending approval' },
+    { cls: CELL.Afspadsering, label: 'Afspadsering' },
+    { cls: CELL.Kursus, label: da ? 'Kursus' : 'Training' },
+    { cls: CELL.Sygdom, label: da ? 'Sygdom' : 'Sickness' },
+    { cls: CELL['Barn syg'], label: da ? 'Barn syg' : 'Child sick' },
+    { cls: CELL.Omsorgsdag, label: da ? 'Omsorgsdag' : 'Care day' },
+    { cls: CELL.other, label: da ? 'Andet fravær' : 'Other absence' },
+    { cls: CELL.pending, label: da ? 'Afventer godkendelse' : 'Pending approval' },
   ];
 
   return (

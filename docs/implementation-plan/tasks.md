@@ -1,3 +1,11 @@
+## Samlet fravær, ugeplan og notifikationer (2026-11-23)
+- [x] Semantiske farver for ferie, kursus, sygdom og øvrige fraværstyper i Overblik og Kalender.
+- [x] Afventende ansøgninger i periode-/ugekalender og ved medarbejdere i Ugeplans kalender; separate unikke bemandingstal uden bookingblokering.
+- [x] Ressourcer pr. dag i Liste/Gitter/Kompakt/Tavle samt dagsopdelte paneler i Kalender; separate rollelabels og fælles beregning.
+- [x] Læste beskeder genoprettes ikke af ferie-generatorerne; generel read-persistens testet ved frisk mount.
+- [x] Alle 392 tests bestået, desktop-/mobilfixtures og opdateringsmail for 9.–23. november; ingen udsendelse eller publicering.
+- [ ] Rigtig indlogget ende-til-ende-kontrol — ekstern unmanaged Supabase-session utilgængelig.
+
 ## Deldagsfravær i ikke-tildelte ressourcer (2026-11-19)
 - [x] Vis klokkeslæt ved godkendt deldagsfravær på den valgte dato med samme oplysninger som dagsrækken.
 - [x] Bevar flere fraværsperioder og eksisterende booking-/adgangsregler; tilføj regressionstests.

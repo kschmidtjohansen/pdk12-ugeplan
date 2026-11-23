@@ -28,6 +28,8 @@ import { useEmployees } from '@/hooks/useEmployees';
 import { useTranslation } from '@/context/TranslationContext';
 import { cn } from '@/lib/utils';
 import type { Employee } from '@/types/employee';
+import { ABSENCE_COLORS, absenceKind } from '@/lib/absenceKind';
+import { vacationStaffing } from '@/lib/vacationStaffing';
 
 const MAX_DAYS = 92;
 
@@ -36,6 +38,8 @@ interface VacationRow {
   user_id: string;
   start_date: string;
   end_date: string;
+  status: 'pending' | 'approved';
+  reason: string | null;
 }
 interface TrainingRow {
   id: string;
@@ -52,7 +56,7 @@ interface DutyRow {
   notes?: string | null;
 }
 
-type CellKind = 'vacation' | 'training' | 'leave' | 'skadeleder_vagt' | 'kørevagt';
+type CellKind = 'vacation' | 'pending' | 'training' | 'leave' | 'skadeleder_vagt' | 'kørevagt';
 
 type Group = { key: 'skadeleder' | 'fugttekniker' | 'servicemedarbejder'; label: string; tone: string; rowTone: string; border: string };
 
@@ -78,8 +82,9 @@ const groupForRole = (role?: string): Group['key'] => {
 };
 
 const cellColor: Record<CellKind, string> = {
-  vacation: 'bg-foreground',           // sort
-  training: 'bg-warning/60',           // gul
+  vacation: 'bg-success',
+  pending: 'facet-hatch-pending',
+  training: 'bg-absence-training',
   leave: 'bg-destructive',                 // rød
   skadeleder_vagt: 'bg-info',      // blå
   'kørevagt': 'bg-success',          // grøn
@@ -87,6 +92,7 @@ const cellColor: Record<CellKind, string> = {
 
 const cellLabel: Record<CellKind, string> = {
   vacation: 'ui.kindVacation',
+  pending: 'vacation.pending',
   training: 'ui.kindTraining',
   leave: 'ui.kindLeave',
   skadeleder_vagt: 'ui.kindDutyLeaderShort',
@@ -106,6 +112,7 @@ const VacationGridOverview: React.FC = () => {
   const [weekAnchor, setWeekAnchor] = useState<Date>(startOfISOWeek(today));
   const [activeKinds, setActiveKinds] = useState<Record<CellKind, boolean>>({
     vacation: true,
+    pending: true,
     training: true,
     leave: true,
     skadeleder_vagt: true,
@@ -134,8 +141,8 @@ const VacationGridOverview: React.FC = () => {
     queryFn: async (): Promise<VacationRow[]> => {
       let q = supabase
         .from('vacations')
-        .select('id, user_id, start_date, end_date, department_id')
-        .eq('status', 'approved')
+        .select('id, user_id, start_date, end_date, department_id, status, reason')
+        .in('status', ['approved', 'pending'])
         .eq('is_demo', isDemoMode)
         .lte('start_date', rangeEnd)
         .gte('end_date', rangeStart);
@@ -193,8 +200,8 @@ const VacationGridOverview: React.FC = () => {
     queryFn: async (): Promise<VacationRow[]> => {
       let q = supabase
         .from('vacations')
-        .select('id, user_id, start_date, end_date, department_id')
-        .eq('status', 'approved')
+        .select('id, user_id, start_date, end_date, department_id, status, reason')
+        .in('status', ['approved', 'pending'])
         .eq('is_demo', isDemoMode)
         .lte('start_date', weekEndIso)
         .gte('end_date', weekStartIso);
@@ -260,9 +267,10 @@ const VacationGridOverview: React.FC = () => {
         ensure(uid, format(d, 'yyyy-MM-dd')).add(kind);
       }
     };
-    for (const v of vacations) addRange(v.user_id, v.start_date, v.end_date, 'vacation');
+    for (const v of vacations) addRange(v.user_id, v.start_date, v.end_date, v.status === 'pending' ? 'pending' : 'vacation');
     for (const t of trainings) addRange(t.user_id, t.start_date, t.end_date, 'training');
     for (const d of duties) {
+      if (!d.employee_id) continue;
       ensure(d.employee_id, d.duty_date).add(d.duty_type);
     }
     return map;
@@ -275,6 +283,12 @@ const VacationGridOverview: React.FC = () => {
     }
     return set;
   }, [regularEmployees]);
+
+  const staffing = useMemo(() => days.map(day => {
+    const date = format(day, 'yyyy-MM-dd');
+    const other = new Set([...onLeaveSet, ...trainings.filter(r => r.start_date <= date && r.end_date >= date).map(r => r.user_id)]);
+    return vacationStaffing(regularEmployees.map(e => e.id), vacations, date, other);
+  }), [days, regularEmployees, vacations, trainings, onLeaveSet]);
 
   const weekGroups = useMemo(() => {
     const groups: { weekNum: number; span: number }[] = [];
@@ -344,6 +358,7 @@ const VacationGridOverview: React.FC = () => {
     if (kinds?.has('vacation') && activeKinds.vacation) return 'vacation';
     if (kinds?.has('training') && activeKinds.training) return 'training';
     if (leave && activeKinds.leave) return 'leave';
+    if (kinds?.has('pending') && activeKinds.pending) return 'pending';
     if (kinds?.has('skadeleder_vagt') && activeKinds.skadeleder_vagt) return 'skadeleder_vagt';
     if (kinds?.has('kørevagt') && activeKinds['kørevagt']) return 'kørevagt';
     return null;
@@ -367,6 +382,10 @@ const VacationGridOverview: React.FC = () => {
           const key = format(d, 'yyyy-MM-dd');
           const kinds = userMap?.get(key);
           const kind = pickKind(kinds, leave);
+          const requests = vacations.filter(v => v.user_id === emp.id && v.start_date <= key && v.end_date >= key);
+          const approved = requests.find(v => v.status === 'approved');
+          const pending = requests.some(v => v.status === 'pending') && activeKinds.pending;
+          const color = kind === 'vacation' ? ABSENCE_COLORS[absenceKind(approved?.reason ?? '')] : kind ? cellColor[kind] : '';
           const isToday = isSameDay(d, today);
           const weekend = isWeekend(d);
           const cellBase = cn(
@@ -380,11 +399,14 @@ const VacationGridOverview: React.FC = () => {
             <td key={`${emp.id}-${key}`} className={cellBase}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className={cn('w-full h-full', cellColor[kind])} />
+                  <div className={cn('relative w-full h-full', color)}>
+                    {pending && kind !== 'pending' && <span className="absolute inset-x-0 bottom-0 h-1.5 facet-hatch-pending" />}
+                  </div>
                 </TooltipTrigger>
                 <TooltipContent>
                   <div className="text-xs">
-                    {emp.name} — {t(cellLabel[kind])} {format(d, 'd. MMM', { locale: dateLocale })}
+                    {emp.name} — {kind === 'pending' ? 'Afventer godkendelse' : kind === 'vacation' ? (approved?.reason || 'Ferie') : t(cellLabel[kind])} {format(d, 'd. MMM', { locale: dateLocale })}
+                    {requests.filter(v => v.status === 'pending').map(v => <div key={v.id}>Afventer: {v.reason || 'Fri'}</div>)}
                   </div>
                 </TooltipContent>
               </Tooltip>
@@ -530,6 +552,17 @@ const VacationGridOverview: React.FC = () => {
                     );
                   })}
                 </tbody>
+                <tfoot>
+                  {([
+                    ['Bekræftet fravær', 'confirmed'], ['Afventer godkendelse', 'pending'],
+                    ['Til rådighed nu', 'available'], ['Til rådighed hvis alle godkendes', 'ifApproved'],
+                  ] as const).map(([label, field]) => <tr key={field}>
+                    <th className="sticky left-0 z-10 border-r border-b bg-background px-2 py-1 text-left text-[11px] font-medium whitespace-normal">{label}</th>
+                    {staffing.map((s, index) => <td key={index} className={cn('border-r border-b text-center tabular-nums text-[11px]', field === 'pending' && s.pending > 0 && 'bg-warning-soft text-warning-soft-foreground')}>
+                      {s[field]}
+                    </td>)}
+                  </tr>)}
+                </tfoot>
               </table>
             </div>
           </TooltipProvider>
@@ -538,15 +571,16 @@ const VacationGridOverview: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
           <span className="text-muted-foreground mr-1">Filter:</span>
           {([
-            { kind: 'vacation' as CellKind, color: 'bg-foreground', label: 'Ferie' },
-            { kind: 'training' as CellKind, color: 'bg-warning/60', label: 'Kursus' },
+            { kind: 'vacation' as CellKind, color: 'bg-success', label: 'Godkendte fridage' },
+            { kind: 'pending' as CellKind, color: 'facet-hatch-pending', label: 'Afventer godkendelse' },
+            { kind: 'training' as CellKind, color: 'bg-absence-training', label: 'Kursus' },
             { kind: 'leave' as CellKind, color: 'bg-destructive', label: 'Fravær' },
             { kind: 'skadeleder_vagt' as CellKind, color: 'bg-info', label: 'Skadelederv.' },
             { kind: 'kørevagt' as CellKind, color: 'bg-success', label: 'Kørevagt' },
           ]).map(({ kind, color, label }) => {
             const active = activeKinds[kind];
             return (
-              <button
+              <Button variant="ghost" size="sm"
                 key={kind}
                 type="button"
                 onClick={() => toggleKind(kind)}
@@ -560,7 +594,7 @@ const VacationGridOverview: React.FC = () => {
               >
                 <span className={cn('inline-block w-3 h-3 rounded-sm', color, !active && 'opacity-40')} />
                 {label}
-              </button>
+              </Button>
             );
           })}
           <span className="mx-2 h-4 w-px bg-border" />
@@ -573,6 +607,11 @@ const VacationGridOverview: React.FC = () => {
         </div>
 
         {/* ===== Ugentlig statusbar ===== */}
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Fraværstyper">
+          {Object.entries(ABSENCE_COLORS).map(([label, color]) => <li key={label} className="inline-flex items-center gap-1.5">
+            <span className={cn('h-2.5 w-2.5 rounded-sm', color)} aria-hidden />{label === 'other' ? 'Andet fravær' : label}
+          </li>)}
+        </ul>
         {(() => {
           const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
           const weekDayKeys = new Set(weekDays.map((d) => format(d, 'yyyy-MM-dd')));
@@ -644,7 +683,8 @@ const VacationGridOverview: React.FC = () => {
               .sort((a, b) => a.name.localeCompare(b.name, 'da'));
           };
 
-          const vacationEntries = entriesForRanges(weekVacations);
+          const vacationEntries = entriesForRanges(weekVacations.filter(v => v.status === 'approved'));
+          const pendingEntries = entriesForRanges(weekVacations.filter(v => v.status === 'pending'));
           const trainingEntries = entriesForRanges(weekTrainings);
 
           const leaveEntries = Array.from(onLeaveSet)
@@ -679,8 +719,9 @@ const VacationGridOverview: React.FC = () => {
 
           type StatusEntry = { name: string; period: string | null };
           const sections: { kind: CellKind; color: string; label: string; entries: StatusEntry[] }[] = [
-            { kind: 'vacation', color: 'bg-foreground', label: 'ui.kindVacation', entries: vacationEntries },
-            { kind: 'training', color: 'bg-warning/60', label: 'ui.kindTraining', entries: trainingEntries },
+            { kind: 'vacation', color: 'bg-success', label: 'ui.kindVacation', entries: vacationEntries },
+            { kind: 'pending', color: 'facet-hatch-pending', label: 'Afventer godkendelse', entries: pendingEntries },
+            { kind: 'training', color: 'bg-absence-training', label: 'ui.kindTraining', entries: trainingEntries },
             { kind: 'leave', color: 'bg-destructive', label: 'ui.kindLeave', entries: leaveEntries },
             { kind: 'skadeleder_vagt', color: 'bg-info', label: 'ui.kindDutyLeaderShort', entries: skadelederEntries },
             { kind: 'kørevagt', color: 'bg-success', label: 'ui.kindDrivingDuty', entries: korevagtEntries },
@@ -727,12 +768,12 @@ const VacationGridOverview: React.FC = () => {
                   </Button>
                 )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 {sections.map((s) => (
                   <div key={s.kind} className="border rounded-lg p-2 bg-background">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <span className={cn('inline-block w-3 h-3 rounded-sm', s.color)} />
-                      <span className="font-medium">{t(s.label)}</span>
+                      <span className="font-medium">{s.kind === 'pending' ? s.label : t(s.label)}</span>
                       <span className="ml-auto text-muted-foreground tabular-nums">
                         {s.entries.length}
                       </span>

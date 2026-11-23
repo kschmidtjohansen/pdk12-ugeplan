@@ -1,6 +1,6 @@
 import VacationList from './VacationList';
 import VacationGridOverview from './VacationGridOverview';
-import VacationTimeline from './VacationTimeline';
+import VacationAbsenceOverview from './VacationAbsenceOverview';
 import PendingApprovals from './PendingApprovals';
 import React from 'react';
 import { Vacation } from '@/types/vacation';
@@ -50,7 +50,7 @@ const VacationTabContent: React.FC<VacationTabContentProps> = ({
     const pending = visible.filter(v => v.status === 'pending').sort((a, b) => a.start_date.localeCompare(b.start_date));
     return (
       <div id="vacation-panel-overview" className="min-w-0 space-y-4">
-        {isLoading ? <ListSkeleton variant="card" rowCount={2} /> : <VacationTimeline vacations={visible} da={da} />}
+        {isLoading ? <ListSkeleton variant="card" rowCount={2} /> : <VacationAbsenceOverview vacations={visible} da={da} />}
         {canManage && <div className="grid gap-4 lg:grid-cols-2"><PendingApprovals pending={pending} all={visible} onApprove={onApprove} onReject={onReject} da={da} /></div>}
       </div>
     );

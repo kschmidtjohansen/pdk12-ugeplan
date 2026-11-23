@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Send, ChevronDown, ChevronRight, CalendarX2 } from 'lucide-react';
 import AssignmentCard from './AssignmentCard';
 import DayAbsenceRow from './DayAbsenceRow';
+import { DailyResourceLabels, DailyResourcesPanel } from './DailyResources';
 import EmptyDayCTA from './EmptyDayCTA';
 import {
   AlertDialog,
@@ -156,6 +157,7 @@ const DaySection: React.FC<DaySectionProps> = ({
           <span className="ml-2 shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums select-none">
             {assignmentsCount} {taskText}
           </span>
+          <span className="ml-2 flex flex-wrap gap-1.5"><DailyResourceLabels date={dateKey} /></span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -249,6 +251,7 @@ const DaySection: React.FC<DaySectionProps> = ({
           )}
         </div>
       )}
+      {isExpanded && <DailyResourcesPanel date={dateKey} />}
     </div>
   );
 };

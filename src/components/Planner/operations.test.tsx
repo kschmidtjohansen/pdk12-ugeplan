@@ -9,6 +9,7 @@ import AssignmentActionButtons from './AssignmentActionButtons';
 import { summarizeWeek } from '@/utils/plannerOperations';
 import { getWeekDates } from '@/utils/dates';
 import type { Assignment } from '@/types/assignment';
+import { PlannerResourcesProvider, usePlannerResources } from '@/context/PlannerResourcesContext';
 import da from '@/translations/da/planner';
 
 const permissions = vi.hoisted(() => ({ canEdit: false, canCreate: false, canPublishTasks: false }));
@@ -19,9 +20,15 @@ vi.mock('@/context/TranslationContext', () => ({ useTranslation: () => ({ curren
   return Object.entries(values || {}).reduce((text, [k, v]) => text.replace(`{${k}}`, String(v)), typeof value === 'string' ? value : key);
 } }) }));
 vi.mock('@/hooks/useVacations', () => ({ useVacations: () => ({ vacations: [] }) }));
+vi.mock('@/hooks/useActiveTrainings', () => ({ useActiveTrainingsForDate: () => ({ trainingIds: new Set(), isLoading: false }) }));
+vi.mock('@/hooks/useSickDays', () => ({ useSickForDateValue: () => ({ sickIds: new Set(), isLoading: false }) }));
 vi.mock('@/hooks/useCrossSubDeptBusy', () => ({ useCrossSubDeptBusy: () => ({ crossBusyByDate: {} }) }));
 vi.mock('./UnassignedResourcesSection', () => ({ default: ({ assignments }: { assignments: Assignment[] }) => <div data-testid="resources">{assignments.length}</div> }));
-function View({ groupedAssignments, assignments }: { groupedAssignments?: Record<string, Assignment[]>; assignments?: Assignment[] }) { return <div data-testid="view">{(assignments || Object.values(groupedAssignments || {}).flat()).map(a => <span key={a.id}>{a.title}</span>)}</div>; }
+const resourceInputs: string[][] = [];
+function View({ groupedAssignments, assignments }: { groupedAssignments?: Record<string, Assignment[]>; assignments?: Assignment[] }) {
+  resourceInputs.push(usePlannerResources()?.assignments.map(a => a.id) ?? []);
+  return <div data-testid="view">{(assignments || Object.values(groupedAssignments || {}).flat()).map(a => <span key={a.id}>{a.title}</span>)}</div>;
+}
 vi.mock('./CurrentAndFutureDays', () => ({ default: View }));
 vi.mock('./PastAssignments', () => ({ default: View }));
 vi.mock('./CompactCurrentAndFutureDays', () => ({ default: View }));
@@ -40,9 +47,11 @@ describe('Handlingsbart ugeoverblik', () => {
   });
   it.each(['standard', 'compact', 'grid', 'calendar'] as const)('sender samme filtrerede opgaver til %s og bevarer fuld ressourceuge', mode => {
     permissions.canEdit = true;
-    render(<PlannerContent {...props} viewMode={mode} />);
+    resourceInputs.length = 0;
+    render(<PlannerResourcesProvider value={{ employees: [], cars: [], vacations: [], assignments: props.resourceAssignments, crossBusyByDate: {} }}><PlannerContent {...props} viewMode={mode} /></PlannerResourcesProvider>);
     expect(screen.getAllByTestId('view').every(view => view.textContent === task.title)).toBe(true);
-    expect(screen.getByTestId('resources')).toHaveTextContent('2');
+    expect(resourceInputs.length).toBeGreaterThan(0);
+    expect(resourceInputs.every(ids => ids.join(',') === 'fixture,hidden')).toBe(true);
   });
   it('ingen match har ryd-handling og er ikke en tom uge', () => {
     render(<PlannerContent {...props} weekAssignments={[]} />);

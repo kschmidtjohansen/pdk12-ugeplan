@@ -16,8 +16,9 @@ import PlannerHeader, { type PlannerViewMode } from '@/components/Planner/page/P
 import PlannerBoard from '@/components/Planner/Board/PlannerBoard';
 import PlannerTaskPanel from '@/components/Planner/Board/PlannerTaskPanel';
 import PlannerMapView from '@/components/Planner/Board/PlannerMapView';
-import UnassignedBar from '@/components/Planner/Board/UnassignedBar';
-import { buildBoard, unassignedOn } from '@/lib/plannerBoard';
+import { buildBoard } from '@/lib/plannerBoard';
+import { PlannerResourcesProvider } from '@/context/PlannerResourcesContext';
+import { useCrossSubDeptBusy } from '@/hooks/useCrossSubDeptBusy';
 import { useActiveTrainingsForRange } from '@/hooks/useActiveTrainings';
 import { useSickToday } from '@/hooks/useSickDays';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -655,8 +656,9 @@ const PlannerPage: React.FC = () => {
     return filtersActive ? rows.filter(r => r.cells.some(c => c.tasks.length)) : rows;
   }, [employees, selectedEmployeeIds, sortedWeekAssignments, boardDays, vacations, trainingRangesByUser, sickIds, canSeeSickReason, todayStr, weekSummary, da, filtersActive]);
   const focusDay = boardDays.includes(todayStr) ? todayStr : boardDays[0];
-  const unassigned = useMemo(() => unassignedOn({ employees, assignments: weekAssignments, cars: cars || [], vacations, trainingRanges: trainingRangesByUser,
-    sickToday: sickIds, canSeeSickReason, today: todayStr, da }, focusDay), [employees, weekAssignments, cars, vacations, trainingRangesByUser, sickIds, canSeeSickReason, todayStr, da, focusDay]);
+  const { crossBusyByDate } = useCrossSubDeptBusy({ weekDates });
+  const dailyResources = useMemo(() => ({ employees, assignments: weekAssignments, vacations, cars: cars || [], crossBusyByDate }),
+    [employees, weekAssignments, vacations, cars, crossBusyByDate]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [mapDay, setMapDay] = useState<string | null>(null);
   const selectedTask = useMemo(() => (selectedTaskId ? weekAssignments.find(a => a.id === selectedTaskId) ?? null : null), [selectedTaskId, weekAssignments]);
@@ -724,6 +726,7 @@ const PlannerPage: React.FC = () => {
   
   return (
     <DataFetchErrorBoundary>
+    <PlannerResourcesProvider value={dailyResources}>
     <div className="min-h-dvh w-full">
       <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-3 sm:py-5 space-y-3 sm:space-y-4">
         {/* Clean Header — Apple/Arc style */}
@@ -782,7 +785,6 @@ const PlannerPage: React.FC = () => {
                       {filtersActive && <Button variant="link" onClick={clearFilters}>{da ? 'Ryd filtre' : 'Clear filters'}</Button>}
                     </div>
                   )}
-                  {!filtersActive && <UnassignedBar date={focusDay} data={unassigned} da={da} onShowAll={() => setViewMode('standard')} />}
                 </>
               ) : (
                 <PlannerMapView days={boardDays} day={mapDay && boardDays.includes(mapDay) ? mapDay : focusDay} onDayChange={setMapDay} assignments={sortedWeekAssignments}
@@ -882,6 +884,7 @@ const PlannerPage: React.FC = () => {
         />
       </div>
     </div>
+    </PlannerResourcesProvider>
     </DataFetchErrorBoundary>
   );
 };

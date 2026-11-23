@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { buildFirstNameResolver } from '@/utils/people';
 import EmployeeContactActions from '@/components/Shared/EmployeeContactActions';
 import { approvedAbsencesOnDate, partialAbsencePeriod } from '@/utils/plannerAbsence';
+import { availablePeopleByRole } from '@/lib/plannerDailyResources';
 
 const AvailabilityDetails: React.FC<{ emp: Employee & { availabilityInfo?: { status: string; statusText?: string } }; date: string; assignments: Assignment[]; da: boolean }> = ({ emp, date, assignments, da }) => {
   if (emp.availabilityInfo?.status !== 'partiallyBooked') {
@@ -44,6 +45,8 @@ interface UnassignedResourcesSectionProps {
     end: Date;
   };
   crossBusyByDate?: Record<string, { employees: Set<string>; cars: Set<string> }>;
+  fixedDate?: string;
+  embedded?: boolean;
 }
 
 const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
@@ -53,6 +56,8 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
   vacations,
   weekDates,
   crossBusyByDate,
+  fixedDate,
+  embedded = false,
 }) => {
   const { t, currentLanguage } = useTranslation();
   const { user } = useAuth();
@@ -99,7 +104,7 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
     localStorage.setItem('unassignedResourcesCollapsed', JSON.stringify(isCollapsed));
   }, [isCollapsed]);
 
-  const targetDate = selectedDate;
+  const targetDate = fixedDate ?? selectedDate;
   const targetDateObj = parseISO(targetDate);
   const absencePeriods = useMemo(() => {
     const byEmployee = new Map<string, string[]>();
@@ -214,27 +219,9 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
   // Categorize available employees by role (multi-role aware:
   // a Skadeleder who also has Fugttekniker shows up in both sections)
   const categorizedByRole = useMemo(() => {
-    const allAvailable = [
-      ...employeeAvailabilityData.available,
-      ...employeeAvailabilityData.partiallyBooked,
-    ].filter(emp => !crossBusyEmployeeIds.has(emp.id) && !trainingIds.has(emp.id) && !sickIds.has(emp.id) && !expiredIds.has(emp.id));
-    const rolesOf = (emp: Employee): string[] => {
-      const r = (emp.roles && emp.roles.length ? emp.roles : [emp.role]) as string[];
-      return r || [];
-    };
-
-    const skadeledere = allAvailable.filter(emp => {
-      const r = rolesOf(emp);
-      return r.includes('skadeleder') || r.includes('administrator') || r.includes('super_admin');
-    });
-    const fugtteknikere = allAvailable.filter(emp => rolesOf(emp).includes('fugttekniker'));
-    const servicemedarbejdere = allAvailable.filter(emp => {
-      const r = rolesOf(emp);
-      return r.includes('servicemedarbejder') || r.includes('vikar');
-    });
-
-    return { skadeledere, fugtteknikere, servicemedarbejdere };
-  }, [employeeAvailabilityData, crossBusyEmployeeIds, trainingIds, sickIds]);
+    return availablePeopleByRole(employees, assignments, vacations, targetDate,
+      new Set([...crossBusyEmployeeIds, ...trainingIds, ...sickIds]), t);
+  }, [employees, assignments, vacations, targetDate, crossBusyEmployeeIds, trainingIds, sickIds, t]);
 
   // Calculate available cars (also excludes cars booked in other sub-departments)
   const availableCars = useMemo(() => {
@@ -332,25 +319,23 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
       className="space-y-4"
       style={isResourceDataPending ? { minHeight: isCollapsed ? 132 : 420 } : undefined}
     >
-      <Card className="overflow-hidden">
+      <Card className={embedded ? 'overflow-hidden rounded-none border-0 border-t shadow-none bg-transparent' : 'overflow-hidden'}>
 
         <CardHeader className="py-2.5 px-4 bg-sidebar-accent/50 border-b border-border/60">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="facet-chip"><Calendar className="h-4 w-4" aria-hidden /></span>
               <div>
-                <h2 className="font-display text-base font-semibold tracking-tight text-foreground">
+                <h2 className={embedded ? 'font-display text-xs font-semibold text-foreground break-words' : 'font-display text-base font-semibold tracking-tight text-foreground'}>
                   {t('planner.unassignedResources')}
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  {formatDate(selectedDate)}
-                </p>
+                {!fixedDate && <p className="text-xs text-muted-foreground">{formatDate(selectedDate)}</p>}
               </div>
             </div>
             
             {/* Date Navigation */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 bg-background/80 rounded-lg p-0.5">
+              {!fixedDate && <div className="flex items-center gap-1 bg-background/80 rounded-lg p-0.5">
                 <Button 
                   variant="outline" 
                   size="sm" 
@@ -378,23 +363,25 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
                 >
                   <ChevronRight className="h-3 w-3" />
                 </Button>
-              </div>
+              </div>}
               
               {/* Collapse Button */}
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setIsCollapsed(!isCollapsed)} 
-                className="flex items-center gap-1 h-7 px-2"
+                aria-expanded={!isCollapsed}
+                aria-label={`${t(isCollapsed ? 'planner.expandResources' : 'planner.collapseResources')} ${targetDate}`}
+                className="flex shrink-0 items-center gap-1 h-7 px-2"
               >
                 {isCollapsed ? (
                   <>
-                    <span className="hidden sm:inline text-xs">{t('planner.expandResources')}</span>
+                    {!embedded && <span className="hidden sm:inline text-xs">{t('planner.expandResources')}</span>}
                     <ChevronDown className="h-3 w-3" />
                   </>
                 ) : (
                   <>
-                    <span className="hidden sm:inline text-xs">{t('planner.collapseResources')}</span>
+                    {!embedded && <span className="hidden sm:inline text-xs">{t('planner.collapseResources')}</span>}
                     <ChevronUp className="h-3 w-3" />
                   </>
                 )}

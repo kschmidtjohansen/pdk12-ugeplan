@@ -1,4 +1,8 @@
 # Frontend architecture
+- Daily resource panels and role counts use PlannerResourcesContext and availablePeopleByRole with the existing date-scoped absence readers; this keeps all planner views consistent without altering booking thresholds.
+- Fridage colors classify legacy reasons through absenceKind; vacationStaffing counts pending requests separately from confirmed absence, so approval scenarios never block bookings.
+- Vacation refresh generators check notification history irrespective of read state; marking read must not erase event existence and recreate unread alerts.
+- VacationAbsenceOverview adds authorized course ranges and today's absence flags to the timeline only; unavailable sickness reasons stay neutral and no historical sickness dates are inferred.
 - Visual design follows Facet (docs/design/facet.md): tokens in src/index.css and src/styles/facet.css, brand-ink text on Polygon blue, glass only in the top layer, no hex colours or new UI kits in components; ESLint warns on colour literals.
 - Planner day rows and unassigned resource absence badges share local-date filtering and partial-period formatting in plannerAbsence, so approved absence times stay consistent without changing booking rules.
 - Car lists and pickers use sortCarsByNumber with BIL-prefix normalization so labels do not move numbered cars onto later pages; stored car numbers remain unchanged.

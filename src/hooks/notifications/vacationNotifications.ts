@@ -56,8 +56,7 @@ export const useVacationNotifications = (
         .from('notifications')
         .select('*')
         .eq('user_id', user.id)
-        .eq('type', 'vacation')
-        .eq('read', false);
+        .eq('type', 'vacation');
         
       if (notifError) {
         if (import.meta.env.DEV) console.error('Error checking existing notifications:', notifError);
@@ -170,13 +169,12 @@ export const useVacationNotifications = (
       const totalServiceEmployees = activeProfiles?.length || 0;
       if (totalServiceEmployees === 0) return;
 
-      // Check existing unread high-coverage notifications
+      // Read notifications still record that this alert was already delivered.
       const { data: existingNotifs, error: existNotifError } = await supabase
         .from('notifications')
         .select('message')
         .eq('user_id', user.id)
-        .eq('type', 'vacation')
-        .eq('read', false);
+        .eq('type', 'vacation');
 
       if (existNotifError) {
         if (import.meta.env.DEV) console.error('Error checking existing high-coverage notifications:', existNotifError);
@@ -208,7 +206,7 @@ export const useVacationNotifications = (
         const percentage = (onVacationCount / totalServiceEmployees) * 100;
 
         if (percentage > 50) {
-          // Check if we already have an unread notification for this week
+          // Check whether this week has already been notified, regardless of read state.
           const weekLabel = `${currentLanguage === 'da' ? 'Uge' : 'Week'} ${weekNumber}`;
           const alreadyNotified = existingNotifs?.some(n => 
             n.message?.includes(weekLabel) || n.message?.includes(`Week ${weekNumber}`) || n.message?.includes(`Uge ${weekNumber}`)

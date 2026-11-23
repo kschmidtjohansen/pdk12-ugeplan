@@ -1,12 +1,12 @@
 import { addDays, addWeeks, parseISO } from 'date-fns';
 import type { Vacation } from '@/types/vacation';
-import { parseLeaveReason } from '@/components/Vacation/leaveType';
+import { absenceKind, type AbsenceKind } from '@/lib/absenceKind';
 
 /** Weeks shown in the Fridage overview (about half a year). */
 export const WEEKS = 26;
 
-export type Kind = 'Ferie' | 'Feriefridag' | 'Afspadsering' | 'pending' | 'other';
-export const kindOf = (v: Vacation): Kind => v.status === 'pending' ? 'pending' : (parseLeaveReason(v.reason || '').type ?? 'other');
+export type Kind = AbsenceKind | 'pending';
+export const kindOf = (v: Vacation): Kind => v.status === 'pending' ? 'pending' : absenceKind(v.reason);
 
 /** Which weeks (index from start) a vacation touches. Pure, for the overview rows. */
 export const weeksTouched = (v: Vacation, start: Date, weeks = WEEKS): number[] => {

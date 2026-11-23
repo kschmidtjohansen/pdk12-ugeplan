@@ -1,3 +1,12 @@
+## 2026-11-23 – Samlet fraværsoverblik, daglige ressourcer og læste notifikationer
+
+- Fridages Overblik farvelægger ferie, feriefridag, afspadsering, kursus/uddannelse, sygdom, barn syg og omsorgsdag via fælles display-klassifikation og semantiske light/dark-tokens. Eksisterende kursusperioder og dagens sygdomsflag tilføjes via autoriserede læsere; skjulte sygdomsårsager forbliver neutrale.
+- Fridages Kalender henter både afventende og godkendte ansøgninger i periode- og ugevisning. Afventende er skraverede og har egen tæller; dagstal viser bekræftet fravær, afventende, til rådighed og scenariet hvis alle godkendes. Medarbejdere tælles unikt inden for det synlige afdelingsscope; afventende bliver ikke bookingblokeringer.
+- Ugeplanens Liste, Gitter, Kompakt og Tavle viser ressourcer pr. dag i stedet for en samlet ugeblok. To separate labels viser ledige servicemedarbejdere og fugtteknikere; Kalender har dagsopdelte ressourcepaneler, og afventende ansøgninger vises ved medarbejderens navn uden at blokere drag/booking.
+- Fælles daglig ressourceberegning bevarer eksisterende 480-minutters bookinggrænse, multirole-visning og fravær/kursus/sygdom/vikarudløb/cross-subdepartment-filtrering. Rettet HH:MM-normalisering, der fejlagtigt fjernede minutter fra allerede normaliserede tider; kanoniske assignedEmployees bruges også til ledighedstal.
+- Begge ferie-notifikationsgeneratorer tjekker eksisterende beskeder uanset read-status, så refresh ikke genopretter læste fridagsansøgninger eller bemandingsvarsler. Generel read-persistens er regressionstestet for opgaver, vagter og ferie; ingen historiske beskeder slettet.
+- Alle 392 tests i 68 testfiler bestået; desktop 1309×827 og mobil 390×844 kontrolleret med isolerede browserfixtures, ingen runtimefejl. Rigtig indlogget ende-til-ende-kontrol er blokeret af ekstern unmanaged session. Opdateringsmail for 9.–23. november ligger i docs/communications/polyplan-opdateringer-2026-11-23.md. Ingen publicering, deploy, SQL/RLS-ændringer eller udsendelse af mail.
+
 ## 2026-11-23 – Supabases nye nøgler
 
 - Appen, 3D-scanninger og alle edge functions er klar til Supabases nye nøgler (publishable og secret), som afløser anon og service_role ved udgangen af 2026.

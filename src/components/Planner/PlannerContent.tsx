@@ -12,9 +12,9 @@ import PastAssignments from './PastAssignments';
 import CompactCurrentAndFutureDays from './CompactCurrentAndFutureDays';
 import CompactPastAssignments from './CompactPastAssignments';
 import PlannerCalendarView from './Calendar/PlannerCalendarView';
-import UnassignedResourcesSection from './UnassignedResourcesSection';
 import { useVacations } from '@/hooks/useVacations';
-import { useCrossSubDeptBusy } from '@/hooks/useCrossSubDeptBusy';
+import { usePlannerResources } from '@/context/PlannerResourcesContext';
+import { DailyResourceLabels, DailyResourcesPanel } from './DailyResources';
 const AssignmentDetailsDialog = lazy(() => import('@/components/Dashboard/AssignmentDetailsDialog'));
 import { PlannerWidgetErrorBoundary } from '@/components/ErrorBoundary/PlannerWidgetErrorBoundary';
 import { getSeriesSiblingIds } from '@/utils/assignmentSeries';
@@ -92,7 +92,7 @@ const PlannerContent: React.FC<PlannerContentProps> = ({
   
   // Employees/cars/assignments come from PlannerPage's cached queries — no second fetch here.
   const { vacations } = useVacations();
-  const { crossBusyByDate } = useCrossSubDeptBusy({ weekDates });
+  const { crossBusyByDate } = usePlannerResources() ?? { crossBusyByDate: {} };
   
   // State for assignment details dialog
   const [detailsDialogAssignment, setDetailsDialogAssignment] = useState<Assignment | null>(null);
@@ -159,23 +159,6 @@ const PlannerContent: React.FC<PlannerContentProps> = ({
   return (
     <div className="space-y-4 pb-4" id="planner-results">
       {hasNoAssignments && filtersActive && <div role="status" className="border-y border-border py-6 text-center space-y-2"><p>{t('planner.operationsOverview.noMatch')}</p><Button variant="outline" className="min-h-11" onClick={onClearFilters}>{t('planner.filters.clearAll')}</Button></div>}
-      {/* Unassigned Resources */}
-      {(canEdit || canPublishTasks) && (
-        /* min-height reserves the collapsed card's space so the week list below
-           doesn't jump when employees/vacations/cross-busy data arrives. */
-        <div className="min-h-[72px]">
-          <PlannerWidgetErrorBoundary label="Unassigned Resources">
-            <UnassignedResourcesSection
-              assignments={resourceAssignments ?? weekAssignments}
-              employees={employees}
-              cars={cars}
-              vacations={vacations}
-              weekDates={weekDates}
-              crossBusyByDate={crossBusyByDate}
-            />
-          </PlannerWidgetErrorBoundary>
-        </div>
-      )}
 
       {/* Expand/Collapse all — sits with the day list */}
       {onToggleAllExpanded && viewMode !== 'compact' && viewMode !== 'calendar' && (
@@ -224,6 +207,10 @@ const PlannerContent: React.FC<PlannerContentProps> = ({
             onPreviousWeek={onPreviousWeek}
             onNextWeek={onNextWeek}
           />
+          <div className="divide-y divide-border">{weekDateStrings.map(date => <section key={date} className="py-3">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm"><span>{date}</span><DailyResourceLabels date={date} /></div>
+            <DailyResourcesPanel date={date} />
+          </section>)}</div>
         </PlannerWidgetErrorBoundary>
       ) : viewMode === 'compact' ? (
         <>

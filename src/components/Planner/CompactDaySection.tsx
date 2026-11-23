@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Send, ChevronDown, ChevronRight } from 'lucide-react';
 import CompactAssignmentRow from './CompactAssignmentRow';
+import { DailyResourceLabels, DailyResourcesPanel } from './DailyResources';
 
 interface CompactDaySectionProps {
   dateKey: string;
@@ -63,7 +64,7 @@ const CompactDaySection: React.FC<CompactDaySectionProps> = ({
     } ${isWeekend ? 'bg-muted/40' : ''}`}>
       {/* Day Header - Compact */}
       <div 
-        className={`flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border/60 cursor-pointer transition-colors ${isWeekend ? 'bg-muted/60 hover:bg-muted' : 'bg-background/50 hover:bg-sidebar-accent/60'}`}
+        className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border/60 cursor-pointer transition-colors ${isWeekend ? 'bg-muted/60 hover:bg-muted' : 'bg-background/50 hover:bg-sidebar-accent/60'}`}
 
         onClick={() => onToggleExpansion(dateKey)}
         role="button"
@@ -75,7 +76,7 @@ const CompactDaySection: React.FC<CompactDaySectionProps> = ({
           }
         }}
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           {isExpanded ? (
             <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
           ) : (
@@ -90,6 +91,7 @@ const CompactDaySection: React.FC<CompactDaySectionProps> = ({
           <Badge variant="secondary" className="text-xs tabular-nums shrink-0">
             {assignmentsCount} {currentLanguage === 'da' ? (assignmentsCount === 1 ? 'opgave' : 'opgaver') : (assignmentsCount === 1 ? 'task' : 'tasks')}
           </Badge>
+          <DailyResourceLabels date={dateKey} />
         </div>
 
         <div className="flex items-center gap-2">
@@ -151,6 +153,7 @@ const CompactDaySection: React.FC<CompactDaySectionProps> = ({
           )}
         </div>
       )}
+      {isExpanded && <DailyResourcesPanel date={dateKey} />}
     </div>
   );
 };

@@ -99,7 +99,7 @@ const normalizeTime = (time: string): string => {
   if (!time) return '';
   
   time = time.trim();
-  time = time.replace(/:\d{2}$/, '');
+  time = time.replace(/^(\d{2}:\d{2}):\d{2}$/, '$1');
   time = time.replace(/\s+/g, '');
   
   if (time.length === 5 && time.includes(':')) {

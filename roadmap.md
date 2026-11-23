@@ -1,4 +1,10 @@
 # PolyPlan v1.4.1
+## Samlet fravær og ugeplan
+- [x] Farver for fraværstyper og synlige afventende ansøgninger med separate bemandingstal.
+- [x] Ikke-tildelte ressourcer pr. dag og separate ledighedstal for servicemedarbejdere/fugtteknikere.
+- [x] Bevar læste notifikationer efter refresh, inklusive fridagsansøgninger og bemandingsvarsler.
+- [x] Regressionstests, visuel kontrol og opdateringsmail for 9.–23. november 2026.
+- [ ] Rigtig indlogget ende-til-ende-kontrol — ekstern unmanaged Supabase-session utilgængelig; intet publiceret eller sendt.
 ## Klokkeslæt i ikke-tildelte ressourcer
 - [x] Vis godkendte deldagsfraværsperioder ved medarbejderne på den valgte dato; 15 målrettede tests bestået og preview build OK.
 - [ ] Kontrol med rigtige indloggede medarbejdere — ekstern unmanaged Supabase-session utilgængelig.

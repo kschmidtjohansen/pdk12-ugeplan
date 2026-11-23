@@ -21,6 +21,7 @@ import { getEmployeeColor } from './employeeColors';
 import { useTranslation } from '@/context/TranslationContext';
 import { useAuth } from '@/context/AuthContext';
 import { sortEmployeesOwnFirst } from '@/utils/employeeSort';
+import { partialAbsencePeriod } from '@/utils/plannerAbsence';
 import {
   DAY_START_HOUR,
   HOUR_PX,
@@ -61,7 +62,7 @@ const dateLabel = (d: string | undefined, dateLocale: Locale) => {
 };
 
 const PlannerCalendarView: React.FC<Props> = ({ dates, assignments, employees, vacations, onViewDetails, onCreateAssignment, canEdit, onEditAssignment, onCalendarChange, onPreviousWeek, onNextWeek, onPublishAssignment, onDeleteAssignment, operationStates = {}, crossBusyByDate }) => {
-  const { t: tr } = useTranslation();
+  const { t: tr, currentLanguage } = useTranslation();
   const sensors = useSensors(useSensor(CalendarMouseSensor, { activationConstraint: { distance: 5 } }), useSensor(TouchSensor, { activationConstraint: { delay: 500, tolerance: 8 } }), useSensor(KeyboardSensor));
   const [drag, setDrag] = useState<{ task: Assignment; employeeId: string; mode: CalendarDragMode; change: CalendarChange | null } | null>(null);
   const dragging = React.useRef(false);
@@ -232,6 +233,7 @@ const PlannerCalendarView: React.FC<Props> = ({ dates, assignments, employees, v
                 <div className="w-14 shrink-0 sticky left-0 bg-card z-30" />
                 {lanes.map(e => {
                   const abs = absentOn(e.id);
+                  const pending = vacations.filter(v => v.status === 'pending' && v.user_id === e.id && v.start_date <= day && v.end_date >= day);
                   const c = getEmployeeColor(e.id, sorted.findIndex(s => s.id === e.id));
                   return (
                     <div key={e.id} className="flex-1 min-w-[130px] sm:min-w-[150px] border-l border-border px-2 py-1.5" style={{ borderTop: `3px solid ${c.border}` }}>
@@ -239,8 +241,11 @@ const PlannerCalendarView: React.FC<Props> = ({ dates, assignments, employees, v
                         <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: c.border }} />
                         <span className="text-xs font-semibold truncate">{e.name}</span>
                       </div>
-                      <div className="h-5 mt-1">
+                      <div className="min-h-5 mt-1 flex flex-col gap-1">
                         {abs && <span className="inline-block max-w-full truncate rounded bg-destructive/15 text-destructive text-[10px] font-medium px-1.5 py-0.5">{abs.request_type === 'partial_day' ? `${tr('ui.absence')} ${abs.start_time?.slice(0,5) ?? ''}–${abs.end_time?.slice(0,5) ?? ''}` : tr('ui.absenceOrVacation')}</span>}
+                        {pending.map(v => <span key={v.id} title={`${v.reason || tr('ui.absence')} · ${partialAbsencePeriod(v) || day}`} className="rounded border border-dashed border-warning bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning-soft-foreground">
+                          {currentLanguage === 'da' ? 'Afventer' : 'Pending'} · {v.reason || tr('ui.absence')}{partialAbsencePeriod(v) ? ` (${partialAbsencePeriod(v)})` : ''}
+                        </span>)}
                       </div>
                     </div>
                   );
