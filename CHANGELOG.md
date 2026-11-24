@@ -1,3 +1,7 @@
+## 2026-11-24 – Fjernet Omsorgsdag fra Fridage-forklaringen
+
+- Fjernet Omsorgsdag/Care day fra den statiske forklaring i `VacationTimeline`; eksisterende fraværsdata og klassifikation er uændret.
+
 ## 2026-11-24 – Fjernet Barn syg fra Fridage-forklaringen
 
 - Fjernet den statiske Barn syg/Child sick-post fra `VacationTimeline`-forklaringen; Sygdom er bevaret, da registreringen ikke skelner mellem egen og barns sygdom.

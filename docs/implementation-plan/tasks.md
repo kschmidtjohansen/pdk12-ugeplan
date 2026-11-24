@@ -1,4 +1,5 @@
 ## Fridage-forklaring (2026-11-24)
+- [x] Fjern Omsorgsdag fra Overblik-forklaringen uden at ændre eksisterende fraværsdata.
 - [x] Fjern Barn syg fra Overblik-forklaringen; bevar Sygdom og eksisterende data uændret.
 
 ## Obligatorisk type ved ansøgning om fri (2026-11-24)
