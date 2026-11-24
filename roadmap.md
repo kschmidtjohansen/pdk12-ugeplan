@@ -1,4 +1,8 @@
 # PolyPlan v1.4.1
+## Dagens vagtpanel (2026-11-24)
+- [x] Vis danske vagttyper og telefonnumre fra samme afdelingsdelte medarbejderliste som Vagt-fanen.
+- [x] 11 målrettede tests bestået; preview bygger uden fejl.
+- [ ] Rigtig indlogget kontrol — ekstern unmanaged Supabase-session utilgængelig.
 ## Samlet fravær og ugeplan
 - [x] Farver for fraværstyper og synlige afventende ansøgninger med separate bemandingstal.
 - [x] Ikke-tildelte ressourcer pr. dag og separate ledighedstal for servicemedarbejdere/fugtteknikere.

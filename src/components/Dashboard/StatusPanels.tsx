@@ -3,10 +3,11 @@ import { useTranslation } from '@/context/TranslationContext';
 import { Phone, MessageSquare, Car as CarIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { DutyType } from '@/types/duty';
 
 const tel = (p: string) => p.replace(/\s/g, '');
 
-export interface DutyPerson { id: string; type: string; name: string; phone?: string; date?: string }
+export interface DutyPerson { id: string; type: DutyType; name: string; phone?: string; date?: string }
 
 const Row: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div className={cn('flex min-h-[44px] items-center justify-between gap-3 border-b border-border/40 py-2 last:border-0', className)}>{children}</div>
@@ -28,7 +29,7 @@ export const DutyDetailPanel: React.FC<{ today: DutyPerson[]; upcoming: DutyPers
     ) : (
       today.map(d => (
         <div key={d.id} className="rounded-xl border border-border/60 bg-card p-3">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{d.type}</p>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t(d.type === 'skadeleder_vagt' ? 'ui.dutyLeader' : 'ui.drivingDuty')}</p>
           <p className="text-base font-semibold text-foreground">{d.name}</p>
           {d.phone && <p className="text-sm tabular-nums text-muted-foreground">{d.phone}</p>}
           {d.phone && (
@@ -47,7 +48,7 @@ export const DutyDetailPanel: React.FC<{ today: DutyPerson[]; upcoming: DutyPers
           <Row key={d.id}>
             <div className="min-w-0 text-sm">
               <span className="font-medium text-foreground">{d.name}</span>
-              <span className="text-muted-foreground"> · {d.type} · {d.date}</span>
+              <span className="text-muted-foreground"> · {t(d.type === 'skadeleder_vagt' ? 'ui.dutyLeader' : 'ui.drivingDuty')} · {d.date}</span>
             </div>
           </Row>
         ))}

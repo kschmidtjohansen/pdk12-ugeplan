@@ -15,6 +15,7 @@ export interface Duty {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     avatar_url: string | null;
     role?: 'super_admin' | 'administrator' | 'skadeleder' | 'servicemedarbejder' | 'fugttekniker' | 'vikar';
   };

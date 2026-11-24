@@ -4,6 +4,7 @@ import { format, startOfWeek, endOfWeek } from 'date-fns';
 import { useDateLocale } from '@/hooks/useDateLocale';
 import { Clock, Quote } from 'lucide-react';
 import { useDutyData } from '@/hooks/duty/useDutyData';
+import { useDutyEmployees } from '@/hooks/duty/useDutyEmployees';
 import { useEmployees } from '@/hooks/useEmployees';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { isTempExpiringSoon, getTempDaysLeft, expiryLabel } from '@/utils/tempExpiry';
@@ -19,6 +20,7 @@ import { Assignment } from '@/types/assignment';
 import { usePermissions } from '@/context/AuthContext';
 import { getAssignmentEmployeeIds } from '@/utils/assignmentConflicts';
 import { cn } from '@/lib/utils';
+import type { Duty } from '@/types/duty';
 
 /** Lærredets nøgletal under hilsenen: stort tal, kort forklaring, klik åbner detaljer. */
 const KpiStat: React.FC<{ label: string; value: React.ReactNode; sub?: string; onClick?: () => void; tone?: 'warning' }> = ({ label, value, sub, onClick, tone }) => {
@@ -52,28 +54,38 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
   const weekEnd = useMemo(() => endOfWeek(now, { weekStartsOn: 1 }), [now]);
   const { duties } = useDutyData(weekStart, weekEnd);
   const { employees } = useEmployees();
+  const { employees: dutyEmployees } = useDutyEmployees();
   const { metrics, assignments, vacations } = useDashboardMetrics(todayStr);
   const [empOpen, setEmpOpen] = useState(false);
   const [carOpen, setCarOpen] = useState(false);
 
   const todayDuties = useMemo(() => duties.filter(d => d.duty_date === todayStr), [duties, todayStr]);
-  const dutyPeople = todayDuties.map(d => {
-    const emp = employees.find(e => e.id === d.employee_id);
-    const name = d.employee?.name || emp?.name || (d.notes?.startsWith('EKSTERN:') ? d.notes.split('\n')[0].replace('EKSTERN: ', '') : t('ui.unknown'));
-    return { id: d.id, type: d.duty_type === 'skadeleder_vagt' ? 'skadeleder' : 'drive', name, phone: emp?.phone };
-  });
-  const leaderDuties = dutyPeople.filter(d => d.type === 'skadeleder');
-  const driveDuties = dutyPeople.filter(d => d.type === 'drive');
+  const dutyPerson = (d: Duty) => {
+    const externalName = d.notes?.startsWith('EKSTERN:')
+      ? d.notes.split('\n')[0].replace('EKSTERN: ', '').replace(/\s*\[.*?\]\s*/, '').trim()
+      : undefined;
+    const normalize = (name: string) => name.toLowerCase().replace(/[^a-zæøå]/g, '');
+    const emp = dutyEmployees.find(e => e.id === d.employee_id)
+      ?? (!d.employee_id && externalName ? dutyEmployees.find(e => normalize(e.name) === normalize(externalName)) : undefined)
+      ?? employees.find(e => e.id === d.employee_id);
+    return {
+      id: d.id,
+      type: d.duty_type,
+      name: d.employee?.name || emp?.name || externalName || t('ui.unknown'),
+      phone: emp?.phone || d.employee?.phone || undefined,
+    };
+  };
+  const dutyPeople = todayDuties.map(dutyPerson);
+  const leaderDuties = dutyPeople.filter(d => d.type === 'skadeleder_vagt');
+  const driveDuties = dutyPeople.filter(d => d.type === 'kørevagt');
   const names = (list: typeof dutyPeople) => list.map(d => d.name.split(' ')[0]).join(', ');
-  const upcomingDuties = useMemo(() => duties
+  const upcomingDuties = duties
     .filter(d => d.duty_date > todayStr)
     .sort((a, b) => a.duty_date.localeCompare(b.duty_date))
     .map(d => ({
-      id: d.id,
-      type: d.duty_type === 'skadeleder_vagt' ? t('ui.dutyLeader') : t('ui.drivingDuty'),
-      name: d.employee?.name || employees.find(e => e.id === d.employee_id)?.name || t('ui.external'),
+      ...dutyPerson(d),
       date: format(new Date(d.duty_date + 'T00:00:00'), 'EEE d/M', { locale: dateLocale }),
-    })), [duties, employees, todayStr, t]);
+    }));
 
   const expiring = useMemo(() => employees.filter(isTempExpiringSoon), [employees]);
   const firstName = userName?.split(' ')[0] ?? '';

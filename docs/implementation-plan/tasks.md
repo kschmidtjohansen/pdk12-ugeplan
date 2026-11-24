@@ -1,3 +1,9 @@
+## Dagens vagtpanel (2026-11-24)
+- [x] Ret tekniske vagtnavne til eksisterende danske oversættelser; brug samme telefonkilde som Vagt-fanen inklusive vagtpartnere.
+- [x] Bevar almindelige medarbejder-/bemandingsoplysninger afdelingsafgrænset; ingen ændringer i adgang eller database.
+- [x] 11 målrettede tests bestået: delte telefonnumre, profilsvar som fallback, eksterne navne og intet opkald uden et korrekt nummer; preview build OK.
+- [ ] Rigtig indlogget kontrol — ekstern unmanaged Supabase-session utilgængelig.
+
 ## Samlet fravær, ugeplan og notifikationer (2026-11-23)
 - [x] Semantiske farver for ferie, kursus, sygdom og øvrige fraværstyper i Overblik og Kalender.
 - [x] Afventende ansøgninger i periode-/ugekalender og ved medarbejdere i Ugeplans kalender; separate unikke bemandingstal uden bookingblokering.

@@ -1,4 +1,5 @@
 # Frontend architecture
+- Dashboard duty contacts use useDutyEmployees (including duty partners) with joined-profile phone fallback; keep regular staffing metrics scoped to useEmployees and translate DutyType only at presentation.
 - Daily resource panels and role counts use PlannerResourcesContext and availablePeopleByRole with the existing date-scoped absence readers; this keeps all planner views consistent without altering booking thresholds.
 - Fridage colors classify legacy reasons through absenceKind; vacationStaffing counts pending requests separately from confirmed absence, so approval scenarios never block bookings.
 - Vacation refresh generators check notification history irrespective of read state; marking read must not erase event existence and recreate unread alerts.

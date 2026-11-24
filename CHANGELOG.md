@@ -1,3 +1,10 @@
+## 2026-11-24 – Vagttype og telefonnumre i dashboard
+
+- Dagens vagtpanel oversætter nu `DutyType` ved visning, så Kørevagt ikke vises som det interne “drive”.
+- Vagtpersoner bruger `useDutyEmployees` ligesom Vagt-fanen, inklusive vagtdelte afdelinger og navnematch for manuelt indtastede eksterne vagter; den allerede hentede profils telefon bruges som fallback.
+- Almindelige medarbejdertal og øvrige dashboardoplysninger beholder `useEmployees`; ingen databaseændringer eller publicering.
+- QA: 11 målrettede tests bestået og preview build OK. Kontrol med rigtigt login er ikke tilgængelig med ekstern unmanaged Supabase.
+
 ## 2026-11-24 – Plantegning fjernet fra 3D-scanninger
 
 - Plantegningsmuligheden er taget ud af 3D-scanninger (`NO_PLAN = true`), fordi den ikke virkede: minikort, plantegningsknap, "Tegn rum", "Ret hjørner" og "Plantegning" i redigeringen samt indstillingerne "Plantegning fra 360-billeder" og "Plantegningsmodel" er væk fra brugerfladen.
