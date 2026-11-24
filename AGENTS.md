@@ -1,4 +1,5 @@
 # Frontend architecture
+- Leave application forms share the required radio field and parseLeaveReason validation before submission side effects; new applications clear the selection so notes and cancelled drafts cannot silently choose a type.
 - Dashboard absence entry points share AbsentEmployeesList and a minimal dashboardAbsenceRows projection using the existing derived isAdmin; keep source metrics, backend permissions and other modules unchanged.
 - Duty contact overviews share resolveDutyContact, useDutyEmployees and the existing authorized useDutyContacts RPC with joined-profile fallback; never guess ambiguous external names, keep staffing scoped to useEmployees and translate DutyType at presentation.
 - Daily resource panels and role counts use PlannerResourcesContext and availablePeopleByRole with the existing date-scoped absence readers; this keeps all planner views consistent without altering booking thresholds.

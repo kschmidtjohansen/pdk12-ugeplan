@@ -1,3 +1,10 @@
+## 2026-11-24 – Obligatorisk type ved ansøgning om fri
+
+- Ferie, Feriefridag eller Afspadsering kræver et aktivt valg ved hver ny ansøgning, også på vegne af medarbejdere. Valget nulstilles ved åbning; bemærkning er valgfri og åbnes efter typevalget.
+- Fælles felt bruger eksisterende RadioGroup med required og tastaturnavigation. Begge formularers submit-handlere og den fælles oprettelseshandling stopper manglende/ukendt type før forespørgsler og andre sideeffekter.
+- Fjernet debuglogs med ansøgningsoplysninger fra den ændrede formular. Ingen database-, godkendelses- eller publiceringsændringer.
+- QA: 17 målrettede tests, inklusive de tre typer, egne/medarbejderansøgninger, ugyldige typer og uændret godkendelsesret. Playwright-testformular på telefon/computer bekræfter obligatorisk valg, valgfri note og ingen overløb eller runtimefejl. Rigtigt indlogget indsendelsesforløb er ikke tilgængeligt med ekstern unmanaged Supabase.
+
 ## 2026-11-24 – Fraværende viser kun fraværende medarbejdere
 
 - Dashboardets Fraværende-tal åbner nu den eksisterende fraværsliste i stedet for ledige/optagede medarbejdere.

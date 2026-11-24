@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { LEAVE_TYPES, buildLeaveReason, parseLeaveReason } from './leaveType';
 
@@ -12,35 +13,44 @@ interface Props {
 /** Required leave type (Ferie/Feriefridag/Afspadsering) plus optional note, stored together in `reason`. */
 const LeaveTypeReasonField: React.FC<Props> = ({ reason, setReason }) => {
   const { type, note } = parseLeaveReason(reason);
+  const id = useId();
   return (
     <>
       <div className="space-y-2">
-        <Label id="leave-type-label">Type af fri *</Label>
-        <div role="radiogroup" aria-labelledby="leave-type-label" className="grid grid-cols-3 gap-2">
+        <Label id={`${id}-label`}>Type af fri *</Label>
+        <RadioGroup
+          required
+          name="leaveType"
+          value={type ?? ''}
+          onValueChange={(value) => {
+            const selected = LEAVE_TYPES.find((lt) => lt === value);
+            if (selected) setReason(buildLeaveReason(selected, note));
+          }}
+          aria-labelledby={`${id}-label`}
+          className="grid grid-cols-3 gap-2"
+        >
           {LEAVE_TYPES.map((lt) => {
             const active = type === lt;
             return (
-              <button
+              <Label
                 key={lt}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setReason(buildLeaveReason(lt, note))}
+                htmlFor={`${id}-${lt}`}
                 className={cn(
-                  'min-h-11 rounded-md border px-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-ring',
                   active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-accent'
                 )}
               >
-                {lt}
-              </button>
+                <RadioGroupItem id={`${id}-${lt}`} value={lt} className="sr-only" />
+                <span>{lt}</span>
+              </Label>
             );
           })}
-        </div>
+        </RadioGroup>
         {!type && <p className="text-xs text-muted-foreground">Vælg om du søger om ferie, feriefridag eller afspadsering.</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="reason">Bemærkning (valgfri)</Label>
-        <Textarea id="reason" value={note} onChange={(e) => setReason(buildLeaveReason(type, e.target.value))} />
+        <Label htmlFor={`${id}-note`}>Bemærkning (valgfri)</Label>
+        <Textarea id={`${id}-note`} disabled={!type} value={note} onChange={(e) => setReason(buildLeaveReason(type, e.target.value))} />
       </div>
     </>
   );

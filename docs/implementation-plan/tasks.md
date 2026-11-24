@@ -1,3 +1,9 @@
+## Obligatorisk type ved ansøgning om fri (2026-11-24)
+- [x] Kræv aktivt valg af Ferie, Feriefridag eller Afspadsering i egne og medarbejderansøgninger; ingen forhåndsvalgt type.
+- [x] Stop indsendelse uden gyldig type i begge formularer og fælles oprettelseshandling; bevar bemærkning som valgfri.
+- [x] 17 målrettede tests og telefon-/computerformular kontrolleret med testdata; ingen databaseændringer eller publicering.
+- [ ] Rigtigt indlogget indsendelsesforløb — ekstern unmanaged Supabase-session utilgængelig.
+
 ## Dashboardets Fraværende (2026-11-24)
 - [x] Åbn kun den eksisterende fraværsliste fra Fraværende i begge dashboardvisninger.
 - [x] Navne uden årsager for skadeleder og lavere; administrator og IT Support ser årsager, også ved nøgletallet.

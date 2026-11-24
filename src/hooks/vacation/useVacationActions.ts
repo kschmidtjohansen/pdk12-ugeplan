@@ -12,6 +12,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { logSecurityEvent } from '@/utils/securityLogger';
 import { useVacationSecurity } from './useVacationSecurity';
 import { useQueryClient } from '@tanstack/react-query';
+import { parseLeaveReason } from '@/components/Vacation/leaveType';
 
 export const useVacationActions = (refreshVacations: () => Promise<void>) => {
   const { user, isAdmin, isSkadeleder, isDemoMode, canManageVacations } = useAuth();
@@ -36,8 +37,16 @@ export const useVacationActions = (refreshVacations: () => Promise<void>) => {
     selectedEmployeeId?: string,
     employees?: any[]
   ) => {
-    notifyOwnAction();
     if (isSubmitting) return false;
+    if (!parseLeaveReason(requestData.reason).type) {
+      toast({
+        title: t('common.error'),
+        description: 'Vælg Ferie, Feriefridag eller Afspadsering, før du sender ansøgningen.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    notifyOwnAction();
 
     try {
       setIsSubmitting(true);

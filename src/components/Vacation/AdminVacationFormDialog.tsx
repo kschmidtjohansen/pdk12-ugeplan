@@ -120,6 +120,7 @@ const AdminVacationFormDialog: React.FC<AdminVacationFormDialogProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!parseLeaveReason(reason).type) return;
     
     // Validate partial day times
     if (requestType === 'partial_day' && (!startTime || !endTime)) {

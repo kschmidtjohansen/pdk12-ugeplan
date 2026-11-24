@@ -72,26 +72,11 @@ const VacationFormDialog: React.FC<VacationFormDialogProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  // Log props when dialog is opened to debug
-  React.useEffect(() => {
-    if (open && import.meta.env.DEV) {
-      console.log("VacationFormDialog opened with props:", {
-        isEditing,
-        date,
-        startDate: startDate instanceof Date ? startDate.toISOString() : startDate,
-        endDate: endDate instanceof Date ? endDate.toISOString() : endDate,
-        reason,
-        requestType,
-        startTime,
-        endTime
-      });
-    }
-  }, [open, isEditing, date, startDate, endDate, reason, requestType, startTime, endTime]);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!parseLeaveReason(reason).type) return;
     
     // Validate partial day times
     if (requestType === 'partial_day' && (!startTime || !endTime)) {
@@ -115,21 +100,7 @@ const VacationFormDialog: React.FC<VacationFormDialogProps> = ({
       onStartDateChange(normalizedStartDate);
       onEndDateChange(normalizedEndDate);
       
-      if (import.meta.env.DEV) console.log("Normalized dates for submission:", {
-        normalizedStartDate: normalizedStartDate.toISOString(),
-        normalizedEndDate: normalizedEndDate.toISOString()
-      });
     }
-    
-    if (import.meta.env.DEV) console.log("Form submitted with data:", {
-      isEditing,
-      startDate: startDate instanceof Date ? startDate.toISOString() : startDate,
-      endDate: endDate instanceof Date ? endDate.toISOString() : endDate,
-      reason,
-      requestType,
-      startTime,
-      endTime
-    });
     
     setIsSubmitting(true);
     try {

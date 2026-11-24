@@ -1,4 +1,8 @@
 # PolyPlan v1.4.1
+## Obligatorisk type ved ansøgning om fri (2026-11-24)
+- [x] Aktivt valg af Ferie, Feriefridag eller Afspadsering i egne og medarbejderansøgninger; valgfri bemærkning.
+- [x] Validering før indsendelse; 17 målrettede tests og telefon-/computerformular med testdata.
+- [ ] Rigtigt indlogget indsendelsesforløb — ekstern unmanaged Supabase-session utilgængelig.
 ## Dashboardets Fraværende (2026-11-24)
 - [x] Begge Fraværende-indgange viser kun fraværende; årsager og årsagsfordeling kun for administrator/IT Support.
 - [x] 53 målrettede tests bestået; klikforløb for seks roller i begge indgange samt telefon-/computerfixtures kontrolleret.

@@ -83,11 +83,13 @@ const VacationPageContainer: React.FC<VacationPageContainerProps> = ({ headerCom
   
   // Open the dialog for regular employees to request vacation
   const handleOpenDialog = () => {
+    setReason('');
     setDialogOpen(true);
   };
   
   // Open dialog for admins to request vacation on behalf of others
   const handleOpenAdminDialog = () => {
+    setReason('');
     setAdminDialogOpen(true);
   };
   
