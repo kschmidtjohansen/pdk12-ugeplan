@@ -93,10 +93,10 @@ const PlannerPage: React.FC = () => {
   
   
   const [viewMode, setViewMode] = useState<PlannerViewMode>(() => {
-    // Lærredets Tavle er standard; et valg gemt efter Tavlen kom (v2) huskes.
-    if (localStorage.getItem('plannerViewMode.v2') !== '1') return typeof window !== 'undefined' && window.innerWidth < 768 ? 'standard' : 'board';
+    // Listen er lærredets første visning; et valg gemt efter Tavlen kom (v2) huskes.
+    if (localStorage.getItem('plannerViewMode.v2') !== '1') return 'standard';
     const saved = localStorage.getItem('plannerViewMode');
-    return saved === 'board' || saved === 'compact' || saved === 'grid' || saved === 'calendar' || saved === 'map' || saved === 'standard' ? saved : 'board';
+    return saved === 'board' || saved === 'compact' || saved === 'grid' || saved === 'calendar' || saved === 'map' || saved === 'standard' ? saved : 'standard';
   });
   // Use optimized assignments hook for unified data management
   const {
@@ -161,9 +161,9 @@ const PlannerPage: React.FC = () => {
     localStorage.setItem('plannerViewMode', viewMode);
     localStorage.setItem('plannerViewMode.v2', '1');
   }, [viewMode]);
-  // Genvejstaster: 1-4 skifter visning (Tavle, Liste, Kalender, Kort) (ignoreres i tekstfelter og dialoger)
+  // Genvejstaster: 1-4 skifter visning (Liste, Kalender, Tavle, Kort) (ignoreres i tekstfelter og dialoger)
   useEffect(() => {
-    const modes = ['board', 'standard', 'calendar', 'map'] as const;
+    const modes = ['standard', 'calendar', 'board', 'map'] as const;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target as HTMLElement | null;

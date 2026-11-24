@@ -37,7 +37,7 @@ const formatWeekRange = (start: Date, end: Date, locale: string) => {
   return `${start.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 };
 
-/** Lærredets hoved for Ugeplan: uge og datoer, ugeskift, visning (Tavle, Liste, Kalender, Kort), filtre og forklaring. */
+/** Lærredets hoved for Ugeplan: uge og datoer, ugeskift, visning (Liste, Kalender, Tavle, Kort), filtre og forklaring. */
 const PlannerHeader: React.FC<Props> = ({
   selectedWeek, selectedYear, weekDates, viewMode, setViewMode, handlePreviousWeek, handleNextWeek,
   handlePrefetchAssignments, handleCancelPrefetch, handleShowOnScreen, handleOpenCreateDialog,
@@ -81,9 +81,9 @@ const PlannerHeader: React.FC<Props> = ({
               )}
               <SlidingSegments ariaLabel={da ? 'Visning' : 'View'} value={main} onChange={(v) => setViewMode(v === 'list' ? lastList : v as PlannerViewMode)}
                 segments={[
-                  { key: 'board', label: <><Columns3 aria-hidden className="h-3.5 w-3.5" />{da ? 'Tavle' : 'Board'}</> },
                   { key: 'list', label: <><List aria-hidden className="h-3.5 w-3.5" />{da ? 'Liste' : 'List'}</> },
                   { key: 'calendar', label: <><CalendarDays aria-hidden className="h-3.5 w-3.5" />{da ? 'Kalender' : 'Calendar'}</> },
+                  { key: 'board', label: <><Columns3 aria-hidden className="h-3.5 w-3.5" />{da ? 'Tavle' : 'Board'}</> },
                   { key: 'map', label: <><MapIcon aria-hidden className="h-3.5 w-3.5" />{da ? 'Kort' : 'Map'}</> },
                 ]} />
             </div>

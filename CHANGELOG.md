@@ -1,3 +1,9 @@
+## 2026-11-24 – Visningsrækkefølge i Ugeplan
+
+- Ugeplanens visningsknapper står nu i rækkefølgen Liste, Kalender, Tavle, Kort (tidligere Tavle, Liste, Kalender, Kort).
+- Genvejstasterne 1-4 følger samme rækkefølge: 1 = Liste, 2 = Kalender, 3 = Tavle, 4 = Kort.
+- Liste er nu standardvisningen på alle skærme for nye brugere og enheder; et individuelt valg huskes stadig som før.
+
 ## 2026-11-23 – Ikke-tildelte ressourcer øverst i dagen
 
 - Ugeplanens Liste/Gitter (DaySection) viser nu "Ikke-tildelte ressourcer" øverst i hver dag, direkte under fraværsrækken og før dagens opgaver, så ledige ressourcer ses sammen med fravær. Brugerønske; tidligere bundplacering ophævet.
