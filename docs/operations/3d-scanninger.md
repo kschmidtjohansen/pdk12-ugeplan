@@ -266,7 +266,7 @@ Dette findes i "Ret hjørner".
 
 ## Plantegning igen, rumliste, udskrift og links (18-11-2026)
 
-- **Plantegningen er slået til igen** (`NO_PLAN = false`). Minikort, plantegningsknap, "Tegn rum", "Ret hjørner" og kvadratmeter i "Rum og indhold" vises igen. Afsnittet fra 12-11-2026 om at plantegningen er slået fra gælder ikke længere.
+- **Plantegningen er slået til igen** (`NO_PLAN = false`). Minikort, plantegningsknap, "Tegn rum", "Ret hjørner" og kvadratmeter i "Rum og indhold" vises igen. Afsnittet fra 12-11-2026 om at plantegningen er slået fra gælder ikke længere. **(Overhalet: afsnittet "Plantegning fjernet igen (24-11-2026)" nederst i filen.)**
 - **Rumliste ved plantegningen:** hvert rum står med mål (længde × bredde for firkantede rum) og areal. Under listen står etagens samlede areal og, ved flere etager, husets. Et klik på et rum åbner rummet. På telefon står listen under plantegningen.
 - **Udskriv eller gem som PDF:** knappen i plantegningens top laver én side pr. etage (A4 på tværs) med plantegning, rumliste, I alt og en note om, at målene skal kontrolleres. Kamerapunkterne udelades. Browserens udskrift gemmer som PDF. Virker også i filer til forsikringen.
 - **Vægmål langs væggen:** målene står nu langs væggen inde i rummet, så de ikke rammer nabovæggen. Rum, der er for små på skærmen, viser kun navn og areal; målene står i rumlisten.
@@ -295,3 +295,12 @@ Dette findes i "Ret hjørner".
 - **Statistik på delte links** (kræver backend, se nedenfor): under Del → Link til forsikring står for hvert link "Åbnet N gange · senest … · i alt … · rum", og "Seneste visninger" viser de sidste 10 med tid, varighed, antal rum og skærmtype (computer, tablet, telefon). Der gemmes ikke IP-adresse, browser eller hvem der kiggede. Visninger fra nogen, der er logget ind, tælles ikke.
 - Fremviseren på et link sender "stadig her" hvert 20. sekund og når fanen skjules. Serveren hæver kun tiden, aldrig ud over tiden siden linket blev åbnet (højst 4 timer), og antal rum højst til linkets antal rum.
 - **Rækkefølge ved udrulning:** 1) kør `supabase/staged/sql/005_p360_link_stats.sql`, 2) deploy `supabase/staged/functions/p360-link`, 3) udgiv `public/3d/index.html`. Siden virker i enhver rækkefølge; uden tabellen tælles der bare ikke. Rollback: `005_p360_link_stats_rollback.sql`.
+
+## Plantegning fjernet igen (24-11-2026)
+
+- **Plantegningen er ude af brugerfladen igen** (`NO_PLAN = true`), fordi den ikke virkede. Minikortet, plantegningsknappen i værktøjslinjen, "Tegn rum", "Ret hjørner" og "Plantegning" i redigeringen vises ikke, og indstillingerne "Plantegning fra 360-billeder" og "Plantegningsmodel" er skjult.
+- **Koden bliver liggende**, så en plan fra Encircle kan vises senere. Afsnittene "Automatisk plantegning (AI)", "Plantegning fra LiDAR-scan", "Plantegningsmodel", "Præcise hjørner fra 360-billeder", "Ringe til alle steder og trapper" og "Plantegning igen, rumliste, udskrift og links" beskriver derfor kode, der ikke er i brugerfladen.
+- **"Rum og indhold" bliver** i værktøjslinjen og viser fortsat rum, indhold og noter. Kvadratmeter og rummål kommer fra plantegningen og vises ikke, når planen er slået fra.
+- **Mål er ikke rørte:** Gulv og Væg / lodret virker som før, inklusive sokkelreferencen der genbruges pr. billede.
+- **Aktiv viewer og eksport-bundle er ændret identisk**, så eksporterede rundvisninger får samme fravalg.
+- **Kontrol:** samme rundvisning i to kopier. Med flaget fra er "Tegn rum" og "Plantegning" i redigeringen og plantegningsknappen i værktøjslinjen væk; med flaget på er de der. Ingen fejl i konsollen i nogen af kopierne.

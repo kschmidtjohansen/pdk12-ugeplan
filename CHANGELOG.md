@@ -1,3 +1,10 @@
+## 2026-11-24 – Plantegning fjernet fra 3D-scanninger
+
+- Plantegningsmuligheden er taget ud af 3D-scanninger (`NO_PLAN = true`), fordi den ikke virkede: minikort, plantegningsknap, "Tegn rum", "Ret hjørner" og "Plantegning" i redigeringen samt indstillingerne "Plantegning fra 360-billeder" og "Plantegningsmodel" er væk fra brugerfladen.
+- Koden bliver liggende, så en plantegning fra Encircle kan vises senere. Aktiv viewer og eksport-bundle er ændret identisk.
+- "Rum og indhold" og mål (Gulv, Væg / lodret) er urørte.
+- Kontrol i browser: samme rundvisning i to kopier – med flaget fra er plantegningsknapperne væk, med flaget på er de der.
+
 ## 2026-11-24 – Visningsrækkefølge i Ugeplan
 
 - Ugeplanens visningsknapper står nu i rækkefølgen Liste, Kalender, Tavle, Kort (tidligere Tavle, Liste, Kalender, Kort).
