@@ -51,7 +51,6 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
     { cls: CELL.Afspadsering, label: 'Afspadsering' },
     { cls: CELL.Kursus, label: da ? 'Kursus' : 'Training' },
     { cls: CELL.Sygdom, label: da ? 'Sygdom' : 'Sickness' },
-    { cls: CELL['Barn syg'], label: da ? 'Barn syg' : 'Child sick' },
     { cls: CELL.Omsorgsdag, label: da ? 'Omsorgsdag' : 'Care day' },
     { cls: CELL.other, label: da ? 'Andet fravær' : 'Other absence' },
     { cls: CELL.pending, label: da ? 'Afventer godkendelse' : 'Pending approval' },

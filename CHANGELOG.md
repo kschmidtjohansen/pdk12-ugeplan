@@ -1,3 +1,8 @@
+## 2026-11-24 – Fjernet Barn syg fra Fridage-forklaringen
+
+- Fjernet den statiske Barn syg/Child sick-post fra `VacationTimeline`-forklaringen; Sygdom er bevaret, da registreringen ikke skelner mellem egen og barns sygdom.
+- Ingen ændringer i eksisterende fraværsdata, klassifikation, ansøgninger eller databaseadgang.
+
 ## 2026-11-24 – Obligatorisk type ved ansøgning om fri
 
 - Ferie, Feriefridag eller Afspadsering kræver et aktivt valg ved hver ny ansøgning, også på vegne af medarbejdere. Valget nulstilles ved åbning; bemærkning er valgfri og åbnes efter typevalget.

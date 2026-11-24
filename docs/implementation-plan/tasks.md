@@ -1,3 +1,6 @@
+## Fridage-forklaring (2026-11-24)
+- [x] Fjern Barn syg fra Overblik-forklaringen; bevar Sygdom og eksisterende data uændret.
+
 ## Obligatorisk type ved ansøgning om fri (2026-11-24)
 - [x] Kræv aktivt valg af Ferie, Feriefridag eller Afspadsering i egne og medarbejderansøgninger; ingen forhåndsvalgt type.
 - [x] Stop indsendelse uden gyldig type i begge formularer og fælles oprettelseshandling; bevar bemærkning som valgfri.
