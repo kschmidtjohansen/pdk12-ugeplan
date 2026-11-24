@@ -4,6 +4,9 @@
 - Vagtpersoner bruger `useDutyEmployees` ligesom Vagt-fanen, inklusive vagtdelte afdelinger og navnematch for manuelt indtastede eksterne vagter; den allerede hentede profils telefon bruges som fallback.
 - Almindelige medarbejdertal og øvrige dashboardoplysninger beholder `useEmployees`; ingen databaseændringer eller publicering.
 - QA: 11 målrettede tests bestået og preview build OK. Kontrol med rigtigt login er ikke tilgængelig med ekstern unmanaged Supabase.
+- Udvidet gennemgang: dashboardets anden vagtoversigt og Vagt-sidens dagskort bruger nu fælles `resolveDutyContact` og eksisterende `get_duty_contacts` via `useDutyContacts`; profiler og delte medarbejdere er fallback også for eksterne vagter.
+- 20 målrettede tests bestået; danske vagtnavne og identiske numre kontrolleret i desktop-/mobilfixtures. Kalender, liste, dialoger, vagtbytte og påmindelses-/databasekilde gennemlæst; se `docs/operations/vagt-kontaktkontrol.md`. Ingen gamle beskeder eller øvrige data ændret.
+- Fuld regression: 405 tests i 70 filer bestået.
 
 ## 2026-11-24 – Plantegning fjernet fra 3D-scanninger
 

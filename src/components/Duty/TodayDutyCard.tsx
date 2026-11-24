@@ -3,6 +3,8 @@ import { useTranslation } from '@/context/TranslationContext';
 import { Phone } from 'lucide-react';
 import type { Duty } from '@/types/duty';
 import type { Employee } from '@/types/employee';
+import { useDutyContacts } from '@/hooks/duty/useDutyContacts';
+import { resolveDutyContact } from '@/utils/dutyContact';
 
 interface TodayDutyCardProps {
   duties: Duty[];
@@ -10,11 +12,6 @@ interface TodayDutyCardProps {
   /** yyyy-MM-dd for today */
   todayStr: string;
 }
-
-const externalName = (notes?: string | null): string | null => {
-  if (!notes?.startsWith('EKSTERN:')) return null;
-  return notes.split('\n')[0].replace('EKSTERN: ', '').replace(/\s*\[.*?\]\s*/, '').trim();
-};
 
 /**
  * Compact overview of who is on duty today, with directly callable phone
@@ -24,13 +21,7 @@ const externalName = (notes?: string | null): string | null => {
 const TodayDutyCard: React.FC<TodayDutyCardProps> = ({ duties, employees, todayStr }) => {
   const { t } = useTranslation();
 
-  const phoneById = useMemo(() => {
-    const map = new Map<string, string>();
-    employees.forEach((e) => {
-      if (e.phone) map.set(e.id, e.phone);
-    });
-    return map;
-  }, [employees]);
+  const { contacts } = useDutyContacts();
 
   const deptById = useMemo(() => {
     const map = new Map<string, string>();
@@ -59,9 +50,9 @@ const TodayDutyCard: React.FC<TodayDutyCardProps> = ({ duties, employees, todayS
       ) : (
         <ul className="flex flex-wrap gap-2.5">
           {todayDuties.map((duty) => {
-            const ext = externalName(duty.notes);
-            const name = ext || duty.employee?.name || t('duty.unassignedSlot');
-            const phone = duty.employee_id ? phoneById.get(duty.employee_id) : undefined;
+            const contact = resolveDutyContact(duty, employees, contacts);
+            const name = contact.name || t('duty.unassignedSlot');
+            const phone = contact.phone;
             const dept = duty.employee_id ? deptById.get(duty.employee_id) : undefined;
             return (
               <li key={duty.id} className="facet-duty-chip flex min-w-[11rem] items-center gap-2.5 rounded-[14px] py-2 pl-2.5 pr-2">

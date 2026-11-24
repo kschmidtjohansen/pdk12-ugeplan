@@ -1,5 +1,8 @@
 # PolyPlan v1.4.1
 ## Dagens vagtpanel (2026-11-24)
+- [x] Gennemgå øvrige vagtvisninger, vagtbytte, påmindelser og kontakt-RPC; fælles kontaktopslag i tre vagtoversigter.
+- [x] 20 målrettede tests bestået; samlet kontaktlogik og desktop-/mobilfixtures kontrolleret, øvrige vagtsteder gennemlæst.
+- [x] Fuld testsuite: 405 tests bestået.
 - [x] Vis danske vagttyper og telefonnumre fra samme afdelingsdelte medarbejderliste som Vagt-fanen.
 - [x] 11 målrettede tests bestået; preview bygger uden fejl.
 - [ ] Rigtig indlogget kontrol — ekstern unmanaged Supabase-session utilgængelig.

@@ -4,6 +4,8 @@
 - [x] 11 målrettede tests bestået: delte telefonnumre, profilsvar som fallback, eksterne navne og intet opkald uden et korrekt nummer; preview build OK.
 - [ ] Rigtig indlogget kontrol — ekstern unmanaged Supabase-session utilgængelig.
 
+- [x] Udvidet vagtgennemgang: fælles kontaktlogik i tre oversigter, 20 tests bestået og desktop-/mobilfixtures; kalender, dialoger og beskedfunktioner gennemlæst (se operations/vagt-kontaktkontrol.md).
+
 ## Samlet fravær, ugeplan og notifikationer (2026-11-23)
 - [x] Semantiske farver for ferie, kursus, sygdom og øvrige fraværstyper i Overblik og Kalender.
 - [x] Afventende ansøgninger i periode-/ugekalender og ved medarbejdere i Ugeplans kalender; separate unikke bemandingstal uden bookingblokering.

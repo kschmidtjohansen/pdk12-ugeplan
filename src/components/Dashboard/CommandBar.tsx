@@ -5,6 +5,8 @@ import { useDateLocale } from '@/hooks/useDateLocale';
 import { Clock, Quote } from 'lucide-react';
 import { useDutyData } from '@/hooks/duty/useDutyData';
 import { useDutyEmployees } from '@/hooks/duty/useDutyEmployees';
+import { useDutyContacts } from '@/hooks/duty/useDutyContacts';
+import { resolveDutyContact } from '@/utils/dutyContact';
 import { useEmployees } from '@/hooks/useEmployees';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { isTempExpiringSoon, getTempDaysLeft, expiryLabel } from '@/utils/tempExpiry';
@@ -55,24 +57,19 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
   const { duties } = useDutyData(weekStart, weekEnd);
   const { employees } = useEmployees();
   const { employees: dutyEmployees } = useDutyEmployees();
+  const { contacts: dutyContacts } = useDutyContacts();
   const { metrics, assignments, vacations } = useDashboardMetrics(todayStr);
   const [empOpen, setEmpOpen] = useState(false);
   const [carOpen, setCarOpen] = useState(false);
 
   const todayDuties = useMemo(() => duties.filter(d => d.duty_date === todayStr), [duties, todayStr]);
   const dutyPerson = (d: Duty) => {
-    const externalName = d.notes?.startsWith('EKSTERN:')
-      ? d.notes.split('\n')[0].replace('EKSTERN: ', '').replace(/\s*\[.*?\]\s*/, '').trim()
-      : undefined;
-    const normalize = (name: string) => name.toLowerCase().replace(/[^a-zæøå]/g, '');
-    const emp = dutyEmployees.find(e => e.id === d.employee_id)
-      ?? (!d.employee_id && externalName ? dutyEmployees.find(e => normalize(e.name) === normalize(externalName)) : undefined)
-      ?? employees.find(e => e.id === d.employee_id);
+    const contact = resolveDutyContact(d, dutyEmployees.length ? dutyEmployees : employees, dutyContacts);
     return {
       id: d.id,
       type: d.duty_type,
-      name: d.employee?.name || emp?.name || externalName || t('ui.unknown'),
-      phone: emp?.phone || d.employee?.phone || undefined,
+      name: contact.name || t('ui.unknown'),
+      phone: contact.phone,
     };
   };
   const dutyPeople = todayDuties.map(dutyPerson);
