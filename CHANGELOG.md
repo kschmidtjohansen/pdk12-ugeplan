@@ -1,3 +1,11 @@
+## 2026-11-24 – Fraværende viser kun fraværende medarbejdere
+
+- Dashboardets Fraværende-tal åbner nu den eksisterende fraværsliste i stedet for ledige/optagede medarbejdere.
+- Begge dashboardindgange deler `AbsentEmployeesList` og en minimal `dashboardAbsenceRows`-projektion: kun id/navn for skadeleder og lavere, årsag for den eksisterende afledte `isAdmin` (administrator/super_admin).
+- Årsagsfordelingen ved nøgletallet er også skjult for skadeleder og lavere. Statusfarver, kursus-/ferieperioder og returdatoer er fjernet fra fraværsvinduet, så kun navn og eventuel årsag vises.
+- Ingen ændringer i databaseadgang, roller, fraværsberegninger eller øvrige modulers regler; intet publiceret.
+- QA: 53 målrettede tests bestået, herunder navne-/årsagsvisning for alle seks roller i begge indgange; telefon-/computerfixtures viser kun de tre fraværende testpersoner og årsager kun for administrator/IT Support. Preview build OK; rigtigt indlogget tjek er fortsat utilgængeligt med ekstern unmanaged Supabase.
+
 ## 2026-11-24 – Vagttype og telefonnumre i dashboard
 
 - Dagens vagtpanel oversætter nu `DutyType` ved visning, så Kørevagt ikke vises som det interne “drive”.

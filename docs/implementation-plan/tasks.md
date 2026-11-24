@@ -1,3 +1,10 @@
+## Dashboardets Fraværende (2026-11-24)
+- [x] Åbn kun den eksisterende fraværsliste fra Fraværende i begge dashboardvisninger.
+- [x] Navne uden årsager for skadeleder og lavere; administrator og IT Support ser årsager, også ved nøgletallet.
+- [x] Bevar fraværsdata, datofilter, øvrige modulers regler og databaseadgang uændret.
+- [x] 53 målrettede tests bestået og preview build OK; klikforløb for alle seks roller i begge dashboardindgange samt desktop-/mobilfixtures.
+- [ ] Rigtig indlogget kontrol — ekstern unmanaged Supabase-session utilgængelig.
+
 ## Dagens vagtpanel (2026-11-24)
 - [x] Ret tekniske vagtnavne til eksisterende danske oversættelser; brug samme telefonkilde som Vagt-fanen inklusive vagtpartnere.
 - [x] Bevar almindelige medarbejder-/bemandingsoplysninger afdelingsafgrænset; ingen ændringer i adgang eller database.

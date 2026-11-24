@@ -11,12 +11,12 @@ import { useEmployees } from '@/hooks/useEmployees';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
 import { isTempExpiringSoon, getTempDaysLeft, expiryLabel } from '@/utils/tempExpiry';
 import { getDailyQuote } from '@/utils/dailyQuotes';
-import EmployeeAvailabilityDialog from './EmployeeAvailabilityDialog';
+import AbsentEmployeesList from './AbsentEmployeesList';
 import CarAvailabilityModal from './CarAvailabilityModal';
 import GlobalSearch from './GlobalSearch';
 import StatusPill from './StatusPill';
 import StatusDetailSheet from './StatusDetailSheet';
-import { DutyDetailPanel, AvailableEmployeesPanel, AvailableCarsPanel, ExpiringTempsPanel } from './StatusPanels';
+import { DutyDetailPanel, AvailableCarsPanel, ExpiringTempsPanel } from './StatusPanels';
 import { useTranslation } from '@/context/TranslationContext';
 import { Assignment } from '@/types/assignment';
 import { usePermissions } from '@/context/AuthContext';
@@ -58,8 +58,7 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
   const { employees } = useEmployees();
   const { employees: dutyEmployees } = useDutyEmployees();
   const { contacts: dutyContacts } = useDutyContacts();
-  const { metrics, assignments, vacations } = useDashboardMetrics(todayStr);
-  const [empOpen, setEmpOpen] = useState(false);
+  const { metrics, assignments } = useDashboardMetrics(todayStr);
   const [carOpen, setCarOpen] = useState(false);
 
   const todayDuties = useMemo(() => duties.filter(d => d.duty_date === todayStr), [duties, todayStr]);
@@ -86,19 +85,9 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
 
   const expiring = useMemo(() => employees.filter(isTempExpiringSoon), [employees]);
   const firstName = userName?.split(' ')[0] ?? '';
-  const [panel, setPanel] = useState<null | 'duty' | 'emp' | 'car' | 'temp'>(null);
+  const [panel, setPanel] = useState<null | 'duty' | 'absent' | 'car' | 'temp'>(null);
 
   const todayAssignments = useMemo(() => (assignments ?? []).filter((a: Assignment) => a.date === todayStr), [assignments, todayStr]);
-  const availEmpIds = new Set(metrics.availableEmployees.employees.map((e: { id: string }) => e.id));
-  const busyEmployees = useMemo(() => {
-    const out: { id: string; name: string; phone?: string | null; task: string }[] = [];
-    todayAssignments.forEach((a: Assignment) => (a.assignedEmployees ?? []).forEach((e) => {
-      if (availEmpIds.has(e.id) || out.some(o => o.id === e.id)) return;
-      const full = employees.find(x => x.id === e.id);
-      out.push({ id: e.id, name: e.name, phone: full?.phone, task: `${a.fromTime?.slice(0, 5) ?? ''} ${a.title ?? ''}`.trim() });
-    }));
-    return out;
-  }, [todayAssignments, employees, metrics.availableEmployees.employees]);
   const availCarIds = new Set(metrics.availableCars.cars.map((c: { id: string }) => c.id));
   const busyCars = useMemo(() => {
     const out: { id: string; name: string; by?: string }[] = [];
@@ -113,16 +102,15 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
     return out;
   }, [todayAssignments, metrics.availableCars.cars]);
 
-  const { isAdmin, isSkadeleder } = usePermissions();
+  const { isAdmin } = usePermissions();
   const noCrew = todayAssignments.filter((a: Assignment) => getAssignmentEmployeeIds(a).length === 0).length;
   const absent = metrics.absentEmployees.employees as Array<{ vacation?: unknown; onTraining?: boolean; isSick?: boolean }>;
   const sick = absent.filter(e => e.isSick).length, onVac = absent.filter(e => !e.isSick && e.vacation).length, onTraining = absent.filter(e => !e.isSick && !e.vacation && e.onTraining).length;
   const otherAbs = absent.length - sick - onVac - onTraining;
-  const canSeeSick = isAdmin || isSkadeleder;
   const absentParts = [
-    sick && (canSeeSick ? `${sick} ${sick === 1 ? 'syg' : 'syge'}` : null),
+    sick && `${sick} ${sick === 1 ? 'syg' : 'syge'}`,
     onVac && `${onVac} ferie`, onTraining && `${onTraining} kursus`,
-    (otherAbs + (canSeeSick ? 0 : sick)) > 0 && `${otherAbs + (canSeeSick ? 0 : sick)} andet`,
+    otherAbs > 0 && `${otherAbs} andet`,
   ].filter(Boolean).join(', ');
   const dutyCount = leaderDuties.length + driveDuties.length;
   const dutySub = [leaderDuties.length && `${t('ui.caseManager')}: ${names(leaderDuties)}`, driveDuties.length && `${driveDuties.length > 1 ? t('ui.drivingDuties') : t('ui.drivingDuty')}: ${names(driveDuties)}`].filter(Boolean).join(' · ');
@@ -173,7 +161,7 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
       <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-1 sm:mt-5 lg:grid-cols-4">
         <KpiStat label={da ? 'Opgaver i dag' : 'Tasks today'} value={taskCount} sub={noCrew ? (da ? `${noCrew} mangler hold` : `${noCrew} need a crew`) : (da ? `${placeCount} adresser` : `${placeCount} addresses`)} tone={noCrew ? 'warning' : undefined} onClick={() => navigate('/planner')} />
         <KpiStat label={da ? 'Vagter i dag' : 'Duties today'} value={dutyCount} sub={dutyCount ? dutySub : t('ui.noDutyToday')} onClick={() => setPanel('duty')} />
-        <KpiStat label={da ? 'Fraværende' : 'Absent'} value={metrics.absentEmployees.count} sub={absentParts || (da ? 'Alle er på arbejde' : 'Everyone is in')} onClick={() => setPanel('emp')} />
+        <KpiStat label={da ? 'Fraværende' : 'Absent'} value={metrics.absentEmployees.count} sub={metrics.absentEmployees.count === 0 ? (da ? 'Alle er på arbejde' : 'Everyone is in') : isAdmin ? absentParts : undefined} onClick={() => setPanel('absent')} />
         <KpiStat label={da ? 'Ledige biler' : 'Free cars'} value={<>{metrics.availableCars.count}<span className="text-xl text-muted-foreground">/{metrics.availableCars.total}</span></>} sub={da ? `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} medarbejdere ledige` : `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} people free`} onClick={() => setPanel('car')} />
       </div>
       {expiring.length > 0 && (
@@ -185,8 +173,8 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
       <StatusDetailSheet open={panel === 'duty'} onOpenChange={o => !o && setPanel(null)} title={t('ui.duty')} description={t('ui.todaysOnCall')}>
         <DutyDetailPanel today={dutyPeople} upcoming={upcomingDuties} onOpenPlan={() => { setPanel(null); navigate('/duty'); }} />
       </StatusDetailSheet>
-      <StatusDetailSheet open={panel === 'emp'} onOpenChange={o => !o && setPanel(null)} title={t('ui.employeesToday')}>
-        <AvailableEmployeesPanel available={metrics.availableEmployees.employees} busy={busyEmployees} onShowAll={() => { setPanel(null); setEmpOpen(true); }} />
+      <StatusDetailSheet open={panel === 'absent'} onOpenChange={o => !o && setPanel(null)} title={t('dashboard.metrics.absentEmployees')}>
+        <AbsentEmployeesList employees={metrics.absentEmployees.employees} />
       </StatusDetailSheet>
       <StatusDetailSheet open={panel === 'car'} onOpenChange={o => !o && setPanel(null)} title={t('ui.carsToday')}>
         <AvailableCarsPanel
@@ -202,15 +190,6 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
         />
       </StatusDetailSheet>
 
-      <EmployeeAvailabilityDialog
-        open={empOpen}
-        onOpenChange={setEmpOpen}
-        employees={metrics.availableEmployees.employees}
-        selectedDate={todayStr}
-        assignments={assignments}
-        vacations={vacations}
-        title={t('ui.availableEmployees')}
-      />
       <CarAvailabilityModal
         isOpen={carOpen}
         onClose={() => setCarOpen(false)}

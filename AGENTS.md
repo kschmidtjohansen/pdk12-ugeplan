@@ -1,4 +1,5 @@
 # Frontend architecture
+- Dashboard absence entry points share AbsentEmployeesList and a minimal dashboardAbsenceRows projection using the existing derived isAdmin; keep source metrics, backend permissions and other modules unchanged.
 - Duty contact overviews share resolveDutyContact, useDutyEmployees and the existing authorized useDutyContacts RPC with joined-profile fallback; never guess ambiguous external names, keep staffing scoped to useEmployees and translate DutyType at presentation.
 - Daily resource panels and role counts use PlannerResourcesContext and availablePeopleByRole with the existing date-scoped absence readers; this keeps all planner views consistent without altering booking thresholds.
 - Fridage colors classify legacy reasons through absenceKind; vacationStaffing counts pending requests separately from confirmed absence, so approval scenarios never block bookings.
