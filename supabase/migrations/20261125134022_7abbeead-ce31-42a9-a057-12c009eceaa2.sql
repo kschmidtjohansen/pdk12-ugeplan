@@ -1,0 +1,2 @@
+ALTER TABLE public.duty_swap_requests DROP CONSTRAINT duty_swap_requests_status_check;
+ALTER TABLE public.duty_swap_requests ADD CONSTRAINT duty_swap_requests_status_check CHECK (status IN ('pending', 'accepted', 'cancelled', 'expired', 'declined'));

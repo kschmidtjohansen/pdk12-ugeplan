@@ -86,8 +86,8 @@ const cellColor: Record<CellKind, string> = {
   pending: 'facet-hatch-pending',
   training: 'bg-absence-training',
   leave: 'bg-destructive',                 // rød
-  skadeleder_vagt: 'bg-info',      // blå
-  'kørevagt': 'bg-success',          // grøn
+  skadeleder_vagt: 'bg-duty-leader',    // indigo — adskilt fra feriefridagsblå
+  'kørevagt': 'bg-duty-driving',        // rav/gul — adskilt fra feriegrøn
 };
 
 const cellLabel: Record<CellKind, string> = {
@@ -575,8 +575,8 @@ const VacationGridOverview: React.FC = () => {
             { kind: 'pending' as CellKind, color: 'facet-hatch-pending', label: 'Afventer godkendelse' },
             { kind: 'training' as CellKind, color: 'bg-absence-training', label: 'Kursus' },
             { kind: 'leave' as CellKind, color: 'bg-destructive', label: 'Fravær' },
-            { kind: 'skadeleder_vagt' as CellKind, color: 'bg-info', label: 'Skadelederv.' },
-            { kind: 'kørevagt' as CellKind, color: 'bg-success', label: 'Kørevagt' },
+            { kind: 'skadeleder_vagt' as CellKind, color: 'bg-duty-leader', label: 'Skadelederv.' },
+            { kind: 'kørevagt' as CellKind, color: 'bg-duty-driving', label: 'Kørevagt' },
           ]).map(({ kind, color, label }) => {
             const active = activeKinds[kind];
             return (
@@ -723,8 +723,8 @@ const VacationGridOverview: React.FC = () => {
             { kind: 'pending', color: 'facet-hatch-pending', label: 'Afventer godkendelse', entries: pendingEntries },
             { kind: 'training', color: 'bg-absence-training', label: 'ui.kindTraining', entries: trainingEntries },
             { kind: 'leave', color: 'bg-destructive', label: 'ui.kindLeave', entries: leaveEntries },
-            { kind: 'skadeleder_vagt', color: 'bg-info', label: 'ui.kindDutyLeaderShort', entries: skadelederEntries },
-            { kind: 'kørevagt', color: 'bg-success', label: 'ui.kindDrivingDuty', entries: korevagtEntries },
+            { kind: 'skadeleder_vagt', color: 'bg-duty-leader', label: 'ui.kindDutyLeaderShort', entries: skadelederEntries },
+            { kind: 'kørevagt', color: 'bg-duty-driving', label: 'ui.kindDrivingDuty', entries: korevagtEntries },
           ];
 
           const weekNum = getISOWeek(weekStart);

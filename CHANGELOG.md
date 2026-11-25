@@ -1,3 +1,10 @@
+## 2026-11-25 – Vagtbytte-afslag og skarpe vagtfarver
+
+- Databasens statusregel for vagtbytte-anmodninger tillader nu "afslået", så Afslå-knappen gemmer svaret i stedet for at fejle med en constraint-fejl. Ingen data eller adgangsregler ændret.
+- Skadeledervagt og kørevagt har fået egne farver (indigo og rav/gul) i Fridage-oversigten, vagtkalenderen, månedskalenderen, ugeplanens vagttavle og vagtfiltrene — tidligere delte de farve med ferie (grøn) og feriefridag (blå).
+- Nye Facet-tokens `--duty-leader`/`--duty-driving` med lyse varianter i `src/styles/facet.css`, lys og mørk tilstand; ingen hex-farver i komponenter.
+- QA: databaseregel verificeret via pg_constraint; 24 målrettede vagt-/fraværstests bestået.
+
 ## 2026-11-24 – Fjernet Omsorgsdag fra Fridage-forklaringen
 
 - Fjernet Omsorgsdag/Care day fra den statiske forklaring i `VacationTimeline`; eksisterende fraværsdata og klassifikation er uændret.

@@ -103,17 +103,17 @@ export const DutyMonthCalendar = ({
   const getDutyColor = (dutyType: string) => {
     if (dutyType === 'skadeleder_vagt') {
       return {
-        bg: 'bg-info-soft',
-        border: 'border-info/30',
-        text: 'text-info-soft-foreground',
-        hover: 'hover:bg-info-soft'
+        bg: 'bg-duty-leader-soft',
+        border: 'border-border',
+        text: 'text-foreground',
+        hover: 'hover:bg-duty-leader-soft'
       };
     }
     return {
-      bg: 'bg-success-soft',
-      border: 'border-success/30',
-      text: 'text-success-soft-foreground',
-      hover: 'hover:bg-success-soft'
+      bg: 'bg-duty-driving-soft',
+      border: 'border-border',
+      text: 'text-foreground',
+      hover: 'hover:bg-duty-driving-soft'
     };
   };
 
@@ -427,13 +427,13 @@ export const DutyMonthCalendar = ({
         {/* Legend */}
         <div className="flex items-center gap-4 mt-4 pt-4 border-t">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-info-soft border border-info/30"></div>
+            <div className="w-4 h-4 rounded bg-duty-leader-soft border border-border"></div>
             <span className="text-sm text-muted-foreground">
               {t('duty.skadelederVagt')}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-success-soft border border-success/30"></div>
+            <div className="w-4 h-4 rounded bg-duty-driving-soft border border-border"></div>
             <span className="text-sm text-muted-foreground">
               {t('duty.kørevagt')}
             </span>

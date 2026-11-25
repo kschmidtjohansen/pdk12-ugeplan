@@ -10,6 +10,11 @@
   --absence-compensation: 175 70% 32%;
   --absence-child: 20 85% 47%;
   --absence-care: 330 60% 46%;
+  /* Vagter: indigo (skadeleder) og rav (kørevagt) — skarpt adskilt fra feriegrøn og feriefridagsblå */
+  --duty-leader: 245 75% 55%;
+  --duty-leader-soft: 245 80% 94%;
+  --duty-driving: 42 95% 45%;
+  --duty-driving-soft: 42 95% 90%;
   /* Form */
   --facet-radius-control: 10px;
   --facet-radius-card: 14px;
@@ -45,6 +50,10 @@
   --absence-compensation: 175 65% 53%;
   --absence-child: 20 90% 65%;
   --absence-care: 330 70% 68%;
+  --duty-leader: 245 80% 72%;
+  --duty-leader-soft: 245 45% 22%;
+  --duty-driving: 42 90% 62%;
+  --duty-driving-soft: 42 50% 20%;
   --facet-bund: 222 22% 7%;
   --shadow-flade: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   --shadow-loeftet: 0 2px 4px rgb(0 0 0 / 0.4), 0 22px 44px -18px rgb(0 0 0 / 0.7);
@@ -621,6 +630,12 @@ html.sollys .facet-duty-chip { background: hsl(var(--card)); border-color: hsl(v
 .bg-absence-compensation { background-color: hsl(var(--absence-compensation)); }
 .bg-absence-child { background-color: hsl(var(--absence-child)); }
 .bg-absence-care { background-color: hsl(var(--absence-care)); }
+.bg-duty-leader { background-color: hsl(var(--duty-leader)); }
+.bg-duty-leader-soft { background-color: hsl(var(--duty-leader-soft)); }
+.bg-duty-driving { background-color: hsl(var(--duty-driving)); }
+.bg-duty-driving-soft { background-color: hsl(var(--duty-driving-soft)); }
+.hover\:bg-duty-leader-soft:hover { background-color: hsl(var(--duty-leader-soft)); }
+.hover\:bg-duty-driving-soft:hover { background-color: hsl(var(--duty-driving-soft)); }
 .facet-hatch-pending {
   background: repeating-linear-gradient(135deg, hsl(var(--warning)) 0 3px, hsl(var(--warning) / 0.45) 3px 6px);
 }

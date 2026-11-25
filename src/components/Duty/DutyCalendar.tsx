@@ -62,17 +62,17 @@ export const DutyCalendar = ({
         weekStartsOn={1}
         modifiers={getDayModifiers()}
         modifiersClassNames={{
-          skadeleder: 'bg-info-soft',
-          kørevagt: 'bg-success-soft',
+          skadeleder: 'bg-duty-leader-soft',
+          kørevagt: 'bg-duty-driving-soft',
         }}
       />
       <div className="mt-4 space-y-2 text-sm">
         <div className="flex items-center gap-2">
-          <div className="h-4 w-4 rounded bg-info-soft" />
+          <div className="h-4 w-4 rounded bg-duty-leader-soft" />
           <span>{t('duty.skadelederVagt')}</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="h-4 w-4 rounded bg-success-soft" />
+          <div className="h-4 w-4 rounded bg-duty-driving-soft" />
           <span>{t('duty.kørevagt')}</span>
         </div>
       </div>

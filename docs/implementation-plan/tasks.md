@@ -1,3 +1,8 @@
+## Vagtbytte-afslag og vagtfarver (2026-11-25)
+- [x] Tillad status "afslået" i vagtbytte-anmodninger, så Afslå ikke fejler (constraint udvidet, verificeret i databasen).
+- [x] Giv skadeledervagt (indigo) og kørevagt (rav/gul) egne farver i fridage-oversigt, vagtkalendere, vagttavle og filtre.
+- [x] 24 målrettede tests bestået; ingen adgangs- eller dataændringer.
+
 ## Fridage-forklaring (2026-11-24)
 - [x] Fjern Omsorgsdag fra Overblik-forklaringen uden at ændre eksisterende fraværsdata.
 - [x] Fjern Barn syg fra Overblik-forklaringen; bevar Sygdom og eksisterende data uændret.

@@ -262,8 +262,8 @@ export default function DutyPage() {
             onChange={(v) => setFilters((f) => ({ ...f, type: v }))}
             segments={[
               { key: 'all', label: t('duty.allTypes'), dot: null },
-              { key: 'skadeleder_vagt', label: t('duty.skadelederVagt'), dot: 'bg-info' },
-              { key: 'kørevagt', label: t('duty.kørevagt'), dot: 'bg-success' },
+              { key: 'skadeleder_vagt', label: t('duty.skadelederVagt'), dot: 'bg-duty-leader' },
+              { key: 'kørevagt', label: t('duty.kørevagt'), dot: 'bg-duty-driving' },
             ]}
           />
           <Select value={filters.employeeId} onValueChange={(v) => setFilters((f) => ({ ...f, employeeId: v }))}>

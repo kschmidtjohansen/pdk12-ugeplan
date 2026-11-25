@@ -100,7 +100,7 @@ const DutyWeekBoard: React.FC<DutyWeekBoardProps> = ({ duties, week, onWeekChang
                     )}
                   >
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-primary-foreground dark:text-foreground">
-                      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', d.duty_type === 'kørevagt' ? 'bg-success' : 'bg-info')} />
+                      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', d.duty_type === 'kørevagt' ? 'bg-duty-driving' : 'bg-duty-leader')} />
                       {kind}
                     </span>
                     {name ? (
