@@ -1,3 +1,9 @@
+## 2026-11-25 – Barn syg og Omsorgsdag fjernet fra Fridage-oversigtens forklaring
+
+- Uge-statuslinjen i Fridage → Oversigt viste alle fraværstyper fra den fælles farvetabel; Barn syg og Omsorgsdag er nu filtreret fra, da kun Sygdom kan registreres.
+- Gennemgang af øvrige visninger: Overblik-forklaringen (fjernet tidligere), sygemelding (kun syg/ikke syg, ingen årsagsvalg), ansøgning om fri (kun Ferie/Feriefridag/Afspadsering) og dashboardets fraværsliste følger allerede reglen. Klassificeringen af ældre fritekstårsager er bevaret uændret.
+- QA: 13 målrettede tests bestået.
+
 ## 2026-11-25 – Vagtbytte-afslag og skarpe vagtfarver
 
 - Databasens statusregel for vagtbytte-anmodninger tillader nu "afslået", så Afslå-knappen gemmer svaret i stedet for at fejle med en constraint-fejl. Ingen data eller adgangsregler ændret.

@@ -1,3 +1,7 @@
+## Fridage-forklaring uden Barn syg/Omsorgsdag (2026-11-25)
+- [x] Filtrer Barn syg og Omsorgsdag fra uge-statuslinjen i Fridage → Oversigt; kun registrerbare typer vises.
+- [x] Verificeret at Overblik, sygemelding, ansøgningsformular og dashboard-fraværsliste allerede følger reglen.
+
 ## Vagtbytte-afslag og vagtfarver (2026-11-25)
 - [x] Tillad status "afslået" i vagtbytte-anmodninger, så Afslå ikke fejler (constraint udvidet, verificeret i databasen).
 - [x] Giv skadeledervagt (indigo) og kørevagt (rav/gul) egne farver i fridage-oversigt, vagtkalendere, vagttavle og filtre.

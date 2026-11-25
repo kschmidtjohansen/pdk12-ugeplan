@@ -608,7 +608,10 @@ const VacationGridOverview: React.FC = () => {
 
         {/* ===== Ugentlig statusbar ===== */}
         <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Fraværstyper">
-          {Object.entries(ABSENCE_COLORS).map(([label, color]) => <li key={label} className="inline-flex items-center gap-1.5">
+          {Object.entries(ABSENCE_COLORS)
+            // Barn syg og Omsorgsdag kan ikke registreres (kun Sygdom), så de vises ikke i forklaringen
+            .filter(([label]) => label !== 'Barn syg' && label !== 'Omsorgsdag')
+            .map(([label, color]) => <li key={label} className="inline-flex items-center gap-1.5">
             <span className={cn('h-2.5 w-2.5 rounded-sm', color)} aria-hidden />{label === 'other' ? 'Andet fravær' : label}
           </li>)}
         </ul>
