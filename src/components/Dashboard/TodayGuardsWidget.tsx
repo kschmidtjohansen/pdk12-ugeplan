@@ -12,6 +12,7 @@ import EmployeeContactActions from '@/components/Shared/EmployeeContactActions';
 import { useDutyContacts } from '@/hooks/duty/useDutyContacts';
 import { resolveDutyContact } from '@/utils/dutyContact';
 import type { Duty } from '@/types/duty';
+import { useDepartment } from '@/context/DepartmentContext';
 
 const dutyLabelKey = (type: string) => (type === 'skadeleder_vagt' ? 'ui.dutyLeader' : 'ui.drivingDuty');
 
@@ -28,6 +29,9 @@ const TodayGuardsWidget: React.FC = () => {
   const { employees } = useDutyEmployees();
 
   const { contacts } = useDutyContacts();
+  const { departments, selectedDepartmentId } = useDepartment();
+  const deptName = (id?: string | null) =>
+    id && id !== selectedDepartmentId ? departments?.find(x => x.id === id)?.name ?? null : null;
 
   const resolve = (d: Duty) => {
     const contact = resolveDutyContact(d, employees, contacts);
@@ -37,12 +41,13 @@ const TodayGuardsWidget: React.FC = () => {
       type: t(dutyLabelKey(d.duty_type)),
       name: contact.name || t('ui.unknown'),
       phone: contact.phone,
+      dept: deptName(d.department_id),
     };
   };
 
   const todayDuties = useMemo(
     () => duties.filter(d => d.duty_date === todayStr).map(resolve),
-    [duties, employees, contacts, todayStr, t]
+    [duties, employees, contacts, todayStr, t, departments, selectedDepartmentId]
   );
 
   const restOfWeek = useMemo(() => {
@@ -57,7 +62,7 @@ const TodayGuardsWidget: React.FC = () => {
       else groups.push({ date: i.date, items: [i] });
     });
     return groups;
-  }, [duties, employees, contacts, todayStr, t]);
+  }, [duties, employees, contacts, todayStr, t, departments, selectedDepartmentId]);
 
   return (
     <section className="rounded-lg border border-border border-l-[3px] border-l-success-soft-foreground bg-success-soft/40 p-4">
@@ -73,7 +78,7 @@ const TodayGuardsWidget: React.FC = () => {
             <div key={d.id} className="flex items-start justify-between gap-2 py-3">
               <div className="min-w-0">
                 <p className="break-words text-sm font-semibold leading-snug text-foreground">{d.name}</p>
-                <p className="text-xs leading-snug text-muted-foreground">{d.type}</p>
+                <p className="text-xs leading-snug text-muted-foreground">{d.type}{d.dept && ` · ${d.dept}`}</p>
               </div>
               <EmployeeContactActions phone={d.phone} name={d.name} size="sm" />
             </div>
@@ -94,7 +99,7 @@ const TodayGuardsWidget: React.FC = () => {
                     <div key={i.id} className="flex items-center justify-between gap-2 py-2">
                       <p className="min-w-0 truncate text-xs">
                         <span className="font-medium text-foreground">{i.name}</span>
-                        <span className="text-muted-foreground"> · {i.type}</span>
+                        <span className="text-muted-foreground"> · {i.type}{i.dept && ` · ${i.dept}`}</span>
                       </p>
                       <EmployeeContactActions phone={i.phone} name={i.name} size="sm" />
                     </div>

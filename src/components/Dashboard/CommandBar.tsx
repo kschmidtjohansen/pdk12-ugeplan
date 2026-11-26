@@ -6,6 +6,7 @@ import { Clock, Quote } from 'lucide-react';
 import { useDutyData } from '@/hooks/duty/useDutyData';
 import { useDutyEmployees } from '@/hooks/duty/useDutyEmployees';
 import { useDutyContacts } from '@/hooks/duty/useDutyContacts';
+import { useDepartment } from '@/context/DepartmentContext';
 import { resolveDutyContact } from '@/utils/dutyContact';
 import { useEmployees } from '@/hooks/useEmployees';
 import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
@@ -58,6 +59,7 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
   const { employees } = useEmployees();
   const { employees: dutyEmployees } = useDutyEmployees();
   const { contacts: dutyContacts } = useDutyContacts();
+  const { departments, selectedDepartmentId } = useDepartment();
   const { metrics, assignments } = useDashboardMetrics(todayStr);
   const [carOpen, setCarOpen] = useState(false);
 
@@ -69,6 +71,7 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
       type: d.duty_type,
       name: contact.name || t('ui.unknown'),
       phone: contact.phone,
+      dept: d.department_id && d.department_id !== selectedDepartmentId ? departments?.find(x => x.id === d.department_id)?.name ?? null : null,
     };
   };
   const dutyPeople = todayDuties.map(dutyPerson);
