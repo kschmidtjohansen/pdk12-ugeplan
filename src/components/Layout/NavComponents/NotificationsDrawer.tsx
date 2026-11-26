@@ -146,15 +146,15 @@ const NotificationsDrawer: React.FC = () => {
         )}
         aria-label={n.read ? t('ui.read') : t('ui.unread')}
       />
-      <Button variant="ghost" onClick={() => void handleRowClick(n)} className="flex-1 min-w-0 h-auto min-h-11 whitespace-normal text-left block px-0">
+      <button type="button" onClick={() => void handleRowClick(n)} className="flex-1 min-w-0 min-h-11 whitespace-normal text-left block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <div className={cn('text-sm', !n.read && 'font-semibold')}>{n.title}</div>
         {n.message && (
-          <div className="text-sm text-muted-foreground line-clamp-2">{n.message}</div>
+          <div className="mt-0.5 text-sm leading-snug text-muted-foreground line-clamp-2">{n.message}</div>
         )}
-        <div className="text-xs text-muted-foreground mt-0.5">
+        <div className="text-xs text-muted-foreground mt-1">
           {formatDistanceToNow(n.date, { addSuffix: true, locale: dateLocale })}
         </div>
-      </Button>
+      </button>
       <Button
         variant="ghost"
         size="icon"
@@ -174,7 +174,7 @@ const NotificationsDrawer: React.FC = () => {
         <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
           {label}
         </div>
-        <div>{items.map(renderRow)}</div>
+        <div className="space-y-1">{items.map(renderRow)}</div>
       </div>
     );
   };
