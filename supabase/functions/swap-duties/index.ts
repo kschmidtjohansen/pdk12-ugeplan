@@ -52,15 +52,16 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Get user role
-    const { data: roleData } = await supabase
+    // Get user roles (users can have multiple roles — never use .single())
+    const { data: roleRows } = await supabase
       .from('user_roles')
       .select('role')
-      .eq('user_id', user.id)
-      .single();
-    
-    const userRole = roleData?.role || 'servicemedarbejder';
-    const isAdminOrSkadeleder = userRole === 'administrator' || userRole === 'skadeleder' || userRole === 'super_admin';
+      .eq('user_id', user.id);
+
+    const roles: string[] = (roleRows || []).map((r: { role: string }) => r.role);
+    const isAdminOrSkadeleder = roles.some((r) => r === 'administrator' || r === 'skadeleder' || r === 'super_admin');
+    // Only users whose roles are all 'servicemedarbejder' (or who have no role) are limited to kørevagt
+    const isServiceOnly = roles.every((r) => r === 'servicemedarbejder');
 
     // Parse request body — IMPORTANT: requestedBy from body is for notification routing only.
     // ALL authorization decisions MUST use the verified `user.id` from the JWT.
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
     }
 
     // Role-based restrictions for duty swapping
-    if (userRole === 'servicemedarbejder') {
+    if (isServiceOnly) {
       if (duty1.duty_type !== 'kørevagt') {
         throw new Error('Servicemedarbejder can only swap kørevagt duties');
       }

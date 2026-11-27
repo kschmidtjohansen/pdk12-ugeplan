@@ -105,15 +105,16 @@ serve(async (req) => {
 
     console.log(`[${requestId}] User authenticated: ${user.id}`);
 
-    // Check if user has admin role
-    const { data: roleData, error: roleError } = await supabaseAdmin
+    // Check if user has admin role (users can have multiple roles — never use .single())
+    const { data: roleRows, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('role')
-      .eq('user_id', user.id)
-      .maybeSingle();
+      .eq('user_id', user.id);
 
-    if (roleError || !roleData || !['administrator', 'super_admin'].includes(roleData.role)) {
-      console.error(`[${requestId}] User not admin. Role: ${roleData?.role}, User: ${user.id}`);
+    const roles = (roleRows || []).map((r: { role: string }) => r.role);
+
+    if (roleError || !roles.some((r) => ['administrator', 'super_admin'].includes(r))) {
+      console.error(`[${requestId}] User not admin. Roles: ${roles.join(',') || 'none'}, User: ${user.id}`);
       return new Response(
         JSON.stringify({ error: 'Administrator access required' }),
         { 
