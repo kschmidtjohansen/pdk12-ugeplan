@@ -261,8 +261,22 @@ serve(async (req) => {
     const effectiveRoleOf = (roles: string[]): string =>
       roles.reduce((best, r) => (ROLE_RANK[r] ?? 0) > (ROLE_RANK[best] ?? 0) ? r : best, roles[0]);
 
-    // Get auth users data for additional info
-    const { data: authUsers, error: authError2 } = await supabaseAdmin.auth.admin.listUsers();
+    // Get auth users data for additional info. listUsers is paged (default 50 per page),
+    // so fetch every page; stop on a short page and cap the loop as a safeguard.
+    const PER_PAGE = 1000;
+    const allAuthUsers: Awaited<ReturnType<typeof supabaseAdmin.auth.admin.listUsers>>['data']['users'] = [];
+    let authError2: unknown = null;
+    for (let page = 1; page <= 20; page++) {
+      const { data: pageData, error: pageError } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: PER_PAGE });
+      if (pageError) {
+        authError2 = pageError;
+        break;
+      }
+      const pageUsers = pageData?.users ?? [];
+      allAuthUsers.push(...pageUsers);
+      if (pageUsers.length < PER_PAGE) break;
+    }
+    const authUsers = { users: allAuthUsers };
     
     if (authError2) {
       console.error(`[${requestId}] Failed to fetch auth users:`, authError2);

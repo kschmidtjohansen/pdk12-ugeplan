@@ -39,3 +39,13 @@ describe('edge functions: rolleopslag tåler flere roller', () => {
     expect(singleRowRoleLookups).toEqual([]);
   });
 });
+
+// auth.admin.listUsers() returnerer kun 50 brugere pr. side, hvis perPage ikke angives
+// (220 logins i produktion). Hvert kald skal derfor angive perPage.
+describe('edge functions: brugerlister henter alle brugere', () => {
+  it.each(deployedFunctions)('%s angiver perPage ved listUsers', (name) => {
+    const source = readFileSync(resolve(functionsDir, name, 'index.ts'), 'utf8');
+    const calls = source.match(/listUsers\(([^)]*)\)/g) ?? [];
+    expect(calls.filter((call) => !/perPage/.test(call))).toEqual([]);
+  });
+});
