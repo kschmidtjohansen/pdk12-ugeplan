@@ -124,7 +124,7 @@ const VacationTable: React.FC<VacationTableProps> = ({
   
   // Desktop: Table layout
   return (
-    <div className="border-y border-border overflow-x-auto">
+    <div className="border-y border-border overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={t('navigation.vacation')}>
       <Table aria-label={t('navigation.vacation')}>
         <TableHeader className="bg-muted/40">
           <TableRow>

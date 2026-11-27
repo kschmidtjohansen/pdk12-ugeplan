@@ -142,6 +142,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <Sidebar collapsible="icon" className="facet-sidebar facet-vt-sidebar border-r-0">
+      <nav aria-label={t('ui.primaryNavigation')} className="flex min-h-0 flex-1 flex-col">
       <SidebarHeader className="min-h-16 flex items-center justify-center px-3 pt-3">
         <Link
           to="/dashboard"
@@ -162,7 +163,7 @@ const AppSidebar: React.FC = () => {
           <DepartmentSwitcherPill variant="box" />
         </div>
       )}
-      <SidebarContent className="py-3" role="navigation" aria-label={t('ui.primaryNavigation')}>
+      <SidebarContent className="py-3">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -196,6 +197,7 @@ const AppSidebar: React.FC = () => {
         </SidebarGroup>
       </SidebarContent>
 
+      </nav>
       <SidebarFooter role="contentinfo" className="border-t border-sidebar-border/70 p-2">
         <UserMenu
           user={user}

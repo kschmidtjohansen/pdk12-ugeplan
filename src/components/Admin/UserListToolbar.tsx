@@ -88,7 +88,7 @@ const UserListToolbar: React.FC<UserListToolbarProps> = ({
       </DropdownMenu>
 
       <Select value={statusFilter} onValueChange={(v) => onStatusFilterChange(v as UserStatusFilter)}>
-        <SelectTrigger className="h-9 sm:w-[170px]">
+        <SelectTrigger className="h-9 sm:w-[170px]" aria-label={t('admin.userManagement.filterByStatus')}>
           <SelectValue placeholder={t('admin.userManagement.filterByStatus')} />
         </SelectTrigger>
         <SelectContent>

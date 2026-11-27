@@ -693,7 +693,7 @@ const UserManagement: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <Filter className="h-4 w-4 text-muted-foreground" />
               <Select value={departmentFilter} onValueChange={(val) => setDepartmentFilter(val)}>
-                  <SelectTrigger className="w-[200px]">
+                  <SelectTrigger className="w-[200px]" aria-label={t('admin.userManagement.filterByDepartment')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -719,7 +719,7 @@ const UserManagement: React.FC = () => {
                 {t('admin.userManagement.addUser')}
               </Button>
               {isSubstituteEnabled && (
-                <Button onClick={handleCreateVikar} variant="outline" className="border-polygon-blue text-polygon-blue hover:bg-polygon-blue/10">
+                <Button onClick={handleCreateVikar} variant="outline" className="border-primary text-primary-strong hover:bg-primary/10">
                   {t('employees.addVikar')}
                 </Button>
               )}
