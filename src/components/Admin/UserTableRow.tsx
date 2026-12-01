@@ -110,7 +110,7 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
   );
 
   return (
-    <tr className="border-b border-gray-200 hover:bg-gray-50">
+    <tr className="border-b border-border hover:bg-muted/50">
       <td className="max-w-0 w-full py-3 pl-3 pr-2 text-sm sm:py-4 sm:pl-6 md:max-w-none md:w-auto">
         <div className="flex items-center">
           <Avatar className="h-8 w-8 shrink-0 bg-polygon-blue text-primary-foreground">
@@ -118,22 +118,22 @@ const UserTableRow: React.FC<UserTableRowProps> = ({
             <AvatarFallback className="text-xs">{getInitials(user.name)}</AvatarFallback>
           </Avatar>
           <div className="ml-3 min-w-0 sm:ml-4">
-            <div className={`font-medium ${isUserActive ? 'text-gray-900' : 'text-gray-500'}`}>
+            <div className={`font-medium ${isUserActive ? 'text-foreground' : 'text-muted-foreground'}`}>
               {user.name}
               {!isUserActive && (
                 <span className="ml-2 text-xs text-destructive">({t('admin.userManagement.inactive')})</span>
               )}
             </div>
-            <div className="truncate text-gray-500">{user.email}</div>
-            <div className="truncate text-xs text-gray-600 md:hidden">
+            <div className="truncate text-muted-foreground">{user.email}</div>
+            <div className="truncate text-xs text-muted-foreground md:hidden">
               {sortRolesByRank(user.roles && user.roles.length > 0 ? user.roles : [user.role]).map(getRoleLabel).join(' · ')}
             </div>
           </div>
         </div>
       </td>
-      <td className="px-3 py-4 text-sm text-gray-600 hidden md:table-cell">
+      <td className="px-3 py-4 text-sm text-muted-foreground hidden md:table-cell">
         {sortRolesByRank(user.roles && user.roles.length > 0 ? user.roles : [user.role]).map((r, i) => (
-          <span key={r} className={i > 0 ? 'text-gray-400' : undefined}>
+          <span key={r} className={i > 0 ? 'text-muted-foreground/70' : undefined}>
             {i > 0 ? ' · ' : ''}{getRoleLabel(r)}
           </span>
         ))}
