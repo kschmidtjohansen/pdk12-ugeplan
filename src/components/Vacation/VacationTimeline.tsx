@@ -66,7 +66,12 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
       {rows.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{da ? 'Ingen fravær det næste halve år.' : 'No absence in the next six months.'}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          tabIndex={0}
+          role="region"
+          aria-label={da ? 'Fravær uge for uge' : 'Absence week by week'}
+        >
           <div className="min-w-[640px]">
             <div className="grid grid-cols-[9rem_minmax(0,1fr)] items-end gap-3 pb-2">
               <span />

@@ -135,7 +135,7 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="text-polygon-blue">
+                  <div className="text-primary-strong">
                     <HardHat className="h-4 w-4" />
                   </div>
                 </TooltipTrigger>
@@ -150,7 +150,7 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="text-polygon-blue">
+                  <div className="text-primary-strong">
                     <FlaskConical className="h-4 w-4" />
                   </div>
                 </TooltipTrigger>
@@ -165,7 +165,7 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="text-polygon-blue">
+                  <div className="text-primary-strong">
                     <Truck className="h-4 w-4" />
                   </div>
                 </TooltipTrigger>
@@ -180,7 +180,7 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="text-polygon-blue">
+                  <div className="text-primary-strong">
                     <Forklift className="h-4 w-4" />
                   </div>
                 </TooltipTrigger>

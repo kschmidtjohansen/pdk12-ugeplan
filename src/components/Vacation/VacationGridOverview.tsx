@@ -455,7 +455,7 @@ const VacationGridOverview: React.FC = () => {
 
         {!tooManyDays && totalDays > 0 && (
           <TooltipProvider delayDuration={200}>
-            <div className="w-full overflow-x-auto border rounded-xl">
+            <div className="w-full overflow-x-auto border rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={t('navigation.vacation')}>
               <table className="w-full border-collapse text-xs table-fixed">
                 <colgroup>
                   <col style={{ width: 160 }} />
