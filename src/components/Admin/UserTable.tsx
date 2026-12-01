@@ -27,7 +27,7 @@ const UserTable: React.FC<UserTableProps> = ({
 
   return (
     <div className="overflow-x-auto shadow ring-1 ring-foreground ring-opacity-5 md:rounded-lg">
-      <table className="min-w-full divide-y divide-gray-300">
+      <table className="w-full table-fixed divide-y divide-gray-300 md:table-auto">
         <thead className="bg-gray-50">
           <tr>
             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
@@ -36,7 +36,7 @@ const UserTable: React.FC<UserTableProps> = ({
             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 hidden md:table-cell">
               {t('admin.userManagement.role')}
             </th>
-            <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
+            <th scope="col" className="relative w-14 py-3.5 pl-2 pr-3 sm:pr-6 md:w-auto">
               <span className="sr-only">{t('admin.userManagement.actions')}</span>
             </th>
           </tr>
