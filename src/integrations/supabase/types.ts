@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -48,6 +49,7 @@ export type Database = {
           mime_type: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           comment?: string | null
@@ -98,6 +100,7 @@ export type Database = {
           reply_to_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           created_at?: string
@@ -145,6 +148,7 @@ export type Database = {
           start_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           sent_at?: string
@@ -197,6 +201,7 @@ export type Database = {
           updated_at: string
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           assignment_date: string
           attachment_files?: Json | null
@@ -292,6 +297,7 @@ export type Database = {
           is_demo: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           is_demo?: boolean
@@ -327,6 +333,7 @@ export type Database = {
           run_at: string
           triggered_by: string
         }
+        ComputedFields: never
         Insert: {
           assignments_updated?: number
           department_id?: string | null
@@ -361,6 +368,7 @@ export type Database = {
           total_recipients: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -412,6 +420,7 @@ export type Database = {
           id: string
           sub_department_id: string
         }
+        ComputedFields: never
         Insert: {
           car_id: string
           created_at?: string | null
@@ -456,6 +465,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           car_id: string
           created_at?: string
@@ -521,7 +531,21 @@ export type Database = {
           towing_capacity_with_brakes: number | null
           towing_capacity_without_brakes: number | null
           updated_at: string
+          get_car_with_conditional_access: {
+            car_number: string
+            created_at: string
+            fuel_card_code: string
+            has_trailer_hitch: boolean
+            id: string
+            is_available: boolean
+            name: string
+            notes: string
+            number_plate: string
+            show_in_planner: boolean
+            updated_at: string
+          } | null
         }
+        ComputedFields: "get_car_with_conditional_access"
         Insert: {
           car_number: string
           created_at?: string
@@ -590,6 +614,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           case_number: string
           created_at?: string
@@ -622,6 +647,7 @@ export type Database = {
           id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           case_number: string
           created_at?: string | null
@@ -652,6 +678,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           department_id: string
@@ -692,6 +719,7 @@ export type Database = {
           updated_at: string
           warehouse_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           chat_enabled?: boolean
           created_at?: string
@@ -730,6 +758,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -766,6 +795,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -790,6 +820,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -814,6 +845,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -838,6 +870,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -865,6 +898,7 @@ export type Database = {
           user_id: string
           vacation: boolean
         }
+        ComputedFields: never
         Insert: {
           assignment?: boolean
           broadcast?: boolean
@@ -905,6 +939,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           broadcast_id?: string | null
           created_at?: string
@@ -963,6 +998,7 @@ export type Database = {
           sub_department_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1030,6 +1066,7 @@ export type Database = {
           main_folder_path: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_sharepoint_url: string
           created_at?: string
@@ -1052,47 +1089,50 @@ export type Database = {
       }
       p360_config: {
         Row: {
-          doc: Json
+          doc: NonNullable<Json>
           id: number
         }
+        ComputedFields: never
         Insert: {
-          doc?: Json
+          doc?: NonNullable<Json>
           id?: number
         }
         Update: {
-          doc?: Json
+          doc?: NonNullable<Json>
           id?: number
         }
         Relationships: []
       }
       p360_depts: {
         Row: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
         }
         Update: {
-          doc?: Json
+          doc?: NonNullable<Json>
           id?: string
         }
         Relationships: []
       }
       p360_link_scenes: {
         Row: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
           token: string
         }
         Update: {
-          doc?: Json
+          doc?: NonNullable<Json>
           id?: string
           token?: string
         }
@@ -1116,6 +1156,7 @@ export type Database = {
           seen_at: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           device?: string
           id?: string
@@ -1147,19 +1188,20 @@ export type Database = {
       p360_links: {
         Row: {
           created_at: string
-          doc: Json
+          doc: NonNullable<Json>
           token: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          doc: Json
+          doc: NonNullable<Json>
           token: string
           tour_id: string
         }
         Update: {
           created_at?: string
-          doc?: Json
+          doc?: NonNullable<Json>
           token?: string
           tour_id?: string
         }
@@ -1172,6 +1214,7 @@ export type Database = {
           tour_id: string
           until: string
         }
+        ComputedFields: never
         Insert: {
           by_user?: string | null
           holder: string
@@ -1188,15 +1231,16 @@ export type Database = {
       }
       p360_prefs: {
         Row: {
-          doc: Json
+          doc: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          doc?: Json
+          doc?: NonNullable<Json>
           user_id?: string
         }
         Update: {
-          doc?: Json
+          doc?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -1206,6 +1250,7 @@ export type Database = {
           role: string
           site_role: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           site_role: string
@@ -1218,17 +1263,18 @@ export type Database = {
       }
       p360_scenes: {
         Row: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
-          doc: Json
+          doc: NonNullable<Json>
           id: string
           tour_id: string
         }
         Update: {
-          doc?: Json
+          doc?: NonNullable<Json>
           id?: string
           tour_id?: string
         }
@@ -1245,17 +1291,18 @@ export type Database = {
       p360_shares: {
         Row: {
           at: number | null
-          doc: Json
+          doc: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
-          at?: number | null
-          doc: Json
+          at?: never
+          doc: NonNullable<Json>
           id: string
         }
         Update: {
-          at?: number | null
-          doc?: Json
+          at?: never
+          doc?: NonNullable<Json>
           id?: string
         }
         Relationships: []
@@ -1268,6 +1315,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1288,26 +1336,27 @@ export type Database = {
         Row: {
           arch: boolean | null
           dept: string | null
-          doc: Json
+          doc: NonNullable<Json>
           id: string
           status: string | null
           updated_at: number | null
         }
+        ComputedFields: never
         Insert: {
-          arch?: boolean | null
-          dept?: string | null
-          doc: Json
+          arch?: never
+          dept?: never
+          doc: NonNullable<Json>
           id: string
-          status?: string | null
-          updated_at?: number | null
+          status?: never
+          updated_at?: never
         }
         Update: {
-          arch?: boolean | null
-          dept?: string | null
-          doc?: Json
+          arch?: never
+          dept?: never
+          doc?: NonNullable<Json>
           id?: string
-          status?: string | null
-          updated_at?: number | null
+          status?: never
+          updated_at?: never
         }
         Relationships: []
       }
@@ -1318,6 +1367,7 @@ export type Database = {
           tour_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           at?: string
           n?: number
@@ -1335,7 +1385,7 @@ export type Database = {
       planner_change_log: {
         Row: {
           assignment_id: string | null
-          change_details: Json
+          change_details: NonNullable<Json>
           changed_by: string
           changed_by_first_name: string | null
           changed_by_name: string
@@ -1343,9 +1393,10 @@ export type Database = {
           id: string
           operation: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id?: string | null
-          change_details: Json
+          change_details: NonNullable<Json>
           changed_by: string
           changed_by_first_name?: string | null
           changed_by_name: string
@@ -1355,7 +1406,7 @@ export type Database = {
         }
         Update: {
           assignment_id?: string | null
-          change_details?: Json
+          change_details?: NonNullable<Json>
           changed_by?: string
           changed_by_first_name?: string | null
           changed_by_name?: string
@@ -1408,6 +1459,7 @@ export type Database = {
           status: Database["public"]["Enums"]["employee_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1486,6 +1538,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1521,6 +1574,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           permission: string
@@ -1544,6 +1598,7 @@ export type Database = {
           revoked_at: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1580,6 +1635,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1624,6 +1680,7 @@ export type Database = {
           updated_at: string
           visible_roles: Database["public"]["Enums"]["user_role"][]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -1658,6 +1715,7 @@ export type Database = {
           last_run_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cleanup_type: string
           created_at?: string
@@ -1689,6 +1747,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1727,6 +1786,7 @@ export type Database = {
           sub_department_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id: string
@@ -1767,6 +1827,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted: boolean
@@ -1801,6 +1862,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1838,6 +1900,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department_id?: string | null
@@ -1911,6 +1974,7 @@ export type Database = {
           sub_department_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           case_number?: string | null
@@ -1975,6 +2039,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attribution_detail?: string | null
           attribution_target?: string | null
@@ -2023,7 +2088,10 @@ export type Database = {
         Args: { table_name: string }
         Returns: undefined
       }
-      auto_publish_due_assignments: { Args: never; Returns: number }
+      auto_publish_due_assignments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       base64url_decode: { Args: { data: string }; Returns: string }
       base64url_encode: { Args: { data: string }; Returns: string }
       can_access_assignment: {
@@ -2062,10 +2130,19 @@ export type Database = {
         Args: { assignment_id: string; user_id: string }
         Returns: boolean
       }
-      can_view_fuel_codes: { Args: never; Returns: boolean }
-      can_view_fuel_codes_audited: { Args: never; Returns: boolean }
+      can_view_fuel_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      can_view_fuel_codes_audited: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       cancel_duty_swap: { Args: { _request_id: string }; Returns: string }
-      check_data_access_health: { Args: never; Returns: Json }
+      check_data_access_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       check_rate_limit_security: {
         Args: {
           max_attempts?: number
@@ -2074,18 +2151,21 @@ export type Database = {
         }
         Returns: boolean
       }
-      check_system_health: { Args: never; Returns: Json }
-      cleanup_demo_data_ttl: { Args: never; Returns: Json }
+      check_system_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      cleanup_demo_data_ttl: { Args: Record<PropertyKey, never>; Returns: Json }
       cleanup_expired_temporary_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           deleted_count: number
           deleted_user_ids: string[]
           message: string
         }[]
       }
-      cleanup_log_retention: { Args: never; Returns: Json }
-      cleanup_old_change_logs: { Args: never; Returns: Json }
+      cleanup_log_retention: { Args: Record<PropertyKey, never>; Returns: Json }
+      cleanup_old_change_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       cleanup_session_data: {
         Args: { baseline_timestamp: string }
         Returns: {
@@ -2095,23 +2175,38 @@ export type Database = {
           deleted_warehouse: number
         }[]
       }
-      clear_sick_leave_data: { Args: never; Returns: Json }
-      create_logs_partition_for_month: { Args: never; Returns: undefined }
-      debug_auth_info: { Args: never; Returns: Json }
+      clear_sick_leave_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      create_logs_partition_for_month: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      debug_auth_info: { Args: Record<PropertyKey, never>; Returns: Json }
       decline_duty_swap: { Args: { _request_id: string }; Returns: string }
       delete_assignment_series: {
         Args: { p_group_id: string }
         Returns: number
       }
-      delete_expired_approved_vacations: { Args: never; Returns: undefined }
-      delete_old_rejected_vacations: { Args: never; Returns: undefined }
+      delete_expired_approved_vacations: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      delete_old_rejected_vacations: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       duty_type_label_da: {
         Args: { _duty_type: Database["public"]["Enums"]["duty_type"] }
         Returns: string
       }
-      emergency_log_cleanup: { Args: never; Returns: Json }
-      enhanced_security_monitor: { Args: never; Returns: Json }
-      ensure_logs_rls_consistency: { Args: never; Returns: string }
+      emergency_log_cleanup: { Args: Record<PropertyKey, never>; Returns: Json }
+      enhanced_security_monitor: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      ensure_logs_rls_consistency: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       estimate_drive: {
         Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
         Returns: {
@@ -2119,11 +2214,17 @@ export type Database = {
           duration_min: number
         }[]
       }
-      example_function: { Args: never; Returns: Json }
-      final_database_optimization: { Args: never; Returns: Json }
-      generate_database_summary: { Args: never; Returns: Json }
+      example_function: { Args: Record<PropertyKey, never>; Returns: Json }
+      final_database_optimization: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      generate_database_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_accessible_profiles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           access_level: string
           avatar_url: string
@@ -2137,9 +2238,9 @@ export type Database = {
           updated_at: string
         }[]
       }
-      get_auth_jwt: { Args: never; Returns: Json }
-      get_auth_role: { Args: never; Returns: string }
-      get_auth_uid: { Args: never; Returns: string }
+      get_auth_jwt: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_auth_role: { Args: Record<PropertyKey, never>; Returns: string }
+      get_auth_uid: { Args: Record<PropertyKey, never>; Returns: string }
       get_broadcast_recipients: {
         Args: { p_campaign_id: string }
         Returns: {
@@ -2152,7 +2253,12 @@ export type Database = {
         }[]
       }
       get_car_with_conditional_access: {
-        Args: { car_row: Database["public"]["Tables"]["cars"]["Row"] }
+        Args: {
+          car_row: Omit<
+            Database["public"]["Tables"]["cars"]["Row"],
+            Database["public"]["Tables"]["cars"]["ComputedFields"]
+          >
+        }
         Returns: {
           car_number: string
           created_at: string
@@ -2168,7 +2274,7 @@ export type Database = {
         }[]
       }
       get_cars_with_security: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           car_number: string
           created_at: string
@@ -2184,11 +2290,11 @@ export type Database = {
         }[]
       }
       get_current_user_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
       get_demo_cars_with_security: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           car_number: string
           created_at: string
@@ -2237,7 +2343,7 @@ export type Database = {
         }[]
       }
       get_demo_vacations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           end_date: string
@@ -2255,7 +2361,7 @@ export type Database = {
         }[]
       }
       get_demo_warehouse_items: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           case_number: string
@@ -2284,7 +2390,10 @@ export type Database = {
           phone: string
         }[]
       }
-      get_enhanced_system_metrics: { Args: never; Returns: Json }
+      get_enhanced_system_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_day_drive_estimates: {
         Args: { p_date?: string }
         Returns: {
@@ -2328,7 +2437,7 @@ export type Database = {
       }
       get_profiles_admin_detailed:
         | {
-            Args: never
+            Args: Record<PropertyKey, never>
             Returns: {
               avatar_url: string
               created_at: string
@@ -2365,7 +2474,7 @@ export type Database = {
             }[]
           }
       get_profiles_basic: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           created_at: string
@@ -2379,7 +2488,7 @@ export type Database = {
         }[]
       }
       get_security_events_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           affected_users: number
           event_count: number
@@ -2419,10 +2528,16 @@ export type Database = {
         }
         Returns: undefined
       }
-      is_admin_from_jwt: { Args: never; Returns: boolean }
-      is_admin_or_skadeleder: { Args: never; Returns: boolean }
-      is_admin_user: { Args: never; Returns: boolean }
-      is_current_user_admin: { Args: never; Returns: boolean }
+      is_admin_from_jwt: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_admin_or_skadeleder: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_admin_user: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_pending_user: { Args: { _user_id: string }; Returns: boolean }
       is_strong_password: { Args: { password: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
@@ -2481,7 +2596,7 @@ export type Database = {
         }[]
       }
       list_demo_assignments_with_team: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assignment_cars: Json
           assignment_date: string
@@ -2655,19 +2770,19 @@ export type Database = {
       }
       p360_account_ok: { Args: { p_uid: string }; Returns: boolean }
       p360_bump_view: { Args: { p_tour: string }; Returns: undefined }
-      p360_can_edit: { Args: never; Returns: boolean }
-      p360_find_roles: { Args: never; Returns: string }
-      p360_is_admin: { Args: never; Returns: boolean }
-      p360_is_staff: { Args: never; Returns: boolean }
+      p360_can_edit: { Args: Record<PropertyKey, never>; Returns: boolean }
+      p360_find_roles: { Args: Record<PropertyKey, never>; Returns: string }
+      p360_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      p360_is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       p360_join: { Args: { p_name?: string }; Returns: string }
       p360_lock: {
         Args: { p_holder: string; p_tour: string; p_ttl_ms: number }
         Returns: Json
       }
       p360_rank: { Args: { r: string }; Returns: number }
-      p360_role: { Args: never; Returns: string }
+      p360_role: { Args: Record<PropertyKey, never>; Returns: string }
       p360_role_map_list: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           role: string
           site_role: string
@@ -2683,14 +2798,14 @@ export type Database = {
         Returns: undefined
       }
       p360_site_roles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           site_role: string
           user_id: string
         }[]
       }
       p360_staff_list: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           effective: string
@@ -2702,20 +2817,35 @@ export type Database = {
           user_id: string
         }[]
       }
-      perform_database_maintenance: { Args: never; Returns: Json }
+      perform_database_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       recalc_broadcast_stats: {
         Args: { p_campaign_id: string }
         Returns: undefined
       }
-      refresh_materialized_views: { Args: never; Returns: undefined }
-      reset_demo_data: { Args: never; Returns: Json }
-      run_automated_maintenance: { Args: never; Returns: Json }
-      run_logs_rls_maintenance: { Args: never; Returns: string }
+      refresh_materialized_views: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      reset_demo_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      run_automated_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      run_logs_rls_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       sanitize_text_input: {
         Args: { input_text: string; max_length?: number }
         Returns: string
       }
-      schedule_maintenance_tasks: { Args: never; Returns: Json }
+      schedule_maintenance_tasks: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       screen_display_token_ok: {
         Args: { p_department_id: string; p_token: string }
         Returns: boolean
@@ -2758,8 +2888,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      security_health_check: { Args: never; Returns: Json }
-      send_assignment_reminders: { Args: never; Returns: number }
+      security_health_check: { Args: Record<PropertyKey, never>; Returns: Json }
+      send_assignment_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       swap_duty_employees: {
         Args: {
           p_duty1_id: string
@@ -2769,8 +2902,14 @@ export type Database = {
         }
         Returns: undefined
       }
-      sync_user_roles_to_jwt: { Args: never; Returns: undefined }
-      test_query_performance: { Args: never; Returns: Json }
+      sync_user_roles_to_jwt: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      test_query_performance: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       update_assignment_series: {
         Args: { p_employee_ids: string[]; p_fields: Json; p_group_id: string }
         Returns: number
@@ -2783,8 +2922,14 @@ export type Database = {
         Args: { check_role: Database["public"]["Enums"]["user_role"] }
         Returns: boolean
       }
-      validate_data_integrity: { Args: never; Returns: Json }
-      validate_database_health: { Args: never; Returns: Json }
+      validate_data_integrity: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      validate_database_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       validate_email_format_enhanced: {
         Args: { email: string }
         Returns: boolean
@@ -2793,11 +2938,14 @@ export type Database = {
         Args: { input_text: string; input_type: string; max_length?: number }
         Returns: boolean
       }
-      verify_complete_fix: { Args: never; Returns: Json }
-      verify_data_access_fix: { Args: never; Returns: Json }
-      verify_policy_fix: { Args: never; Returns: Json }
+      verify_complete_fix: { Args: Record<PropertyKey, never>; Returns: Json }
+      verify_data_access_fix: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      verify_policy_fix: { Args: Record<PropertyKey, never>; Returns: Json }
       verify_role_assignments: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assigned_role: Database["public"]["Enums"]["user_role"]
           is_current_user: boolean
