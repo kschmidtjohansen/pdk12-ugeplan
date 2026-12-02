@@ -787,6 +787,130 @@ export type Database = {
         }
         Relationships: []
       }
+      employee_loans: {
+        Row: {
+          batch_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          direction: string
+          ended_at: string | null
+          ended_by: string | null
+          ends_on: string
+          from_department_id: string
+          from_sub_department_id: string | null
+          id: string
+          note: string | null
+          requested_by: string
+          starts_on: string
+          status: string
+          to_department_id: string
+          to_sub_department_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          direction: string
+          ended_at?: string | null
+          ended_by?: string | null
+          ends_on: string
+          from_department_id: string
+          from_sub_department_id?: string | null
+          id?: string
+          note?: string | null
+          requested_by: string
+          starts_on: string
+          status?: string
+          to_department_id: string
+          to_sub_department_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          direction?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          ends_on?: string
+          from_department_id?: string
+          from_sub_department_id?: string | null
+          id?: string
+          note?: string | null
+          requested_by?: string
+          starts_on?: string
+          status?: string
+          to_department_id?: string
+          to_sub_department_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_loans_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_from_department_id_fkey"
+            columns: ["from_department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_from_sub_department_id_fkey"
+            columns: ["from_sub_department_id"]
+            isOneToOne: false
+            referencedRelation: "sub_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_to_department_id_fkey"
+            columns: ["to_department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_to_sub_department_id_fkey"
+            columns: ["to_sub_department_id"]
+            isOneToOne: false
+            referencedRelation: "sub_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       logs: {
         Row: {
           created_at: string
@@ -1783,6 +1907,7 @@ export type Database = {
           created_at: string
           department_id: string
           id: string
+          loan_id: string | null
           sub_department_id: string | null
           user_id: string
         }
@@ -1791,6 +1916,7 @@ export type Database = {
           created_at?: string
           department_id: string
           id?: string
+          loan_id?: string | null
           sub_department_id?: string | null
           user_id: string
         }
@@ -1798,6 +1924,7 @@ export type Database = {
           created_at?: string
           department_id?: string
           id?: string
+          loan_id?: string | null
           sub_department_id?: string | null
           user_id?: string
         }
@@ -1807,6 +1934,13 @@ export type Database = {
             columns: ["department_id"]
             isOneToOne: false
             referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_access_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "employee_loans"
             referencedColumns: ["id"]
           },
           {
@@ -2176,6 +2310,20 @@ export type Database = {
         }[]
       }
       clear_sick_leave_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      create_employee_loans: {
+        Args: {
+          p_ends_on: string
+          p_from_department_id: string
+          p_from_sub_department_id: string
+          p_kind: string
+          p_note?: string
+          p_starts_on: string
+          p_to_department_id: string
+          p_to_sub_department_id: string
+          p_user_ids: string[]
+        }
+        Returns: string
+      }
       create_logs_partition_for_month: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2199,6 +2347,7 @@ export type Database = {
         Returns: string
       }
       emergency_log_cleanup: { Args: Record<PropertyKey, never>; Returns: Json }
+      end_employee_loan: { Args: { p_loan_id: string }; Returns: undefined }
       enhanced_security_monitor: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2215,6 +2364,10 @@ export type Database = {
         }[]
       }
       example_function: { Args: Record<PropertyKey, never>; Returns: Json }
+      extend_employee_loan: {
+        Args: { p_ends_on: string; p_loan_id: string }
+        Returns: undefined
+      }
       final_database_optimization: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2623,6 +2776,50 @@ export type Database = {
           user_id: string
         }[]
       }
+      list_employee_loans: {
+        Args: { p_include_closed?: boolean }
+        Returns: {
+          batch_id: string
+          can_manage: boolean
+          can_respond: boolean
+          created_at: string
+          decided_by_name: string
+          direction: string
+          employee_name: string
+          ends_on: string
+          from_department_id: string
+          from_name: string
+          from_sub_department_id: string
+          id: string
+          note: string
+          requested_by: string
+          requested_by_name: string
+          starts_on: string
+          status: string
+          to_department_id: string
+          to_name: string
+          to_sub_department_id: string
+          user_id: string
+        }[]
+      }
+      list_loan_manageable_units: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          department_id: string
+          name: string
+          sub_department_id: string
+        }[]
+      }
+      list_loanable_employees: {
+        Args: { p_department_id: string; p_sub_department_id?: string }
+        Returns: {
+          id: string
+          job_title: string
+          name: string
+          sub_department_id: string
+          sub_department_name: string
+        }[]
+      }
       list_screen_display_absences: {
         Args: { p_date: string; p_department_id: string }
         Returns: {
@@ -2706,6 +2903,36 @@ export type Database = {
           name: string
         }[]
       }
+      loan_activate: { Args: { _loan_id: string }; Returns: undefined }
+      loan_close: {
+        Args: { _by: string; _loan_id: string; _status: string }
+        Returns: undefined
+      }
+      loan_i_manage: { Args: { _dept: string; _sub: string }; Returns: boolean }
+      loan_is_member: {
+        Args: { _dept: string; _sub: string; _uid: string }
+        Returns: boolean
+      }
+      loan_manages_unit: {
+        Args: { _dept: string; _sub: string; _uid: string }
+        Returns: boolean
+      }
+      loan_notify_unit: {
+        Args: {
+          _dept: string
+          _except: string
+          _message: string
+          _sub: string
+          _title: string
+        }
+        Returns: undefined
+      }
+      loan_notify_user: {
+        Args: { _message: string; _title: string; _uid: string }
+        Returns: undefined
+      }
+      loan_today: { Args: Record<PropertyKey, never>; Returns: string }
+      loan_unit_name: { Args: { _dept: string; _sub: string }; Returns: string }
       log_data_access_attempt: {
         Args: {
           access_type: string
@@ -2821,6 +3048,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      process_employee_loans: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       recalc_broadcast_stats: {
         Args: { p_campaign_id: string }
         Returns: undefined
@@ -2830,6 +3061,10 @@ export type Database = {
         Returns: undefined
       }
       reset_demo_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      respond_employee_loans: {
+        Args: { p_accept: boolean; p_loan_ids: string[] }
+        Returns: number
+      }
       run_automated_maintenance: {
         Args: Record<PropertyKey, never>
         Returns: Json
