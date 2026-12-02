@@ -25,6 +25,8 @@ export interface Employee {
   home_address?: string;
   lat?: number;
   lng?: number;
+  /** Kun i den valgte afdeling via medarbejderlån til og med denne dato (yyyy-MM-dd). */
+  accessUntil?: string;
   /** Aktivt medarbejderlån set fra den valgte afdeling (kun på Medarbejdere-siden). */
   loan?: EmployeeLoanMark;
 }

@@ -4,6 +4,7 @@ import type { Vacation } from '@/types/vacation';
 import { getAssignmentEmployeeIds } from '@/utils/assignmentConflicts';
 import { parseLeaveReason } from '@/components/Vacation/leaveType';
 import { approvedAbsencesOnDate, partialAbsencePeriod } from '@/utils/plannerAbsence';
+import { isTemporaryExpiredOn } from '@/utils/employeeAvailability';
 
 /** A working day on the board counts as 8 hours. */
 export const DAY_MINUTES = 8 * 60;
@@ -48,6 +49,7 @@ const byStart = (a: Assignment, b: Assignment) => mins(a.fromTime) - mins(b.from
 
 /** Absence for one person on one date: full-day label or part-day window. */
 export const absenceOn = (i: Pick<BoardInput, 'vacations' | 'trainingRanges' | 'sickToday' | 'canSeeSickReason' | 'today' | 'da'>, e: Employee, date: string) => {
+  if (isTemporaryExpiredOn(e, date)) return { off: e.accessUntil ? (i.da ? 'Lån slut' : 'Loan ended') : (i.da ? 'Udløbet' : 'Expired'), partOff: null };
   if (date === i.today && i.sickToday.has(e.id)) return { off: i.canSeeSickReason ? (i.da ? 'Syg' : 'Sick') : (i.da ? 'Fraværende' : 'Absent'), partOff: null };
   if ((i.trainingRanges.get(e.id) ?? []).some(r => r.start_date <= date && r.end_date >= date)) return { off: i.da ? 'Kursus' : 'Training', partOff: null };
   const vac = approvedAbsencesOnDate(i.vacations, date).find(v => v.user_id === e.id);
@@ -62,7 +64,9 @@ export const absenceOn = (i: Pick<BoardInput, 'vacations' | 'trainingRanges' | '
 
 /** People × days with each person's tasks, absence, load and conflicts (lærredets Tavle). Pure. */
 export const buildBoard = (i: BoardInput): BoardRow[] => {
-  const rows: BoardRow[] = i.employees.map(e => {
+  // Lånte og vikarer, der er væk hele perioden, får ingen række.
+  const present = i.employees.filter(e => !i.days.length || !i.days.every(d => isTemporaryExpiredOn(e, d)));
+  const rows: BoardRow[] = present.map(e => {
     const cells = i.days.map(date => {
       const tasks = i.assignments.filter(a => a.date === date && getAssignmentEmployeeIds(a).includes(e.id)).sort(byStart);
       const minutes = tasks.reduce((s, a) => s + Math.max(0, mins(a.toTime) - mins(a.fromTime)), 0);

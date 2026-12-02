@@ -24,6 +24,7 @@ DROP FUNCTION IF EXISTS public.loan_manages_unit(uuid, uuid, uuid);
 DROP FUNCTION IF EXISTS public.loan_today();
 DELETE FROM public.user_access WHERE loan_id IS NOT NULL;
 DROP INDEX IF EXISTS public.user_access_loan_id_idx;
+ALTER TABLE public.user_access DROP COLUMN IF EXISTS loan_until;
 ALTER TABLE public.user_access DROP COLUMN IF EXISTS loan_id;
 DROP TABLE IF EXISTS public.employee_loans;
 COMMIT;

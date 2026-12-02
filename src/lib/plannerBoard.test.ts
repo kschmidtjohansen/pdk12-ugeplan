@@ -48,4 +48,13 @@ describe('plannerBoard', () => {
     expect(u.people.map(p => p.employee.id)).toEqual(['q']);
     expect(u.cars).toEqual(['BIL 09']);
   });
+  it('skjuler lånte medarbejdere i uger efter lånet og viser "Lån slut" efter sidste dag', () => {
+    const laant = E('l', { accessUntil: '2026-11-19' });
+    const sameWeek = buildBoard({ ...base, employees: [E('p'), laant], assignments: [], days, vacations: [] });
+    expect(sameWeek.map(r => r.employee?.id)).toEqual(['p', 'l']);
+    expect(sameWeek[1].cells.map(c => c.off)).toEqual([null, 'Lån slut']);
+    const nextWeek = buildBoard({ ...base, employees: [E('p'), laant], assignments: [], days: ['2026-11-23', '2026-11-24'], vacations: [] });
+    expect(nextWeek.map(r => r.employee?.id)).toEqual(['p']);
+    expect(unassignedOn({ ...base, employees: [E('p'), laant], assignments: [], vacations: [], cars: [] }, '2026-11-20').people.map(p => p.employee.id)).toEqual(['p']);
+  });
 });

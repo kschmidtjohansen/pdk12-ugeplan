@@ -10,20 +10,26 @@ export type EmployeeAvailabilityStatus = 'available' | 'partiallyBooked' | 'full
  * not relative to "now". Booking a vikar on a date after his expiry must be
  * blocked, even if the expiry has not passed yet today.
  * The expiry day itself still counts as a valid working day.
+ * Borrowed employees (medarbejderlån) end the same way at accessUntil.
  */
 export const isTemporaryExpiredOn = (
-  employee: Pick<Employee, 'is_temporary' | 'expires_at'> | null | undefined,
+  employee: Pick<Employee, 'is_temporary' | 'expires_at' | 'accessUntil'> | null | undefined,
   date: Date | string
 ): boolean => {
-  if (!employee?.is_temporary || !employee.expires_at) return false;
-  const expiry = new Date(employee.expires_at);
-  if (isNaN(expiry.getTime())) return false;
-  expiry.setHours(23, 59, 59, 999);
+  if (!employee) return false;
+  const ends: Date[] = [];
+  if (employee.is_temporary && employee.expires_at) ends.push(new Date(employee.expires_at));
+  if (employee.accessUntil) ends.push(new Date(`${employee.accessUntil}T00:00:00`));
+  const valid = ends.filter(d => !isNaN(d.getTime()));
+  if (!valid.length) return false;
   const target = typeof date === 'string'
     ? new Date(`${date.includes('T') ? date.split('T')[0] : date}T12:00:00`)
     : date;
   if (!target || isNaN(target.getTime())) return false;
-  return target.getTime() > expiry.getTime();
+  return valid.some(expiry => {
+    expiry.setHours(23, 59, 59, 999);
+    return target.getTime() > expiry.getTime();
+  });
 };
 
 export type EmployeeAvailabilityBadgeVariant = 'success' | 'warning' | 'error' | 'default';
