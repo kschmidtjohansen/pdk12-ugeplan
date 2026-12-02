@@ -130,7 +130,7 @@ const LoanRequestDialog: React.FC<Props> = ({ open, onOpenChange, da, defaultUni
           <p className="text-sm text-muted-foreground">{da ? 'Du er ikke administrator for nogen afdeling.' : 'You are not an administrator for any department.'}</p>
         ) : (
           <div className="space-y-4">
-            <SlidingSegments<Kind>
+            <SlidingSegments
               ariaLabel={da ? 'Type' : 'Type'}
               value={kind}
               onChange={setKind}
