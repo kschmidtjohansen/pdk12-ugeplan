@@ -27,21 +27,21 @@ const UserTable: React.FC<UserTableProps> = ({
 
   return (
     <div className="overflow-x-auto shadow ring-1 ring-foreground ring-opacity-5 md:rounded-lg">
-      <table className="min-w-full divide-y divide-gray-300">
-        <thead className="bg-gray-50">
+      <table className="w-full table-fixed divide-y divide-border md:table-auto">
+        <thead className="bg-muted">
           <tr>
-            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-foreground sm:pl-6">
               {t('admin.userManagement.name')}
             </th>
-            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 hidden md:table-cell">
+            <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-foreground hidden md:table-cell">
               {t('admin.userManagement.role')}
             </th>
-            <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6">
+            <th scope="col" className="relative w-14 py-3.5 pl-2 pr-3 sm:pr-6 md:w-auto">
               <span className="sr-only">{t('admin.userManagement.actions')}</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 bg-card">
+        <tbody className="divide-y divide-border bg-card">
           {users.map((user) => (
             <UserTableRow
               key={user.id}
