@@ -40,6 +40,7 @@ await role(U.torben,'administrator'); await acc(U.torben,D02,VS); await acc(U.E,
 await role(U.bo,'administrator'); await acc(U.bo,D02,BRAND); await acc(U.D,D02,BRAND); await role(U.D,'servicemedarbejder');
 await role(U.it,'super_admin'); await role(U.other,'administrator');
 await db.exec(fs.readFileSync(new URL('008_employee_loans.sql', SQL),'utf8'));
+await db.exec(fs.readFileSync(new URL('009_employee_loans_until.sql', SQL),'utf8'));
 
 let pass=0, fail=0;
 const as = async (u, sql, params=[]) => {
@@ -118,6 +119,8 @@ await as(U.ole,`SELECT extend_employee_loan($1,$2::date)`,[la.id, iso(today,30)]
 ok('Afgiver (Ole) kan forlænge direkte', (await loans(`id='${la.id}'`))[0].ends_on.toISOString().slice(0,10)===iso(today,30));
 await throws('Fremmed admin kan ikke forlænge', ()=>as(U.other,`SELECT extend_employee_loan($1,$2::date)`,[la.id, iso(today,40)]), /ændre/);
 await throws('Forkortelse via forlæng afvises', ()=>as(U.kasper,`SELECT extend_employee_loan($1,$2::date)`,[la.id, iso(today,5)]), /efter den nuværende/);
+ok('009: adgangsrækken følger forlængelsen (loan_until)', (await db.query(`SELECT loan_until FROM user_access WHERE loan_id=$1`,[la.id])).rows[0].loan_until.toISOString().slice(0,10)===iso(today,30));
+ok('009: ny lånerække får loan_until ved start', (await db.query(`SELECT count(*)::int n FROM user_access WHERE loan_id IS NOT NULL AND loan_until IS NULL`)).rows[0].n===0);
 ok('A får besked om forlængelse', (await notif(U.A)).some(n=>n.title==='Lån forlænget'));
 
 // Udløb

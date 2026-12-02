@@ -1,4 +1,5 @@
 
+import { accessUntilByUser, type DepartmentAccessRow } from '@/lib/departmentAccess';
 import { useEffect, useRef } from 'react';
 import { Employee } from '@/types/employee';
 import { useToast } from '@/hooks/use-toast';
@@ -166,9 +167,10 @@ export const useEmployeeData = () => {
       // Filter by department (and optionally sub-department)
       let departmentFilteredEmployees = transformedEmployees;
       if (selectedDepartmentId && !isDemoMode) {
+        // '*' så loan_id/loan_until tages med, når databasen har dem (medarbejderlån).
         let accessQuery = supabase
           .from('user_access')
-          .select('user_id')
+          .select('*')
           .eq('department_id', selectedDepartmentId);
         if (selectedSubDepartmentId) {
           // Strikt isolation pr. underafdeling
@@ -178,10 +180,15 @@ export const useEmployeeData = () => {
 
         if (accessError && import.meta.env.DEV) console.error('[useEmployeeData] user_access fetch error:', accessError);
 
-        const departmentUserIds = new Set((accessData || []).map(a => a.user_id));
+        const accessUntil = accessUntilByUser((accessData || []) as DepartmentAccessRow[]);
+        const departmentUserIds = new Set(accessUntil.keys());
 
         departmentFilteredEmployees = transformedEmployees.filter(emp => {
-          if (departmentUserIds.has(emp.id)) return true;
+          if (departmentUserIds.has(emp.id)) {
+            const until = accessUntil.get(emp.id);
+            if (until) emp.accessUntil = until;
+            return true;
+          }
           // Super_admin uden user_access-r\u00e6kke vises kun n\u00e5r ingen underafdeling er valgt
           if (!selectedSubDepartmentId) {
             const empRoles = rolesMap.get(emp.id) || [];
