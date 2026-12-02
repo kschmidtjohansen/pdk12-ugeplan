@@ -1,4 +1,6 @@
 
+import type { EmployeeLoanMark } from '@/lib/employeeLoans';
+
 export type EmployeeStatus = 'active' | 'inactive' | 'on_leave' | 'terminated';
 
 export interface Employee {
@@ -23,4 +25,6 @@ export interface Employee {
   home_address?: string;
   lat?: number;
   lng?: number;
+  /** Aktivt medarbejderlån set fra den valgte afdeling (kun på Medarbejdere-siden). */
+  loan?: EmployeeLoanMark;
 }

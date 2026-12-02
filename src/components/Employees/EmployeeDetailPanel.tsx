@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import LoanBadge from './loans/LoanBadge';
 import { format, parseISO } from 'date-fns';
 import { da as daLocale } from 'date-fns/locale';
 import { CalendarPlus, Droplets, Edit, Forklift, FlaskConical, GraduationCap, HardHat, HeartPulse, Mail, MoreHorizontal, Phone, Plus, Thermometer, Trash2, Truck, UserCheck, UserMinus, X } from 'lucide-react';
@@ -82,6 +83,7 @@ const EmployeeDetailPanel: React.FC<Props> = (p) => {
         <div className="min-w-0">
           <h2 className="truncate font-display text-2xl font-bold leading-tight text-foreground">{e.name}</h2>
           <p className="truncate text-xs text-muted-foreground">{[e.jobTitle || p.roleLabel, p.departmentName].filter(Boolean).join(' · ')}</p>
+          {e.loan && <div className="mt-1 flex"><LoanBadge loan={e.loan} /></div>}
           <span className={cn('mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold', TONE_CHIP[p.status.tone])}>{p.status.label}</span>
         </div>
         {p.onClose && <Button variant="ghost" size="icon" className="absolute right-2 top-2 h-9 w-9 rounded-full" onClick={p.onClose} aria-label={da ? 'Luk' : 'Close'}><X className="h-4 w-4" /></Button>}
@@ -174,7 +176,7 @@ const EmployeeDetailPanel: React.FC<Props> = (p) => {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {p.isAdmin && (
+          {p.isAdmin && e.loan?.kind !== 'in' && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="icon" variant="ghost" className="ml-auto h-10 w-10 rounded-full" aria-label={da ? `Flere handlinger for ${e.name}` : `More actions for ${e.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
