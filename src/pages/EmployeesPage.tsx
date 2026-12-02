@@ -5,7 +5,11 @@ import { useTranslation } from '@/context/TranslationContext';
 import { usePermissions } from '@/context/AuthContext';
 import { useDepartment } from '@/context/DepartmentContext';
 import { Button } from '@/components/ui/button';
-import { Plus, UserPlus } from 'lucide-react';
+import { ArrowLeftRight, Plus, UserPlus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import EmployeeLoansSheet from '@/components/Employees/loans/EmployeeLoansSheet';
+import { useEmployeeLoans } from '@/hooks/useEmployeeLoans';
+import { annotateLoans, loanBuckets, unitKey } from '@/lib/employeeLoans';
 import EmployeesTable from '@/components/Employees/EmployeesTable';
 import EmployeeTrainingDialog from '@/components/Employees/EmployeeTrainingDialog';
 import EmployeeFormDialog from '@/components/Employees/EmployeeFormDialog';
@@ -55,7 +59,7 @@ type EmployeeSegment = 'all' | 'active' | 'onjob' | 'onleave' | 'vikarer';
 const EmployeesPage: React.FC = () => {
   const { isAdmin, canCreate } = usePermissions();
   const { t, currentLanguage } = useTranslation();
-  const { isSubstituteEnabled, selectedDepartmentId, selectedDepartment } = useDepartment();
+  const { isSubstituteEnabled, selectedDepartmentId, selectedDepartment, selectedSubDepartmentId } = useDepartment();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [trainingDialogOpen, setTrainingDialogOpen] = useState(false);
@@ -64,9 +68,9 @@ const EmployeesPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const {
-    employees,
-    regularEmployees,
-    vikarer,
+    employees: rawEmployees,
+    regularEmployees: rawRegular,
+    vikarer: rawVikarer,
     loading,
     error,
     fetchEmployees,
@@ -85,6 +89,16 @@ const EmployeesPage: React.FC = () => {
     deleteEmployee,
     toggleEmployeeLeave,
   } = useEmployees();
+
+  // Medarbejderlån: mærk lånte/udlånte og åbn oversigten via ?laan=1 (link fra notifikationer).
+  const loansApi = useEmployeeLoans();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const loansOpen = searchParams.get('laan') === '1';
+  const setLoansOpen = (open: boolean) => setSearchParams(p => { const n = new URLSearchParams(p); if (open) n.set('laan', '1'); else n.delete('laan'); return n; }, { replace: true });
+  const loansToAnswer = useMemo(() => loanBuckets(loansApi.loans).toRespond.length, [loansApi.loans]);
+  const employees = useMemo(() => annotateLoans(rawEmployees, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId), [rawEmployees, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId]);
+  const regularEmployees = useMemo(() => annotateLoans(rawRegular, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId), [rawRegular, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId]);
+  const vikarer = useMemo(() => annotateLoans(rawVikarer, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId), [rawVikarer, loansApi.loans, selectedDepartmentId, selectedSubDepartmentId]);
 
   const { vacations } = useVacations();
   const { trainingIds } = useActiveTrainings();
@@ -149,8 +163,14 @@ const EmployeesPage: React.FC = () => {
 
   const handleCreateNew = () => { prepareForCreate(); setFormDialogOpen(true); };
   const handleCreateVikar = () => { prepareForCreateVikar(); setFormDialogOpen(true); };
-  const handleEdit = (employee: Employee) => { prepareForEdit(employee); setFormDialogOpen(true); };
-  const handleDelete = (employee: Employee) => { prepareForEdit(employee); setDeleteDialogOpen(true); };
+  // En lånt medarbejder redigeres og slettes kun i sin egen afdeling.
+  const borrowedGuard = (employee: Employee) => {
+    if (employee.loan?.kind !== 'in') return false;
+    toast.info(da ? `${employee.name} er lånt fra ${employee.loan.unitName} og redigeres dér.` : `${employee.name} is borrowed from ${employee.loan.unitName}; edit there.`);
+    return true;
+  };
+  const handleEdit = (employee: Employee) => { if (borrowedGuard(employee)) return; prepareForEdit(employee); setFormDialogOpen(true); };
+  const handleDelete = (employee: Employee) => { if (borrowedGuard(employee)) return; prepareForEdit(employee); setDeleteDialogOpen(true); };
   const confirmDelete = async () => {
     if (currentEmployee) {
       await deleteEmployee(currentEmployee.id);
@@ -260,6 +280,15 @@ const EmployeesPage: React.FC = () => {
                   <span className="sm:hidden">Vikar</span>
                 </Button>
               )}
+              {loansApi.available && (
+                <Button onClick={() => setLoansOpen(true)} variant="outline" size="sm" className="min-h-11"
+                  aria-label={loansToAnswer ? (da ? `Medarbejderlån, ${loansToAnswer} afventer dit svar` : `Employee loans, ${loansToAnswer} awaiting your answer`) : undefined}>
+                  <ArrowLeftRight className="h-4 w-4" />
+                  <span className="hidden sm:inline">{da ? 'Medarbejderlån' : 'Employee loans'}</span>
+                  <span className="sm:hidden">{da ? 'Lån' : 'Loans'}</span>
+                  {loansToAnswer > 0 && <span aria-hidden className="ml-0.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{loansToAnswer}</span>}
+                </Button>
+              )}
             </>
           )
         }
@@ -332,6 +361,11 @@ const EmployeesPage: React.FC = () => {
         onOpenChange={setTrainingDialogOpen}
         employee={trainingEmployee}
       />
+
+      {loansApi.available && (
+        <EmployeeLoansSheet open={loansOpen} onOpenChange={setLoansOpen} da={da}
+          defaultUnitKey={selectedDepartmentId ? unitKey(selectedDepartmentId, selectedSubDepartmentId) : undefined} />
+      )}
     </DataFetchErrorBoundary>
   );
 };

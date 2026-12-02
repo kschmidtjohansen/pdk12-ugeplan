@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import type { Employee } from '@/types/employee';
 import { TONE_CHIP, TONE_RING, initials, type TodayStatus } from '@/lib/employeeToday';
 import TempExpiryBadge from './TempExpiryBadge';
+import LoanBadge from './loans/LoanBadge';
 
 export interface EmployeeCardInfo {
   status: TodayStatus;
@@ -45,6 +46,7 @@ const EmployeeCardGrid: React.FC<Props> = ({ employees, info, selectedId, onSele
                   <TempExpiryBadge employee={e} />
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">{e.jobTitle || ' '}</span>
+                {e.loan && <span className="mt-1 flex"><LoanBadge loan={e.loan} /></span>}
               </span>
             </span>
             <span className="mt-auto flex min-w-0 flex-col items-start gap-1.5">

@@ -197,7 +197,7 @@ export const useEmployeeActions = (refreshEmployees: () => Promise<void>) => {
           // hvis vi ikke har en aktiv afdelings-kontekst, ellers kun for den aktive)
           const { data: accessRows } = await supabase
             .from('user_access')
-            .select('id, department_id')
+            .select('*')
             .eq('user_id', employee.id);
 
           if (accessRows && accessRows.length > 0) {
@@ -212,9 +212,11 @@ export const useEmployeeActions = (refreshEmployees: () => Promise<void>) => {
               targetDeptId = (subDept as { department_id?: string } | null)?.department_id || null;
             }
 
+            // Adgang fra medarbejderlån (loan_id) styres af lånet og må ikke flyttes.
+            const ownRows = accessRows.filter(r => !(r as { loan_id?: string | null }).loan_id);
             const rowsToUpdate = targetDeptId
-              ? accessRows.filter((r: { department_id?: string }) => r.department_id === targetDeptId)
-              : accessRows;
+              ? ownRows.filter((r: { department_id?: string }) => r.department_id === targetDeptId)
+              : ownRows;
 
             for (const row of rowsToUpdate) {
               await supabase

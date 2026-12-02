@@ -10,6 +10,7 @@ import { Employee } from '@/types/employee';
 import { Vacation } from '@/types/vacation';
 import { getEmployeeAvailabilityStatus } from '@/utils/employeeAvailability';
 import TempExpiryBadge from '@/components/Employees/TempExpiryBadge';
+import LoanBadge from '@/components/Employees/loans/LoanBadge';
 import RowActions from '@/components/shared/RowActions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -100,6 +101,7 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
           </Avatar>
           <span className="font-semibold">{employee.name}</span>
           <TempExpiryBadge employee={employee} />
+          <LoanBadge loan={employee.loan} />
         </div>
         {(isAdmin || isSkadeleder) && employee.notes && (
           <TooltipProvider>
@@ -218,12 +220,12 @@ const EmployeeTableRow: React.FC<EmployeeTableRowProps> = memo(({ employee, vaca
         <TableCell className="text-right">
           <RowActions
             subject={employee.name}
-            primary={{ key: 'edit', label: t('common.edit'), icon: Edit, onClick: () => onEdit(employee) }}
+            primary={employee.loan?.kind === 'in' ? undefined : { key: 'edit', label: t('common.edit'), icon: Edit, onClick: () => onEdit(employee) }}
             items={[
               onTraining && { key: 'training', label: currentLanguage === 'da' ? 'Meld på kursus' : 'Register training', icon: GraduationCap, onClick: () => onTraining(employee) },
               onToggleSick && { key: 'sick', label: isSick ? (currentLanguage === 'da' ? 'Fjern sygemelding' : 'Remove sick leave') : (currentLanguage === 'da' ? 'Meld syg i dag' : 'Report sick today'), icon: isSick ? HeartPulse : Thermometer, onClick: () => onToggleSick(employee) },
               onToggleLeave && { key: 'leave', label: employee.onLeave ? t('employees.markAvailable') : t('employees.markOnLeave'), icon: employee.onLeave ? UserCheck : UserMinus, onClick: () => onToggleLeave(employee) },
-              { key: 'delete', label: t('common.delete'), icon: Trash2, onClick: () => onDelete(employee), destructive: true },
+              employee.loan?.kind !== 'in' && { key: 'delete', label: t('common.delete'), icon: Trash2, onClick: () => onDelete(employee), destructive: true },
             ]}
           />
         </TableCell>
