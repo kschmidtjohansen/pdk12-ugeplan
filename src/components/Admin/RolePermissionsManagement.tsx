@@ -71,11 +71,11 @@ const RolePermissionsManagement: React.FC = () => {
     <section className="space-y-2">
     <h3 className="text-base font-semibold">Pr. rolle</h3>
     <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full text-sm">
+      <table className="w-full min-w-[40rem] text-sm">
         <caption className="sr-only">Ekstra rettigheder pr. rolle</caption>
         <thead className="bg-muted/50">
           <tr>
-            <th scope="col" className="p-3 text-left font-medium">Rettighed</th>
+            <th scope="col" className="sticky left-0 z-10 bg-muted p-3 text-left font-medium">Rettighed</th>
             {ROLES.map((r) => (
               <th key={r.role} scope="col" className="p-3 text-center font-medium">{r.label}</th>
             ))}
@@ -84,7 +84,7 @@ const RolePermissionsManagement: React.FC = () => {
         <tbody>
           {GRANTABLE_PERMISSIONS.map((p) => (
             <tr key={p} className="border-t border-border">
-              <th scope="row" className="p-3 text-left font-normal">
+              <th scope="row" className="sticky left-0 z-10 w-48 min-w-[12rem] bg-card p-3 text-left font-normal">
                 <div className="font-medium text-foreground">{LABELS[p].title}</div>
                 <div className="text-xs text-muted-foreground">{LABELS[p].hint}</div>
               </th>

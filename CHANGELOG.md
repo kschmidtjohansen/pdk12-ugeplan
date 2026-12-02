@@ -1,3 +1,7 @@
+## 2026-12-01 – Mobilvenlig Admin og køretid i Min dag
+- Admin: fanerne er én vandret række, man kan swipe i, på telefon (aktiv fane scrolles i syne, 44 px trykflader); brugerlisten viser rolle under navnet og forkorter lang e-mail; rolle-rettighedstabellen scroller vandret med fast første kolonne.
+- Min dag: hver sag efter den første viser køretid fra forrige sag som tekst (`driveGapLabel`), også for overståede sager, "Samme sted som forrige" eller "Køretid ukendt – mangler adresse". Bruger eksisterende `get_my_day_drive_estimates`; ingen backendændring. 5 nye tests.
+
 ## 2026-11-25 – Barn syg og Omsorgsdag fjernet fra Fridage-oversigtens forklaring
 
 - Uge-statuslinjen i Fridage → Oversigt viste alle fraværstyper fra den fælles farvetabel; Barn syg og Omsorgsdag er nu filtreret fra, da kun Sygdom kan registreres.
@@ -2977,3 +2981,4 @@ Stort visuelt overhaul mod et roligt, premium "Apple/Arc"-look. Funktionalitet u
 
 ## 3D: Vægmål (2026-11-16)
 - Nyt "Væg"-værktøj i Mål-panelet: klik ved fodpanel (reference), derefter to punkter på væggen; afstanden beregnes på det lodrette vægplan (bredde, højde eller skråt).
+- Admin › Brugerstyring: værktøjslinjen ombrydes på telefon, og brugerrækker bruger semantiske farver (læsbare i mørk tilstand).

@@ -671,8 +671,8 @@ const UserManagement: React.FC = () => {
   return <>
       <Card className="mb-6">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
               <CardTitle className="flex items-center space-x-2">
                 <span>{t('admin.userManagement.title')}</span>
                 <ConnectionStatusIndicator />
@@ -688,12 +688,12 @@ const UserManagement: React.FC = () => {
                   </div>
                 </div>}
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Department filter dropdown */}
-              <div className="flex items-center space-x-2">
+              <div className="flex w-full items-center gap-2 md:w-auto">
                 <Filter className="h-4 w-4 text-muted-foreground" />
               <Select value={departmentFilter} onValueChange={(val) => setDepartmentFilter(val)}>
-                  <SelectTrigger className="w-[200px]" aria-label={t('admin.userManagement.filterByDepartment')}>
+                  <SelectTrigger className="w-full md:w-[200px]" aria-label={t('admin.userManagement.filterByDepartment')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

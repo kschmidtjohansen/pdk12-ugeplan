@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DataFetchErrorBoundary } from '@/components/ErrorBoundary/DataFetchErrorBoundary';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/context/TranslationContext';
@@ -38,6 +38,12 @@ const AdminPage: React.FC = () => {
   const { t, currentLanguage } = useTranslation();
   const { isWarehouseEnabled, departments } = useDepartment();
   const [tab, setTab] = useState('users');
+  const tabsNavRef = useRef<HTMLDivElement>(null);
+  // phones: keep the active tab visible in the swipeable tab row
+  useEffect(() => {
+    const active = tabsNavRef.current?.querySelector<HTMLElement>('[data-state="active"]');
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
   // Systemstatus: the app's realtime connections right now (re-read when the section changes)
   const realtime = React.useMemo(() => {
     const diag = getRealtimeChannelDiagnostics();
@@ -92,7 +98,7 @@ const AdminPage: React.FC = () => {
         />
 
         <Tabs value={tab} onValueChange={setTab} orientation="vertical" className="grid w-full gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-          <TabsList aria-label={t('admin.title')} className="facet-admin-nav h-auto w-full flex-row flex-wrap items-stretch justify-start gap-0.5 rounded-card p-2 lg:sticky lg:top-20 lg:flex-col lg:flex-nowrap">
+          <TabsList aria-label={t('admin.title')} ref={tabsNavRef} className="facet-admin-nav h-auto w-full flex-row flex-nowrap items-stretch justify-start gap-0.5 overflow-x-auto overscroll-x-contain rounded-card p-2 snap-x [scrollbar-width:none] [&>button]:shrink-0 [&>button]:snap-start [&>button]:min-h-11 lg:sticky lg:top-20 lg:flex-col lg:overflow-visible lg:[&>button]:min-h-0">
             <TabsTrigger value="users" className="gap-2">
               <Users className="h-4 w-4" />
               {t('admin.tabs.users')}

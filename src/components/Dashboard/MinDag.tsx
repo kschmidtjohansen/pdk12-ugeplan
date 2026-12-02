@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Navigation, Phone, MapPin, Car as CarIcon, Users, Package, CalendarCheck, MessageSquare, CloudOff, Droplets, Flame, Sprout, Wrench, UserRound, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDriveEstimates, formatDrive } from '@/hooks/useDriveEstimates';
+import { driveGapLabel } from '@/utils/driveGap';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/context/TranslationContext';
 import { useAssignmentDataOptimized } from '@/hooks/assignment/useAssignmentDataOptimized';
@@ -320,6 +321,7 @@ const MinDag: React.FC = () => {
               const warehouseCount = getWarehouseCount(assignment);
               const address = buildFullAddress(assignment);
               const { Icon: TypeIcon, label: typeLabel } = typeInfo(assignment.type);
+              const driveText = driveGapLabel(i, drives.get(assignment.id), drives.size > 0, isDa);
 
               return (
                 <li
@@ -351,17 +353,18 @@ const MinDag: React.FC = () => {
                       </span>
                     </button>
 
+                    {driveText && (
+                      <p data-testid="drive-gap" className="flex items-center gap-1.5 border-b border-border/60 px-[18px] py-2 text-[13px] text-muted-foreground">
+                        <CarIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{driveText}</span>
+                      </p>
+                    )}
                     <dl className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5 gap-y-3 px-[18px] py-4 text-[15px] leading-snug">
                       {address && (
                         <>
                           <dt className="pt-0.5 text-muted-foreground"><MapPin className="h-[18px] w-[18px]" aria-hidden /><span className="sr-only">{isDa ? 'Adresse' : 'Address'}</span></dt>
                           <dd className="font-semibold text-foreground">
                             {address}
-                            {drives.get(assignment.id) && !isPast && (
-                              <span className="mt-0.5 block text-[13px] font-normal text-muted-foreground">
-                                {formatDrive(drives.get(assignment.id)!, isDa)}{drives.get(assignment.id)!.durationMin > 0 && (isDa ? ' fra forrige' : ' from previous')}
-                              </span>
-                            )}
                           </dd>
                         </>
                       )}
