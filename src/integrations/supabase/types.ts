@@ -1908,6 +1908,7 @@ export type Database = {
           department_id: string
           id: string
           loan_id: string | null
+          loan_until: string | null
           sub_department_id: string | null
           user_id: string
         }
@@ -1917,6 +1918,7 @@ export type Database = {
           department_id: string
           id?: string
           loan_id?: string | null
+          loan_until?: string | null
           sub_department_id?: string | null
           user_id: string
         }
@@ -1925,6 +1927,7 @@ export type Database = {
           department_id?: string
           id?: string
           loan_id?: string | null
+          loan_until?: string | null
           sub_department_id?: string | null
           user_id?: string
         }
