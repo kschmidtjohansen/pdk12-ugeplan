@@ -2,6 +2,10 @@ import { Employee } from '@/types/employee';
 import { Assignment, normalizeEmployees } from '@/types/assignment';
 import { Vacation } from '@/types/vacation';
 import { format } from 'date-fns';
+import {
+  DEFAULT_WORK_HOURS, bookedMinutes as mergedBookedMinutes, classifyDayLoad, dayHours, formatDuration, normMinutes,
+  type WorkHours,
+} from '@/lib/workHours';
 
 export type EmployeeAvailabilityStatus = 'available' | 'partiallyBooked' | 'fullyBooked' | 'onLeave' | 'onVacation' | 'partialVacation';
 
@@ -41,6 +45,14 @@ export interface EmployeeAvailabilityInfo {
   badgeVariant: EmployeeAvailabilityBadgeVariant;
   availableAt?: string;
   bookedMinutes?: number;
+  /** Dagens normtid for afdelingen (minutter). */
+  normMinutes?: number;
+  /** Fri tid tilbage af normtiden (minutter). */
+  freeMinutes?: number;
+  /** Booket ud over normtiden (minutter). */
+  overtimeMinutes?: number;
+  /** Under 2 timer fri: vises som næsten fuld og tælles ikke som ledig. */
+  nearlyFull?: boolean;
   text?: string;
 }
 
@@ -160,28 +172,14 @@ const compareTimeStrings = (time1: string, time2: string): number => {
   return num1 - num2;
 };
 
-// Sum total assignment duration in minutes (sum of each assignment's length)
-const getTotalAssignmentMinutes = (assignments: Assignment[]): number => {
-  return assignments.reduce((total, a) => {
-    const from = normalizeTime(a.fromTime);
-    const to = normalizeTime(a.toTime);
-    if (!from || !to) return total;
-    const [fh, fm] = from.split(':').map(Number);
-    const [th, tm] = to.split(':').map(Number);
-    const diff = (th * 60 + tm) - (fh * 60 + fm);
-    return total + (diff > 0 ? diff : 0);
-  }, 0);
-};
-
-// Threshold: 8 hours = 480 minutes
-const FULLY_BOOKED_MINUTES = 480;
-
 export const getEmployeeAvailabilityStatus = (
   employee: Employee,
   selectedDate: Date,
   assignments: Assignment[],
   vacations: Vacation[],
-  t: (key: string, params?: any) => string
+  t: (key: string, params?: any) => string,
+  /** Afdelingens normtid; uden den bruges standard (08–16 mandag–fredag). */
+  workHours: WorkHours = DEFAULT_WORK_HOURS,
 ): EmployeeAvailabilityInfo => {
   const dateStr = format(selectedDate, 'yyyy-MM-dd');
   
@@ -245,31 +243,54 @@ export const getEmployeeAvailabilityStatus = (
     };
   }
 
-  // Calculate total booked minutes and latest end time
-  const totalMinutes = getTotalAssignmentMinutes(employeeAssignments);
+  // Booket tid tælles uanset mødetid (overlap én gang) og holdes op mod
+  // afdelingens normtid for dagen. Se src/lib/workHours.ts.
+  const booked = mergedBookedMinutes(employeeAssignments.map(a => ({ from: normalizeTime(a.fromTime), to: normalizeTime(a.toTime) })));
+  const load = classifyDayLoad(booked, normMinutes(workHours, selectedDate));
   const latestEndTime = getLatestEndTime(employeeAssignments);
+  const extra = {
+    bookedMinutes: booked,
+    normMinutes: load.normMinutes,
+    freeMinutes: load.freeMinutes,
+    overtimeMinutes: load.overtimeMinutes,
+  };
+  const da = t('employees.status.fullyBooked') === 'Fuldt booket';
 
-  // Fully booked when total assignment duration is >= 8 hours,
-  // regardless of department working hours.
-  if (totalMinutes >= FULLY_BOOKED_MINUTES) {
+  if (load.level === 'full' || load.level === 'nearlyFull') {
+    const nearlyFull = load.level === 'nearlyFull';
+    const base = nearlyFull
+      ? t('employees.status.nearlyFull', { time: formatDuration(load.freeMinutes, da) })
+      : t('employees.status.fullyBooked');
+    const statusText = load.overtimeMinutes > 0
+      ? `${base} · ${t('employees.status.overtime', { time: formatDuration(load.overtimeMinutes, da) })}`
+      : base;
     return {
       status: 'fullyBooked',
-      statusText: t('employees.status.fullyBooked'),
-      badgeColor: 'bg-destructive-soft text-destructive-soft-foreground border-transparent',
-      badgeVariant: 'error',
-      bookedMinutes: totalMinutes
+      statusText,
+      badgeColor: nearlyFull
+        ? 'bg-warning-soft text-warning-soft-foreground border-transparent'
+        : 'bg-destructive-soft text-destructive-soft-foreground border-transparent',
+      badgeVariant: nearlyFull ? 'warning' : 'error',
+      nearlyFull,
+      ...extra,
     };
   }
-  
-  // Employee is partially booked - show when they're available
+
+  // Delvist booket: "Tilgængelig efter HH:MM", når den fri tid ligger efter
+  // opgaverne; ellers hvor meget der er fri (fx en opgave midt på dagen).
   const formattedTime = latestEndTime.substring(0, 5);
-  
+  const dayEnd = dayHours(workHours, selectedDate)?.end;
+  const statusText = dayEnd && formattedTime >= dayEnd
+    ? t('employees.status.freeTime', { time: formatDuration(load.freeMinutes, da) })
+    : t('employees.availableAfter', { time: formattedTime });
+
   return {
     status: 'partiallyBooked',
-    statusText: t('employees.availableAfter', { time: formattedTime }),
+    statusText,
     badgeColor: 'bg-warning-soft text-warning-soft-foreground border-transparent',
     badgeVariant: 'warning',
-    availableAt: latestEndTime
+    availableAt: latestEndTime,
+    ...extra,
   };
 };
 

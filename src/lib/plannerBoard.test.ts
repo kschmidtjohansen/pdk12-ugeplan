@@ -15,7 +15,8 @@ describe('plannerBoard', () => {
     const rows = buildBoard({ ...base, employees: [E('p')], assignments: [A('a', '2026-11-20', '07:00', '12:00', ['p']), A('b', '2026-11-20', '11:00', '16:00', ['p'])], days, vacations: [], conflictIds: new Set(['a', 'b']) });
     expect(rows).toHaveLength(1);
     expect(rows[0].cells[1].tasks.map(t => t.id)).toEqual(['a', 'b']);
-    expect(rows[0].cells[1].load).toBe(125);
+    // 07–12 + 11–16 overlapper én time: 9 t booket af 8 t normtid = 113 %.
+    expect(rows[0].cells[1].load).toBe(113);
     expect(rows[0].cells[1].conflict).toBe(true);
     expect(rows[0].conflicts).toBe(1);
     expect(loadTone(125)).toBe('bg-destructive');

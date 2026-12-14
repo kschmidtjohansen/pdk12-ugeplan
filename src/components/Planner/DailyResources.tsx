@@ -1,3 +1,4 @@
+import { useWorkHours } from '@/hooks/useWorkHours';
 import React, { useMemo } from 'react';
 import { usePlannerResources, type PlannerResourcesData } from '@/context/PlannerResourcesContext';
 import { useActiveTrainingsForDate } from '@/hooks/useActiveTrainings';
@@ -11,8 +12,9 @@ function Labels({ date, data }: { date: string; data: PlannerResourcesData }) {
   const { trainingIds, isLoading: trainingLoading } = useActiveTrainingsForDate(date);
   const { sickIds, isLoading: sickLoading } = useSickForDateValue(date);
   const { t, currentLanguage } = useTranslation();
+  const { workHours } = useWorkHours();
   const roles = useMemo(() => availablePeopleByRole(data.employees, data.assignments, data.vacations, date,
-    new Set([...trainingIds, ...sickIds, ...(data.crossBusyByDate[date]?.employees ?? [])]), t), [data, date, trainingIds, sickIds, t]);
+    new Set([...trainingIds, ...sickIds, ...(data.crossBusyByDate[date]?.employees ?? [])]), t, workHours), [data, date, trainingIds, sickIds, t, workHours]);
   const da = currentLanguage === 'da';
   const serviceCount = roles.servicemedarbejdere.length;
   const technicianCount = roles.fugtteknikere.length;

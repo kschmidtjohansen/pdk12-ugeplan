@@ -1,4 +1,5 @@
 
+import { useWorkHours } from '@/hooks/useWorkHours';
 import { useState, useEffect, useMemo } from 'react';
 import { Employee } from '@/types/employee';
 import { Assignment } from '@/types/assignment';
@@ -23,6 +24,7 @@ export const useEmployeeDialogData = ({
   vacations
 }: UseEmployeeDialogDataProps) => {
   const { t } = useTranslation();
+  const { workHours } = useWorkHours();
   const { employees: allEmployees } = useEmployees();
   const { effectiveRole } = useAuth();
   const [viewedDate, setViewedDate] = useState<string>(selectedDate);
@@ -67,7 +69,7 @@ export const useEmployeeDialogData = ({
           currentDate,
           assignments,
           vacations,
-          t
+          t, workHours
         );
         
         const isAvailable = availabilityInfo.status === 'available' || availabilityInfo.status === 'partiallyBooked';
@@ -78,7 +80,7 @@ export const useEmployeeDialogData = ({
       if (import.meta.env.DEV) console.log(`[EmployeeDialogData] Filtered available employees for ${viewedDate}: ${availableEmployees.length}`);
       return availableEmployees;
     }
-  }, [viewedDate, selectedDate, initialEmployees, allEmployees, currentDate, assignments, vacations, t, restrictToServicemedarbejder, trainingIds]);
+  }, [viewedDate, selectedDate, initialEmployees, allEmployees, currentDate, assignments, vacations, t, workHours, restrictToServicemedarbejder, trainingIds]);
 
   return {
     viewedDate,

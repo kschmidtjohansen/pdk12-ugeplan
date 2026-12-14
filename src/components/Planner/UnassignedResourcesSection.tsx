@@ -1,3 +1,4 @@
+import { useWorkHours } from '@/hooks/useWorkHours';
 import React, { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +61,7 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
   embedded = false,
 }) => {
   const { t, currentLanguage } = useTranslation();
+  const { workHours } = useWorkHours();
   const { user } = useAuth();
 
   // Disambiguate first names across the whole department list (Mette J / Mette L)
@@ -182,7 +184,7 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
         targetDateObj,
         assignments,
         vacations,
-        t
+        t, workHours
       );
       
       const employeeWithInfo = { ...employee, availabilityInfo };
@@ -208,7 +210,7 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
     });
     
     return categorized;
-  }, [employees, assignments, vacations, targetDateObj, t]);
+  }, [employees, assignments, vacations, targetDateObj, t, workHours]);
 
   // Cross-sub-department busy sets for the selected date (employees/cars
   // booked in OTHER sub-departments of the same main department).
@@ -220,8 +222,8 @@ const UnassignedResourcesSection: React.FC<UnassignedResourcesSectionProps> = ({
   // a Skadeleder who also has Fugttekniker shows up in both sections)
   const categorizedByRole = useMemo(() => {
     return availablePeopleByRole(employees, assignments, vacations, targetDate,
-      new Set([...crossBusyEmployeeIds, ...trainingIds, ...sickIds]), t);
-  }, [employees, assignments, vacations, targetDate, crossBusyEmployeeIds, trainingIds, sickIds, t]);
+      new Set([...crossBusyEmployeeIds, ...trainingIds, ...sickIds]), t, workHours);
+  }, [employees, assignments, vacations, targetDate, crossBusyEmployeeIds, trainingIds, sickIds, t, workHours]);
 
   // Calculate available cars (also excludes cars booked in other sub-departments)
   const availableCars = useMemo(() => {
