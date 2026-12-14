@@ -1,4 +1,5 @@
 
+import { useWorkHours } from '@/hooks/useWorkHours';
 import { useMemo } from 'react';
 import { useEmployeeData } from '@/hooks/employee/useEmployeeData';
 import { useCarData } from '@/hooks/car/useCarData';
@@ -23,6 +24,7 @@ export const useDashboardMetrics = (
   const { vacations, loading: vacationsLoading } = useVacationData();
   const { items: warehouseItems, loading: warehouseLoading } = useWarehouseData();
   const { t } = useTranslation();
+  const { workHours } = useWorkHours();
   const { selectedSubDepartmentId } = useDepartment();
   const { effectiveRole } = useAuth();
 
@@ -90,10 +92,10 @@ export const useDashboardMetrics = (
         if (trainingIds.has(employee.id)) return false;
         if (sickIds.has(employee.id)) return false;
 
-        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t);
+        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t, workHours);
         return status.status === 'available' || status.status === 'partiallyBooked';
       }).map(employee => {
-        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t);
+        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t, workHours);
         return {
           ...employee,
           availabilityStatus: status
@@ -140,7 +142,7 @@ export const useDashboardMetrics = (
       const absentSeen = new Set<string>();
       const absentRaw = [
         ...countableEmployees.filter(employee => {
-          const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t);
+          const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t, workHours);
           return status.status === 'onVacation' || status.status === 'onLeave' || status.status === 'partialVacation';
         }),
         ...safeEmployees.filter(employee => weekTrainingIds.has(employee.id)),
@@ -154,7 +156,7 @@ export const useDashboardMetrics = (
       });
 
       const absentEmployeesList = absentRaw.map(employee => {
-        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t);
+        const status = getEmployeeAvailabilityStatus(employee, metricDate, safeAssignments, safeVacations, t, workHours);
         const vacation = safeVacations.find(v =>
           v.user_id === employee.id &&
           v.status === 'approved' &&
@@ -230,7 +232,7 @@ export const useDashboardMetrics = (
       if (import.meta.env.DEV) console.error('[useDashboardMetrics] Error computing metrics:', err);
       return defaultMetrics;
     }
-  }, [employees, assignments, cars, vacations, warehouseItems, employeesLoading, carsLoading, assignmentsLoading, vacationsLoading, warehouseLoading, trainingsLoading, weekTrainingsLoading, t, metricDateStr, selectedSubDepartmentId, effectiveRole, trainingIds, sickIds, trainingInfo, weekTrainingIds, weekTrainingInfo]);
+  }, [employees, assignments, cars, vacations, warehouseItems, employeesLoading, carsLoading, assignmentsLoading, vacationsLoading, warehouseLoading, trainingsLoading, weekTrainingsLoading, t, metricDateStr, selectedSubDepartmentId, effectiveRole, trainingIds, sickIds, trainingInfo, weekTrainingIds, weekTrainingInfo, workHours]);
 
   // Only show error if we have NO data at all (fatal error)
   const hasAnyData = (employees && employees.length > 0) || 

@@ -23,6 +23,7 @@ vi.mock('@/hooks/useVacations', () => ({ useVacations: () => ({ vacations: [] })
 vi.mock('@/hooks/useActiveTrainings', () => ({ useActiveTrainingsForDate: () => ({ trainingIds: new Set(), isLoading: false }) }));
 vi.mock('@/hooks/useSickDays', () => ({ useSickForDateValue: () => ({ sickIds: new Set(), isLoading: false }) }));
 vi.mock('@/hooks/useCrossSubDeptBusy', () => ({ useCrossSubDeptBusy: () => ({ crossBusyByDate: {} }) }));
+vi.mock('@/hooks/useWorkHours', async () => { const { DEFAULT_WORK_HOURS } = await import('@/lib/workHours'); return { useWorkHours: () => ({ workHours: DEFAULT_WORK_HOURS }) }; });
 vi.mock('./UnassignedResourcesSection', () => ({ default: ({ assignments }: { assignments: Assignment[] }) => <div data-testid="resources">{assignments.length}</div> }));
 const resourceInputs: string[][] = [];
 function View({ groupedAssignments, assignments }: { groupedAssignments?: Record<string, Assignment[]>; assignments?: Assignment[] }) {

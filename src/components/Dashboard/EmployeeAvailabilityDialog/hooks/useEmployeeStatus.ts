@@ -1,4 +1,5 @@
 
+import { useWorkHours } from '@/hooks/useWorkHours';
 import { Employee } from '@/types/employee';
 import { Assignment } from '@/types/assignment';
 import { Vacation } from '@/types/vacation';
@@ -21,6 +22,7 @@ export const useEmployeeStatus = ({
   viewedDate
 }: UseEmployeeStatusProps) => {
   const { t } = useTranslation();
+  const { workHours } = useWorkHours();
 
   if (import.meta.env.DEV) console.log(`[EmployeeStatus] Checking: ${employee.name} for ${viewedDate}`);
   
@@ -29,7 +31,7 @@ export const useEmployeeStatus = ({
     currentDate,
     assignments,
     vacations,
-    t
+    t, workHours
   );
   
   if (import.meta.env.DEV) console.log(`[EmployeeStatus] ${employee.name}: ${availabilityInfo.status}`);

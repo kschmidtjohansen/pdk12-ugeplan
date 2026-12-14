@@ -5,6 +5,7 @@ import { getAssignmentEmployeeIds } from '@/utils/assignmentConflicts';
 import { parseLeaveReason } from '@/components/Vacation/leaveType';
 import { approvedAbsencesOnDate, partialAbsencePeriod } from '@/utils/plannerAbsence';
 import { isTemporaryExpiredOn } from '@/utils/employeeAvailability';
+import { DEFAULT_WORK_HOURS, bookedMinutes, normMinutes, type WorkHours } from '@/lib/workHours';
 
 /** A working day on the board counts as 8 hours. */
 export const DAY_MINUTES = 8 * 60;
@@ -43,6 +44,8 @@ export interface BoardInput {
   today: string;
   conflictIds: Set<string>;
   da: boolean;
+  /** Afdelingens normtid; belastning = booket tid / dagens normtid. */
+  workHours?: WorkHours;
 }
 
 const byStart = (a: Assignment, b: Assignment) => mins(a.fromTime) - mins(b.fromTime);
@@ -69,9 +72,10 @@ export const buildBoard = (i: BoardInput): BoardRow[] => {
   const rows: BoardRow[] = present.map(e => {
     const cells = i.days.map(date => {
       const tasks = i.assignments.filter(a => a.date === date && getAssignmentEmployeeIds(a).includes(e.id)).sort(byStart);
-      const minutes = tasks.reduce((s, a) => s + Math.max(0, mins(a.toTime) - mins(a.fromTime)), 0);
+      const minutes = bookedMinutes(tasks.map(a => ({ from: a.fromTime, to: a.toTime })));
+      const norm = normMinutes(i.workHours ?? DEFAULT_WORK_HOURS, date) || DAY_MINUTES;
       const abs = absenceOn(i, e, date);
-      return { date, tasks, off: abs.off, partOff: abs.partOff, load: Math.round((minutes / DAY_MINUTES) * 100), conflict: tasks.some(a => i.conflictIds.has(a.id)) };
+      return { date, tasks, off: abs.off, partOff: abs.partOff, load: Math.round((minutes / norm) * 100), conflict: tasks.some(a => i.conflictIds.has(a.id)) };
     });
     return { employee: e, cells, conflicts: cells.filter(c => c.conflict).length };
   });

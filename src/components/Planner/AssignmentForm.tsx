@@ -1,3 +1,4 @@
+import { useWorkHours } from '@/hooks/useWorkHours';
 import React, { useState, useCallback, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -69,6 +70,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
   const { userSubDepartments, selectedDepartmentId, selectedSubDepartmentId } = useDepartment();
   const formDepartmentId = currentAssignment?.departmentId ?? selectedDepartmentId;
   const crossDepartmentEdit = formDepartmentId !== selectedDepartmentId;
+  const { workHours } = useWorkHours(formDepartmentId);
   const { isDemoMode } = useAuth();
   const queryClient = useQueryClient();
 
@@ -255,8 +257,8 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
         // 4. Fully booked (8+ h) without direct overlap → non-blocking conflict
         if (overlapping.length === 0) {
           const others = currentAssignment ? assignments.filter(a => a.id !== currentAssignment.id) : assignments;
-          const avail = getEmployeeAvailabilityStatus(emp, dateObj, others, effectiveVacations, t);
-          if (avail.status === 'fullyBooked') {
+          const avail = getEmployeeAvailabilityStatus(emp, dateObj, others, effectiveVacations, t, workHours);
+          if (avail.status === 'fullyBooked' && !avail.nearlyFull) {
             const hours = ((avail.bookedMinutes ?? 480) / 60).toFixed(1).replace('.', ',');
             conflicts.push({
               employeeId: empId,
@@ -270,7 +272,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
       }
     }
     return conflicts;
-  }, [formData, effectiveEmployees, effectiveVacations, assignments, currentAssignment, trainingRows, t]);
+  }, [formData, effectiveEmployees, effectiveVacations, assignments, currentAssignment, trainingRows, t, workHours]);
 
   // Absence reasons that block saving entirely (no "proceed anyway")
   const hasBlockingConflicts = (c: EmployeeConflict[]) =>

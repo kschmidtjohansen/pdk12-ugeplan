@@ -17,6 +17,7 @@ import DepartmentManagement from '@/components/Admin/DepartmentManagement';
 import SubDepartmentManagement from '@/components/Admin/SubDepartmentManagement';
 import FeatureToggleManagement from '@/components/Admin/FeatureToggleManagement';
 import WeatherAlertSettings from '@/components/Admin/WeatherAlertSettings';
+import WorkHoursSettings from '@/components/Admin/WorkHoursSettings';
 import LocationManagement from '@/components/Admin/LocationManagement';
 
 import RolePermissionsManagement from '@/components/Admin/RolePermissionsManagement';
@@ -180,6 +181,7 @@ const AdminPage: React.FC = () => {
 
           <TabsContent value="features" className="animate-fade-in space-y-4">
             <FeatureToggleManagement />
+            <WorkHoursSettings />
             <WeatherAlertSettings />
           </TabsContent>
 

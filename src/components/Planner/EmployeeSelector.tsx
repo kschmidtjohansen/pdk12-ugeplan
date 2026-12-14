@@ -1,3 +1,4 @@
+import { useWorkHours } from '@/hooks/useWorkHours';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CapacityRing } from '@/components/ui/capacity-ring';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -59,6 +60,7 @@ export const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
   employeesLoading = false
 }) => {
   const { t, currentLanguage } = useTranslation();
+  const { workHours } = useWorkHours();
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
@@ -138,7 +140,7 @@ export const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
             unavailableCount++;
             continue;
           }
-          const avail = getEmployeeAvailabilityStatus(emp, date, assignments, vacations, t);
+          const avail = getEmployeeAvailabilityStatus(emp, date, assignments, vacations, t, workHours);
           if (avail.status === 'fullyBooked') {
             unavailableCount++;
           }
@@ -156,7 +158,7 @@ export const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
       }
     }
     return map;
-  }, [employees, allSelectedDates, vacations, assignments, t]);
+  }, [employees, allSelectedDates, vacations, assignments, t, workHours]);
 
   const dateForComparison = (() => {
     try {
@@ -204,7 +206,7 @@ export const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
     }
     return set;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [employees, selectedEmployees, vacations, assignments, trainingIdsForDate, sickIdsForDate, currentDate, t]);
+  }, [employees, selectedEmployees, vacations, assignments, trainingIdsForDate, sickIdsForDate, currentDate, t, workHours]);
 
   useEffect(() => {
     const employeesToRemove: string[] = [];
@@ -403,7 +405,7 @@ export const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
           
           let availabilityInfo;
           try {
-            availabilityInfo = getEmployeeAvailabilityStatus(employee, dateForComparison, assignments, vacations, t);
+            availabilityInfo = getEmployeeAvailabilityStatus(employee, dateForComparison, assignments, vacations, t, workHours);
           } catch (err) {
             if (import.meta.env.DEV) console.error(`[EmployeeSelector] Error getting availability status for ${employee.name}:`, err);
             availabilityInfo = { status: 'available', statusText: '', badgeColor: '' };

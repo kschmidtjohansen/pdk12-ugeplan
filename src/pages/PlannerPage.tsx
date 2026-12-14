@@ -1,4 +1,6 @@
 import React, { useCallback, useState, useEffect, useMemo, Suspense, lazy } from 'react';
+import { useWorkHours } from '@/hooks/useWorkHours';
+import { defaultTimes } from '@/lib/workHours';
 import { DataFetchErrorBoundary } from '@/components/ErrorBoundary/DataFetchErrorBoundary';
 import { useTranslation } from '../context/TranslationContext';
 import { useOptimizedAssignments } from '../hooks/useOptimizedAssignments';
@@ -79,6 +81,7 @@ const PlannerPage: React.FC = () => {
   } = useVacations();
   const { employees: allEmployees } = useEmployeeData();
   const { selectedDepartmentId, selectedSubDepartmentId, userDepartments } = useDepartment();
+  const { workHours } = useWorkHours();
   const queryClient = useQueryClient();
 
   const [urlParams, setUrlParams] = useSearchParams();
@@ -209,8 +212,7 @@ const PlannerPage: React.FC = () => {
     title: '',
     description: '',
     date: todayLocalYYYYMMDD(),
-    fromTime: '08:00',
-    toTime: '16:00',
+    ...defaultTimes(workHours, todayLocalYYYYMMDD()),
     location: '',
     car: '',
     employees: []
@@ -272,8 +274,7 @@ const PlannerPage: React.FC = () => {
       title: '',
       description: '',
       date,
-      fromTime: '08:00',
-      toTime: '16:00',
+      ...defaultTimes(workHours, date),
       location: '',
       car: '',
       employees: [],
@@ -281,7 +282,7 @@ const PlannerPage: React.FC = () => {
       subDepartmentId: selectedSubDepartmentId || null
     });
     setIsDialogOpen(true);
-  }, [selectedSubDepartmentId]);
+  }, [selectedSubDepartmentId, workHours]);
 
   // "Ny opgave" in the top bar navigates here with ?new=1
   useEffect(() => {
@@ -342,8 +343,7 @@ const PlannerPage: React.FC = () => {
           title: '',
           description: '',
           date: todayLocalYYYYMMDD(),
-          fromTime: '08:00',
-          toTime: '16:00',
+          ...defaultTimes(workHours, todayLocalYYYYMMDD()),
           location: '',
           car: '',
           employees: [],
@@ -358,8 +358,7 @@ const PlannerPage: React.FC = () => {
           title: '',
           description: '',
           date: todayLocalYYYYMMDD(),
-          fromTime: '08:00',
-          toTime: '16:00',
+          ...defaultTimes(workHours, todayLocalYYYYMMDD()),
           location: '',
           car: '',
           employees: [],
@@ -652,9 +651,9 @@ const PlannerPage: React.FC = () => {
   const boardRows = useMemo(() => {
     const people = selectedEmployeeIds.length ? employees.filter(e => selectedEmployeeIds.includes(e.id)) : employees;
     const rows = buildBoard({ employees: people, assignments: sortedWeekAssignments, days: boardDays, vacations, trainingRanges: trainingRangesByUser,
-      sickToday: sickIds, canSeeSickReason, today: todayStr, conflictIds: new Set(weekSummary.conflictMap.keys()), da });
+      sickToday: sickIds, canSeeSickReason, today: todayStr, conflictIds: new Set(weekSummary.conflictMap.keys()), da, workHours });
     return filtersActive ? rows.filter(r => r.cells.some(c => c.tasks.length)) : rows;
-  }, [employees, selectedEmployeeIds, sortedWeekAssignments, boardDays, vacations, trainingRangesByUser, sickIds, canSeeSickReason, todayStr, weekSummary, da, filtersActive]);
+  }, [employees, selectedEmployeeIds, sortedWeekAssignments, boardDays, vacations, trainingRangesByUser, sickIds, canSeeSickReason, todayStr, weekSummary, da, filtersActive, workHours]);
   const focusDay = boardDays.includes(todayStr) ? todayStr : boardDays[0];
   const { crossBusyByDate } = useCrossSubDeptBusy({ weekDates });
   const dailyResources = useMemo(() => ({ employees, assignments: weekAssignments, vacations, cars: cars || [], crossBusyByDate }),
