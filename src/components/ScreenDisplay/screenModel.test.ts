@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Assignment } from '@/types/assignment';
-import { buildCrews, buildSignagePages, chunk, pickScreenMode } from './screenModel';
+import { buildCrews, buildSignagePages, capNames, chunk, pickScreenMode } from './screenModel';
 
 const task = (id: string, from: string, cars: string[], people: string[]): Assignment => ({
   id, title: `Opgave ${id}`, date: '2026-11-20', fromTime: from, toTime: '16:00', location: 'Skovvej 12', published: true,
@@ -54,5 +54,16 @@ describe('buildSignagePages', () => {
   it('chunk deler i stykker', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
     expect(chunk([], 3)).toEqual([]);
+  });
+});
+
+describe('capNames', () => {
+  const names = Array.from({ length: 20 }, (_, i) => `Person ${i + 1}`);
+  it('viser højst det angivne antal og tæller resten', () => {
+    expect(capNames(names, 6)).toEqual({ shown: names.slice(0, 6), more: 14 });
+  });
+  it('viser alle, når der er plads (ingen "+1 flere")', () => {
+    expect(capNames(names.slice(0, 6), 6)).toEqual({ shown: names.slice(0, 6), more: 0 });
+    expect(capNames(names.slice(0, 7), 6)).toEqual({ shown: names.slice(0, 7), more: 0 });
   });
 });

@@ -6,9 +6,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/context/TranslationContext';
 import { Assignment } from '@/types/assignment';
-import {
-  SIGNAGE_PAGE_SECONDS, buildCrews, buildSignagePages, chunk, missingTeam, sortByTime, type Crew, type SignagePage,
-} from './screenModel';
+import { SIGNAGE_PAGE_SECONDS, buildCrews, buildSignagePages, chunk, missingTeam, sortByTime, type Crew, type SignagePage, capNames } from './screenModel';
 
 /* ---------- shared pieces ---------- */
 
@@ -29,6 +27,11 @@ const Person: React.FC<{ name: string; className?: string }> = ({ name, classNam
     <span className="truncate">{name}</span>
   </span>
 );
+
+const More: React.FC<{ n: number }> = ({ n }) => {
+  const { t } = useTranslation();
+  return n > 0 ? <span className="font-semibold text-muted-foreground">{t('screenDisplay.morePeople', { n })}</span> : null;
+};
 
 const CarChip: React.FC<{ car: string | null; className?: string }> = ({ car, className }) => {
   const { t } = useTranslation();
@@ -119,7 +122,7 @@ const usePager = (parts: number, seconds: number) => {
 
 const OverviewCard: React.FC<{ a: Assignment }> = ({ a }) => {
   const { t } = useTranslation();
-  const people = (a.assignedEmployees ?? []).map(e => e.name).filter(Boolean);
+  const { shown, more } = capNames((a.assignedEmployees ?? []).map(e => e.name).filter(Boolean), 6);
   return (
     <article className={cn('facet-screen-card flex flex-col gap-[0.6em] px-[1.1em] py-[1em]', missingTeam(a) && 'is-warn')}>
       <div className="flex items-center gap-[0.6em]">
@@ -132,7 +135,8 @@ const OverviewCard: React.FC<{ a: Assignment }> = ({ a }) => {
         <p className="truncate text-muted-foreground">{a.location}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-x-[1em] gap-y-[0.4em] border-t border-border/60 pt-[0.6em]">
-        {people.map(n => <Person key={n} name={n} />)}
+        {shown.map(n => <Person key={n} name={n} />)}
+        <More n={more} />
         <CarChip car={a.cars?.[0] ?? null} className="ml-auto" />
       </div>
     </article>
@@ -157,17 +161,21 @@ const OverviewRow: React.FC<{ a: Assignment }> = ({ a }) => {
   );
 };
 
-const CrewItem: React.FC<{ crew: Crew; compact?: boolean }> = ({ crew, compact }) => compact ? (
-  <li className="grid grid-cols-[6.2em_minmax(0,1fr)] items-start gap-[0.7em] border-b border-border/60 py-[0.5em] last:border-0">
-    <CarChip car={crew.car} className="text-[0.85em]" />
-    <span className="font-semibold leading-snug">{crew.people.join(', ')}</span>
-  </li>
-) : (
-  <li className="flex flex-col gap-[0.4em] border-b border-border/60 py-[0.65em] last:border-0">
-    <CarChip car={crew.car} className="self-start" />
-    <span className="flex flex-wrap gap-x-[0.9em] gap-y-[0.3em]">{crew.people.map(n => <Person key={n} name={n} />)}</span>
-  </li>
-);
+const CrewItem: React.FC<{ crew: Crew; compact?: boolean }> = ({ crew, compact }) => {
+  const { t } = useTranslation();
+  const { shown, more } = capNames(crew.people, compact ? 8 : 6);
+  return compact ? (
+    <li className="grid grid-cols-[6.2em_minmax(0,1fr)] items-start gap-[0.7em] border-b border-border/60 py-[0.5em] last:border-0">
+      <CarChip car={crew.car} className="text-[0.85em]" />
+      <span className="font-semibold leading-snug">{shown.join(', ')}{more > 0 && <span className="text-muted-foreground">, {t('screenDisplay.morePeople', { n: more })}</span>}</span>
+    </li>
+  ) : (
+    <li className="flex flex-col gap-[0.4em] border-b border-border/60 py-[0.65em] last:border-0">
+      <CarChip car={crew.car} className="self-start" />
+      <span className="flex flex-wrap items-center gap-x-[0.9em] gap-y-[0.3em]">{shown.map(n => <Person key={n} name={n} />)}<More n={more} /></span>
+    </li>
+  );
+};
 
 export const ScreenOverview: React.FC<{
   assignments: Assignment[];
@@ -236,10 +244,11 @@ const pageTitle = (p: SignagePage, t: (k: string, v?: Record<string, unknown>) =
 
 const CrewCard: React.FC<{ crew: Crew }> = ({ crew }) => {
   const { t } = useTranslation();
+  const { shown, more } = capNames(crew.people, 6);
   return (
     <article className="facet-screen-card flex flex-col gap-[0.8em] px-[1.3em] py-[1.2em]">
       <CarChip car={crew.car} className="self-start text-[1.35em]" />
-      <div className="flex flex-col gap-[0.5em] text-[1.35em]">{crew.people.map(n => <Person key={n} name={n} />)}</div>
+      <div className="flex flex-col gap-[0.5em] text-[1.35em]">{shown.map(n => <Person key={n} name={n} />)}<More n={more} /></div>
       {crew.first && (
         <div className="mt-auto border-t border-border/60 pt-[0.6em]">
           <p className="text-muted-foreground">{t('screenDisplay.firstTask')} · <span className="font-mono">{time(crew.first.fromTime)}</span></p>

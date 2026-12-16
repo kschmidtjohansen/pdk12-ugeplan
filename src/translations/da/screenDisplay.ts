@@ -17,6 +17,7 @@ const screenDisplay = {
   morningBadge: 'Morgenoverblik · skifter til rundvisning kl. 09:00',
   tasksCount: '{count} opgaver',
   taskCountOne: '1 opgave',
+  morePeople: '+{n} flere',
   page: 'Side {n} af {m}',
   nextIn: 'næste om {time}',
   absentTitle: 'Fravær i dag',

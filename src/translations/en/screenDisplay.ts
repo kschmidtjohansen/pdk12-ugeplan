@@ -17,6 +17,7 @@ const screenDisplay = {
   morningBadge: 'Morning overview · switches to the loop at 09:00',
   tasksCount: '{count} tasks',
   taskCountOne: '1 task',
+  morePeople: '+{n} more',
   page: 'Page {n} of {m}',
   nextIn: 'next in {time}',
   absentTitle: 'Away today',
