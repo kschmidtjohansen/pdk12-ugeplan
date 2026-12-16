@@ -101,3 +101,11 @@ export const buildSignagePages = (assignments: Assignment[], absentNames: string
 
 /** A task with no people on it. */
 export const missingTeam = (a: Assignment) => (a.assignedEmployees ?? []).length === 0;
+
+/**
+ * Højst `max` navne på et kort; resten tælles som "+N flere", så en stor
+ * fællesopgave ikke skubber de andre opgaver ud af skærmen. Er der kun én
+ * for mange, vises den i stedet for "+1 flere".
+ */
+export const capNames = (names: string[], max: number): { shown: string[]; more: number } =>
+  names.length <= max + 1 ? { shown: names, more: 0 } : { shown: names.slice(0, max), more: names.length - max };
