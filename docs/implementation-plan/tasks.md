@@ -922,3 +922,8 @@ Implementeres ét step ad gangen — jf. `.lovable/plan.md`.
 - [x] Login Cult/Magic presentation (2026-11-07): dot pattern, spotlight/busy beam, module tiles, passkey and mobile installation; no backend changes.
 - [x] Dagsgitteret i `PlannerCalendarView` dækker nu 00:00–23:59 i stedet for 06:00–19:00 (rene helpers i `src/utils/calendarTimeGrid.ts` + tests)
 - [x] Automatisk scroll til "nu" når dagens dato åbnes, så et fuldt døgn stadig er læsbart. 157/157 tests grønne, ikke publiceret.
+
+## Vagtrul-generator (2026-12-18)
+- [x] "Opret vagtrul" på Vagter: periode, hverdagsskift hver anden uge, weekend-omgang, forhåndsvisning med rettelser, fraværsadvarsel og overspring af dage med eksisterende vagt
+- [x] Ren `dutyRotation`-beregning + guide-tests (14). Ingen backendændring, ikke publiceret.
+- [ ] Mulig udvidelse: gem rullet som skabelon til næste halvår
