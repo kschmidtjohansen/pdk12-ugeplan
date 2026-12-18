@@ -1,3 +1,6 @@
+## 2026-12-18
+- data: Indsat 301 kørevagter for 12 - Fredericia, uge 1–43 2027 (4. jan.–31. okt.), i on_call_duties efter afdelingens skema. Ingen kode- eller skemaændring.
+
 ## 2026-12-03
 - docs: Tilføjet docs/operations/it-handover-emergency-plan.md (beredskab og IT-overdragelse, ingen hemmelige værdier).
 
