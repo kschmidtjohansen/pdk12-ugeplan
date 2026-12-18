@@ -9,6 +9,7 @@ import { useDutyEmployees } from '@/hooks/duty/useDutyEmployees';
 import { useSharedDutyDepartments } from '@/hooks/duty/useSharedDutyDepartments';
 import { useDutySwapRequests } from '@/hooks/duty/useDutySwapRequests';
 import { DutyAssignmentDialog } from '@/components/Duty/DutyAssignmentDialog';
+import { DutyRotationDialog } from '@/components/Duty/DutyRotationDialog';
 import { DutyEditDialog } from '@/components/Duty/DutyEditDialog';
 import { DutySwapSelectDialog } from '@/components/Duty/DutySwapSelectDialog';
 import { DutySwapDialog } from '@/components/Duty/DutySwapDialog';
@@ -23,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import PageHeader from '@/components/Layout/PageHeader';
 import EmptyState from '@/components/shared/EmptyState';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, ArrowLeftRight, Shield, CalendarDays } from 'lucide-react';
+import { Plus, ArrowLeftRight, Shield, CalendarDays, Repeat } from 'lucide-react';
 import { startOfMonth, endOfMonth, addMonths, subMonths, getISOWeek, startOfWeek, endOfWeek } from 'date-fns';
 import { parseYYYYMMDD } from '@/utils/dateUtils';
 import type { Duty } from '@/types/duty';
@@ -36,12 +37,13 @@ import { filterDuties, isDutyFilterActive, DEFAULT_DUTY_FILTERS, type DutyFilter
 export default function DutyPage() {
   const { t, currentLanguage } = useTranslation();
   const { canManageDuty, canViewDuty } = usePermissions();
-  const { user } = useAuth();
+  const { user, isDemoMode } = useAuth();
   const { isDutyEnabled, selectedDepartmentId, departments, selectedDepartment } = useDepartment();
   const canManage = canManageDuty;
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [rotationDialogOpen, setRotationDialogOpen] = useState(false);
   const [swapSelectDialogOpen, setSwapSelectDialogOpen] = useState(false);
   const [swapDialogOpen, setSwapDialogOpen] = useState(false);
   const [selectedDuty, setSelectedDuty] = useState<Duty | null>(null);
@@ -223,6 +225,12 @@ export default function DutyPage() {
             <ArrowLeftRight className="h-4 w-4 mr-1 sm:mr-2" />
             {t('duty.swapDuty')}
           </Button>
+          {canManage && !isDemoMode && (
+            <Button variant="outline" className="min-h-11 rounded-full shadow-flade" onClick={() => setRotationDialogOpen(true)}>
+              <Repeat className="h-4 w-4 mr-1 sm:mr-2" />
+              {da ? 'Opret vagtrul' : 'Create rotation'}
+            </Button>
+          )}
           {canManage && (
             <Button onClick={() => setDialogOpen(true)} className="min-h-11 rounded-full">
               <Plus className="h-4 w-4 mr-1 sm:mr-2" />
@@ -360,6 +368,12 @@ export default function DutyPage() {
             duties={dutiesWithRoles}
             onSuccess={refetch}
             initialDate={pendingNewDate}
+          />
+          <DutyRotationDialog
+            open={rotationDialogOpen}
+            onOpenChange={setRotationDialogOpen}
+            employees={employeesWithRoles}
+            onSuccess={refetch}
           />
           <DutyEditDialog
             open={editDialogOpen}

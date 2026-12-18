@@ -1,3 +1,14 @@
+## 2026-12-18 – Vagtrul-generator på Vagter
+- Ny handling "Opret vagtrul" på /duty (kun `canManageDuty`, ikke i demo): guide i fire trin – periode og vagttype, hverdage (to personer pr. ugedag, der skifter hver anden uge regnet fra periodens første uge), weekend-omgang (fredag/lørdag–søndag i fast rækkefølge) og forhåndsvisning uge for uge, hvor enkelte dage kan rettes.
+- Ren beregning i `src/lib/dutyRotation.ts`; data og oprettelse i `src/hooks/duty/useDutyRotation.ts` (indsætter i `on_call_duties` i bidder af 200 under de eksisterende RLS-regler, samme afdeling/underafdeling som "Tildel vagt"). Dage, der allerede har en vagt af typen, springes over (skadeledervagt tjekkes på tværs af de afdelinger, vagten deles med), og tjekket gentages lige før oprettelsen, så rullet kan køres igen uden dubletter. Ferie/fri (godkendt og afventende) vises som advarsel og blokerer ikke. Én samlet notifikation pr. person.
+- Ingen skema-, RLS- eller edge-ændringer. 14 nye tests.
+
+## 2026-12-18 (skadeledervagter)
+- data: Indsat 364 skadeledervagter for uge 1–52 2027 (4. jan. 2027–2. jan. 2028) i on_call_duties under 12 - Fredericia (fælles vagtplan med 06 og 16), med skadeledere fra deres egne afdelinger. Ingen kode- eller skemaændring.
+
+## 2026-12-18
+- data: Indsat 301 kørevagter for 12 - Fredericia, uge 1–43 2027 (4. jan.–31. okt.), i on_call_duties efter afdelingens skema. Ingen kode- eller skemaændring.
+
 ## 2026-12-03
 - docs: Tilføjet docs/operations/it-handover-emergency-plan.md (beredskab og IT-overdragelse, ingen hemmelige værdier).
 
