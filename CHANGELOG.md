@@ -1,3 +1,6 @@
+## 2026-12-18 (skadeledervagter)
+- data: Indsat 364 skadeledervagter for uge 1–52 2027 (4. jan. 2027–2. jan. 2028) i on_call_duties under 12 - Fredericia (fælles vagtplan med 06 og 16), med skadeledere fra deres egne afdelinger. Ingen kode- eller skemaændring.
+
 ## 2026-12-18
 - data: Indsat 301 kørevagter for 12 - Fredericia, uge 1–43 2027 (4. jan.–31. okt.), i on_call_duties efter afdelingens skema. Ingen kode- eller skemaændring.
 
