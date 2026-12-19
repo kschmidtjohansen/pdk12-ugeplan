@@ -6,10 +6,10 @@ export const CELEBRATION_MS = 2200;
 const DOTS = 14;
 
 /**
- * En lille fejring, når en dag eller hele ugen er publiceret: et flueben der fjedrer og prikker i
+ * En lille fejring (fx når en dag eller hele ugen er publiceret, eller indbo er afleveret): et flueben der fjedrer og prikker i
  * Polygon-blå, der spreder sig. Ved "Reducer bevægelse" vises kun fluebenet og teksten.
  */
-const PublishCelebration: React.FC<{ message: string | null; onDone: () => void }> = ({ message, onDone }) => {
+const Celebration: React.FC<{ message: string | null; onDone: () => void }> = ({ message, onDone }) => {
   useEffect(() => {
     if (!message) return;
     const id = window.setTimeout(onDone, CELEBRATION_MS);
@@ -33,4 +33,4 @@ const PublishCelebration: React.FC<{ message: string | null; onDone: () => void 
   );
 };
 
-export default PublishCelebration;
+export default Celebration;

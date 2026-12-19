@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { addWeeks, format, parseISO, startOfISOWeek, startOfMonth, addDays } from 'date-fns';
+import { addWeeks, format, parseISO, startOfISOWeek, startOfMonth, addDays, differenceInCalendarDays } from 'date-fns';
 import { da as daLocale } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import type { Vacation } from '@/types/vacation';
@@ -46,6 +46,8 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
     }
     return out;
   }, [start, locale]);
+  // The week column of today (the "I dag" line).
+  const todayWeek = Math.floor(differenceInCalendarDays(today, start) / 7);
   const legend = [
     { cls: CELL.Ferie, label: 'Ferie' }, { cls: CELL.Feriefridag, label: 'Feriefridag' },
     { cls: CELL.Afspadsering, label: 'Afspadsering' },
@@ -72,11 +74,22 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
           role="region"
           aria-label={da ? 'Fravær uge for uge' : 'Absence week by week'}
         >
-          <div className="min-w-[640px]">
+          <div className="relative min-w-[640px]">
+            {todayWeek >= 0 && todayWeek < WEEKS && (
+              <div aria-hidden className="pointer-events-none absolute inset-0 grid grid-cols-[9rem_minmax(0,1fr)] gap-3">
+                <span />
+                <span className="relative">
+                  <span data-testid="today-line" className="facet-today-line absolute bottom-0 top-5 w-0.5 -translate-x-1/2 rounded-full bg-primary" style={{ left: `${((todayWeek + 0.5) / WEEKS) * 100}%` }} />
+                </span>
+              </div>
+            )}
             <div className="grid grid-cols-[9rem_minmax(0,1fr)] items-end gap-3 pb-2">
               <span />
               <div className="relative h-4 text-[10px] font-semibold tracking-[0.06em] text-muted-foreground">
                 {months.map(m => <span key={m.label + m.at} className="absolute" style={{ left: `${(m.at / WEEKS) * 100}%` }}>{m.label}</span>)}
+                {todayWeek >= 0 && todayWeek < WEEKS && (
+                  <span className="absolute top-0 -translate-x-1/2 rounded-full bg-primary px-1.5 text-[9px] font-bold uppercase leading-4 text-primary-foreground" style={{ left: `${((todayWeek + 0.5) / WEEKS) * 100}%` }}>{da ? 'I dag' : 'Today'}</span>
+                )}
               </div>
             </div>
             <ul className="space-y-2">
@@ -89,7 +102,7 @@ const VacationTimeline: React.FC<Props> = ({ vacations, da, today = new Date() }
                   <span className="sr-only">{r.labels.join('; ')}</span>
                   <span aria-hidden className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
                     {r.cells.map((c, i) => (
-                      <span key={i} title={r.titles[i] || undefined} className={cn('h-4 rounded-[4px]', c ? CELL[c] : 'bg-muted')} />
+                      <span key={i} title={r.titles[i] || undefined} className={cn('h-4 rounded-[4px]', c ? cn(CELL[c], 'facet-grow-x') : 'bg-muted')} style={c ? { ['--i' as string]: i } : undefined} />
                     ))}
                   </span>
                 </li>

@@ -876,3 +876,40 @@ html.sollys .facet-confetti { display: none; }
   box-shadow: inset 0 -1px 0 hsl(var(--foreground) / 0.08);
 }
 .dark .facet-plate { border-color: hsl(0 0% 100% / 0.6); }
+
+/* Temaskift: det nye tema breder sig som en cirkel fra der, man trykkede */
+@keyframes facet-theme-reveal { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); } to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); } }
+html.facet-theme-vt::view-transition-old(root) { animation: none; }
+html.facet-theme-vt::view-transition-new(root) { animation: facet-theme-reveal 560ms var(--ease-facet); }
+html.facet-theme-vt .facet-vt-sidebar, html.facet-theme-vt .facet-vt-topbar { view-transition-name: none; }
+
+/* Fridage: fraværet tegner sig op fra venstre, uge for uge, og "I dag"-linjen toner frem */
+@keyframes facet-grow-x { from { transform: scaleX(0); opacity: 0.4; } }
+.facet-grow-x { transform-origin: left center; animation: facet-grow-x var(--dur-slow) var(--ease-facet) backwards; animation-delay: calc(min(var(--i, 0), 26) * 14ms); }
+@keyframes facet-line-in { from { transform: translateX(-50%) scaleY(0); } }
+.facet-today-line { transform-origin: top center; animation: facet-line-in 600ms var(--ease-facet) 200ms backwards; box-shadow: 0 0 8px hsl(var(--primary) / 0.6); opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) { .facet-grow-x, .facet-today-line { animation: none; } }
+
+/* Faner: det nye faneindhold toner frem, når man skifter fane */
+.facet-tab-panel[data-state="active"] { animation: facet-rise var(--dur-slow) var(--ease-facet) backwards; }
+@media (prefers-reduced-motion: reduce) { .facet-tab-panel[data-state="active"] { animation: none; } }
+
+/* Dagskortet: nålene falder på plads én ad gangen, ruten tegner sig, og den valgte opgave lyser */
+@keyframes facet-pin-drop {
+  0% { transform: translateY(-18px) scale(0.6); opacity: 0; }
+  70% { transform: translateY(2px) scale(1.04); opacity: 1; }
+  100% { transform: none; }
+}
+.facet-map-pin.is-drop { animation: facet-pin-drop 560ms var(--ease-facet) backwards; animation-delay: calc(min(var(--i, 0), 10) * 70ms + 120ms); }
+@keyframes facet-route-in { from { stroke-dashoffset: 90; stroke-opacity: 0; } }
+.facet-map-route.is-in { animation: facet-route-in 900ms var(--ease-facet) 300ms backwards; }
+.facet-map-pin.is-focus {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px hsl(var(--primary) / 0.3), 0 0 20px hsl(var(--primary) / 0.75);
+  transition: transform var(--dur-medium) var(--ease-facet), box-shadow var(--dur-medium) var(--ease-facet);
+}
+@media (prefers-reduced-motion: reduce) {
+  .facet-map-pin.is-drop, .facet-map-route.is-in { animation: none; }
+  .facet-map-pin.is-focus { transition: none; }
+}
+html.sollys .facet-map-pin.is-focus { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }

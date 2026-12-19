@@ -49,7 +49,7 @@ import { isTemporaryExpiredOn } from '@/utils/employeeAvailability';
 import { sharedCalendarTasks, sameAssignmentScope } from '@/utils/calendarScope';
 
 import { Button } from '@/components/ui/button';
-import PublishCelebration from '@/components/Planner/PublishCelebration';
+import Celebration from '@/components/shared/Celebration';
 import { usePageSwipe, useSlideOnChange } from '@/hooks/ui/usePageSwipe';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/hooks/use-toast';
@@ -851,7 +851,7 @@ const PlannerPage: React.FC = () => {
           </SheetContent>
         </Sheet>
 
-        <PublishCelebration message={celebration} onDone={endCelebration} />
+        <Celebration message={celebration} onDone={endCelebration} />
 
         {/* Assignment Dialog */}
         {isDialogOpen && (

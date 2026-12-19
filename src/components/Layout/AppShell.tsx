@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AppSidebar from './AppSidebar';
 import AppTopBar from './AppTopBar';
@@ -18,6 +19,19 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
     applyColorScheme(getStoredColorScheme());
   }, []);
 
+  // Sideskift: indholdet toner blødt frem, når man går til en anden side (ikke ved /planner/:id).
+  const { pathname } = useLocation();
+  const section = pathname.split('/')[1] ?? '';
+  const mainRef = useRef<HTMLElement>(null);
+  const firstSection = useRef(section);
+  useEffect(() => {
+    if (firstSection.current === section) return;
+    firstSection.current = section;
+    const el = mainRef.current;
+    if (!el || typeof el.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  }, [section]);
+
   return (
     <>
       <a
@@ -33,6 +47,7 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <div className="flex-1 flex flex-col min-w-0">
               <AppTopBar />
               <main
+                ref={mainRef}
                 id="main-content"
                 role="main"
                 tabIndex={-1}

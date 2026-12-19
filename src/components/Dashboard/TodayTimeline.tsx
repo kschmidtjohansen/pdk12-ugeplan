@@ -75,6 +75,15 @@ const TodayTimeline: React.FC<TodayTimelineProps> = ({ active = true, onlyMine =
     </Suspense>
   );
 
+  // Pointer or keyboard on a row flies the day map to that task (after a short pause, so passing over rows doesn't shake the map).
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focusTimer = useRef<number>();
+  const focusRow = (id: string | null) => {
+    window.clearTimeout(focusTimer.current);
+    focusTimer.current = window.setTimeout(() => setFocusId(id), id ? 180 : 400);
+  };
+  useEffect(() => () => window.clearTimeout(focusTimer.current), []);
+
   const anyCurrent = items.some(x => nowMin >= toMin(x.fromTime) && nowMin <= toMin(x.toTime));
   // Index where the "now" marker should be inserted
   const nowIdx = items.findIndex(a => toMin(a.fromTime) > nowMin);
@@ -97,7 +106,7 @@ const TodayTimeline: React.FC<TodayTimelineProps> = ({ active = true, onlyMine =
           <span className="text-xs text-muted-foreground tabular-nums">{items.length === 1 ? t('ui.dayTasksOne') : t('ui.dayTasksMany', { count: items.length })}</span>
           {withMap && <Link to="/planner" className="ml-auto rounded-control px-2 py-1 text-xs font-semibold text-primary-strong transition-colors duration-140 ease-facet hover:bg-sidebar-accent">{t('navigation.planner')}</Link>}
         </div>
-        <ol className="relative flex flex-col gap-0.5 px-2 pb-2 sm:px-3">
+        <ol className="relative flex flex-col gap-0.5 px-2 pb-2 sm:px-3" onMouseLeave={withMap ? () => focusRow(null) : undefined} onBlur={withMap ? e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) focusRow(null); } : undefined}>
           {items.map((a, i) => {
             const start = toMin(a.fromTime);
             const end = toMin(a.toTime);
@@ -109,6 +118,7 @@ const TodayTimeline: React.FC<TodayTimelineProps> = ({ active = true, onlyMine =
                 {i === nowIdx && !anyCurrent && <NowMarker label={t('ui.nowAt', { time: format(new Date(), 'HH:mm') })} />}
                 <li ref={current ? currentRef : undefined} className="relative">
                   <Button variant="ghost" type="button" onClick={() => setSelected(a)}
+                    onMouseEnter={withMap ? () => focusRow(a.id) : undefined} onFocus={withMap ? () => focusRow(a.id) : undefined}
                     className={cn('grid h-auto sm:h-auto min-h-20 w-full grid-cols-[30px_minmax(0,1fr)] gap-3 rounded-card px-2.5 py-3 text-left whitespace-normal transition-[background-color,box-shadow] duration-140 ease-facet hover:bg-sidebar-accent/70 sm:grid-cols-[30px_72px_minmax(0,1fr)] sm:px-3', current && 'facet-row-now', !current && end < nowMin && 'opacity-60')}>
                     <span className={cn('facet-map-pin facet-map-pin-sm mt-0.5', current && 'is-now')} aria-hidden>{i + 1}</span>
                     <span className="col-start-2 flex items-center gap-2 text-xs tabular-nums sm:col-start-auto sm:flex-col sm:items-start sm:gap-0.5 sm:pt-0.5">
@@ -150,6 +160,7 @@ const TodayTimeline: React.FC<TodayTimelineProps> = ({ active = true, onlyMine =
           items={items.map((assignment, i) => ({ assignment, n: i + 1 }))}
           nowMin={nowMin}
           onOpen={setSelected}
+          focusId={focusId}
           className="h-72 lg:h-80 xl:sticky xl:top-24 xl:h-[min(520px,calc(100dvh-8rem))]"
         />
       </Suspense>
