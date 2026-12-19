@@ -85,11 +85,11 @@ export const PushNotificationCard = () => {
   return (
     <div
       title={diagnostics}
-      className="flex flex-wrap items-start gap-3 rounded-lg border border-border/60 bg-card px-4 py-2.5"
+      className="facet-card flex flex-wrap items-start gap-3 px-4 py-2.5"
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ease-facet ${status === 'on' ? 'bg-sidebar-accent' : 'bg-muted'}`}>
         {status === 'on' ? (
-          <BellRing className="h-4 w-4 text-primary" aria-hidden />
+          <BellRing key="on" className="facet-bell h-4 w-4 text-primary-strong" aria-hidden />
         ) : (
           <Bell className="h-4 w-4 text-muted-foreground" aria-hidden />
         )}

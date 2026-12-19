@@ -99,11 +99,13 @@ export const PwaInstallButton = () => {
           type="button"
           variant="outline"
           onClick={handleClick}
-          className="h-auto sm:h-auto min-h-[64px] w-full justify-between gap-3 rounded-xl border-border bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-xs hover:border-primary/40"
+          className="facet-card facet-lift group h-auto sm:h-auto min-h-[64px] w-full justify-between gap-3 rounded-card px-4 py-3 text-sm font-semibold text-foreground hover:border-primary/40"
         >
-          <PolyPlanMark size={32} decorative />
+          <span className="facet-pop flex shrink-0"><PolyPlanMark size={32} decorative /></span>
           <span className="flex-1 whitespace-normal text-left">{label}</span>
-          <Download className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+          <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-primary-strong">
+            <Download className="facet-bob h-4 w-4" />
+          </span>
         </Button>
       </div>
 
@@ -117,13 +119,13 @@ export const PwaInstallButton = () => {
                 : 'Follow these three steps to add the planner to your home screen.'}
             </DialogDescription>
           </DialogHeader>
-          <ol className="space-y-3">
+          <ol className="facet-flow facet-steps relative space-y-4">
             {steps.map((step, index) => (
-              <li key={index} className="flex items-start gap-3 text-sm text-foreground">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
-                  <step.icon className="h-4 w-4 text-polygon-blue" aria-hidden />
+              <li key={index} className="relative flex items-start gap-3 text-sm text-foreground">
+                <span className="relative z-10 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-primary-strong shadow-flade">
+                  <step.icon className="h-4 w-4" aria-hidden />
                 </span>
-                <span>{step.text}</span>
+                <span className="pt-1.5"><span className="mr-1 font-semibold text-primary-strong">{index + 1}.</span>{step.text}</span>
               </li>
             ))}
           </ol>

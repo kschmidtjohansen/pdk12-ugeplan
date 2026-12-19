@@ -19,7 +19,8 @@ import VacationDateSelector from './VacationDateSelector';
 import SeparateVacationDateFields from './SeparateVacationDateFields';
 import LeaveTypeReasonField from './LeaveTypeReasonField';
 import { parseLeaveReason } from './leaveType';
-import { Trash2 } from 'lucide-react';
+import { CalendarRange, Trash2 } from 'lucide-react';
+import { leaveSummary } from '@/lib/leaveSummary';
 
 interface VacationFormDialogProps {
   open: boolean;
@@ -70,7 +71,7 @@ const VacationFormDialog: React.FC<VacationFormDialogProps> = ({
   endTime,
   setEndTime
 }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -109,6 +110,13 @@ const VacationFormDialog: React.FC<VacationFormDialogProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  // Live summary of the chosen period, e.g. "5 hverdage (7 dage)".
+  const summary = leaveSummary(
+    useSeparateDateFields ? startDate : date?.from,
+    useSeparateDateFields ? endDate : date?.to,
+    requestType === 'partial_day' ? 'partial_day' : 'full_day', startTime, endTime, currentLanguage !== 'en',
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -165,6 +173,12 @@ const VacationFormDialog: React.FC<VacationFormDialogProps> = ({
               <VacationDateSelector date={date} setDate={setDate} />
             )}
           </div>
+
+          {summary && (
+            <p key={summary} role="status" className="facet-rise flex items-center gap-2 rounded-full bg-sidebar-accent px-3 py-1.5 text-sm font-semibold text-primary-strong">
+              <CalendarRange aria-hidden className="h-4 w-4" />{summary}
+            </p>
+          )}
 
           {/* Time Selection for Partial Days */}
           {requestType === 'partial_day' && (

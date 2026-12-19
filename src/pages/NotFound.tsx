@@ -1,11 +1,10 @@
-
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useTranslation } from '@/context/TranslationContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Home, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { Home, ArrowLeft, MapPinOff } from 'lucide-react';
 
+/** 404 i Facet: et kort i glas med en nål, der leder, adressen man prøvede, og vejen hjem. */
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -18,81 +17,34 @@ const NotFound = () => {
     );
   }, [location.pathname]);
 
-  const handleGoHome = () => {
-    navigate('/dashboard');
-  };
-
-  const handleGoBack = () => {
-    navigate(-1);
-  };
-
   return (
-    <div className="min-h-dvh bg-muted/30">
-      <div className="max-w-7xl mx-auto p-6 space-y-6">
-        {/* Modern Page Header */}
-        <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold text-foreground">
-                {t('common.pageNotFound') || 'Page Not Found'}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {t('common.pageNotFoundDescription') || 'The page you are looking for does not exist'}
-              </p>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-lg bg-destructive-soft">
-                <AlertTriangle className="h-6 w-6 text-destructive" />
-              </div>
-            </div>
-          </div>
+    <main className="facet-canvas facet-glow flex min-h-dvh items-center justify-center p-6">
+      <section aria-labelledby="nf-title" className="facet-flow facet-card w-full max-w-md px-6 py-10 text-center">
+        <div className="facet-empty-icon mx-auto" aria-hidden>
+          <MapPinOff className="facet-search h-8 w-8" />
         </div>
-
-        {/* 404 Content Card */}
-        <div className="bg-card rounded-xl border border-border shadow-sm">
-          <div className="p-12">
-            <Card className="border-0 shadow-none max-w-md mx-auto text-center">
-              <CardHeader className="space-y-4">
-                <div className="mx-auto w-24 h-24 bg-destructive-soft rounded-full flex items-center justify-center">
-                  <AlertTriangle className="h-12 w-12 text-destructive" />
-                </div>
-                <CardTitle className="text-6xl font-bold text-foreground">404</CardTitle>
-                <div className="space-y-2">
-                  <h2 className="text-xl font-semibold text-foreground">
-                    {t('common.pageNotFound') || 'Page Not Found'}
-                  </h2>
-                  <p className="text-muted-foreground">
-                    {t('common.pageNotFoundDescription') || 'The page you are looking for does not exist or has been moved.'}
-                  </p>
-                  <p className="text-sm text-muted-foreground font-mono bg-muted px-3 py-1 rounded">
-                    {location.pathname}
-                  </p>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Button 
-                    onClick={handleGoHome}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                  >
-                    <Home className="mr-2 h-4 w-4" />
-                    {t('common.goHome') || 'Go to Dashboard'}
-                  </Button>
-                  <Button 
-                    onClick={handleGoBack}
-                    variant="outline"
-                    className="border-border hover:bg-muted/50"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {t('common.goBack') || 'Go Back'}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+        <p className="mt-5 font-display text-6xl font-bold tracking-tight text-primary-strong" aria-hidden>404</p>
+        <h1 id="nf-title" className="mt-2 font-display text-xl font-bold text-foreground">
+          {t('common.pageNotFound') || 'Page Not Found'}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {t('common.pageNotFoundDescription') || 'The page you are looking for does not exist or has been moved.'}
+        </p>
+        <p className="mx-auto mt-3 inline-block max-w-full truncate rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground">
+          {location.pathname}
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Button onClick={() => navigate('/dashboard')} className="facet-field-btn min-h-11">
+            <Home className="h-4 w-4" aria-hidden />
+            {t('common.goHome') || 'Go to Dashboard'}
+          </Button>
+          <Button onClick={() => navigate(-1)} variant="secondary" className="facet-field-btn min-h-11">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            {t('common.goBack') || 'Go Back'}
+          </Button>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 

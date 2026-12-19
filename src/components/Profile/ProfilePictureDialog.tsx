@@ -1,12 +1,12 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/context/TranslationContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Upload, X } from 'lucide-react';
+import { Check, Upload, X } from 'lucide-react';
 import ImageCropper from './ImageCropper';
 
 interface ProfilePictureDialogProps {
@@ -29,6 +29,17 @@ const ProfilePictureDialog: React.FC<ProfilePictureDialogProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null);
   const [showCropper, setShowCropper] = useState(false);
+  // A new picture fades in with a tick for a moment (not when the dialog first opens).
+  const [justUpdated, setJustUpdated] = useState(false);
+  const firstUrl = useRef(currentAvatarUrl);
+  useEffect(() => {
+    if (currentAvatarUrl === firstUrl.current) return;
+    firstUrl.current = currentAvatarUrl;
+    if (!currentAvatarUrl) return;
+    setJustUpdated(true);
+    const id = window.setTimeout(() => setJustUpdated(false), 1800);
+    return () => window.clearTimeout(id);
+  }, [currentAvatarUrl]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getInitials = (name: string): string => {
@@ -217,12 +228,25 @@ const ProfilePictureDialog: React.FC<ProfilePictureDialogProps> = ({
         ) : (
           <div className="space-y-4">
             <div className="flex justify-center">
-              <Avatar className="h-24 w-24">
+              <span className="relative inline-flex" aria-busy={isLoading || undefined}>
+              {isLoading && (
+                <svg aria-hidden data-testid="avatar-busy" viewBox="0 0 108 108" className="facet-spin pointer-events-none absolute -inset-1.5 h-[calc(100%+0.75rem)] w-[calc(100%+0.75rem)]">
+                  <circle cx="54" cy="54" r="51" fill="none" strokeWidth="3" className="stroke-primary/20" />
+                  <circle cx="54" cy="54" r="51" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray="80 240" className="stroke-primary" />
+                </svg>
+              )}
+              <Avatar key={currentAvatarUrl ?? 'none'} className="facet-avatar-in h-24 w-24">
                 <AvatarImage src={currentAvatarUrl || undefined} />
                 <AvatarFallback className="text-lg">
                   {getInitials(userName)}
                 </AvatarFallback>
               </Avatar>
+              {justUpdated && (
+                <span role="status" className="facet-pop absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-success-soft text-success-soft-foreground">
+                  <Check className="h-4 w-4" aria-hidden /><span className="sr-only">{t('profile.profilePictureUpdated')}</span>
+                </span>
+              )}
+              </span>
             </div>
 
             <div className="space-y-2">
