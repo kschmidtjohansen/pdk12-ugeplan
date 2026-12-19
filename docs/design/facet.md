@@ -110,6 +110,9 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Vagt | `useSlideOnChange` i `DutyWeekBoard` | Ugen glider ind fra den rigtige side |
 | Lager | `Celebration` | Fejring når indbo er markeret som afleveret |
 | Dagskort | `.facet-map-pin.is-drop`, `.facet-map-route.is-in`, `.facet-map-pin.is-focus`, `focusId` | Nålene falder på plads, ruten tegner sig, og kortet flyver til den række, man peger på |
+| Opgavedetaljer | `.facet-task-hero` + `.facet-flow` i `Dashboard/AssignmentDetailsDialog` | Toppen viser type, tid, titel og adresse med Naviger og Rediger; indholdet toner ind |
+| Notifikationer | `.facet-bell`, `.facet-notice[data-leaving]` | Klokken ringer, når der kommer nye; en slettet notifikation folder sig væk |
+| Kræver handling | `usePresence`, `.facet-action[data-done]` | Antal i overskriften; et klaret punkt viser "Klaret" og folder sig væk |
 
 ## Værn
 

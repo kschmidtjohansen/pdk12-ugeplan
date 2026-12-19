@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Assignment } from '@/types/assignment';
 import { Car as CarType } from '@/types/car';
-import { Calendar, Clock, MapPin, Car, Users, UserCheck, Pencil, MessageSquare, Files, Image, FileText, ChevronDown, ChevronUp, Download, Loader2, FileImage, FolderDown } from 'lucide-react';
+import { Calendar, Clock, MapPin, Car, Users, UserCheck, Pencil, MessageSquare, Files, Image, FileText, ChevronDown, ChevronUp, Download, Loader2, FileImage, FolderDown, Navigation } from 'lucide-react';
+import { assignmentTypeInfo } from '@/components/Planner/Board/assignmentType';
+import { fullAddress, navigationUrl } from '@/lib/navigation';
 import AssignmentMessagesPanel from '@/components/Assignment/AssignmentMessagesPanel';
 import AssignmentFilesPanel from '@/components/Assignment/AssignmentFilesPanel';
 import StatusTimeline from '@/components/Dashboard/StatusTimeline';
@@ -125,35 +127,56 @@ import { useIsMobile } from '@/hooks/use-mobile';
    const Title = (isMobile ? DrawerTitle : DialogTitle) as React.ComponentType<{ className?: string; children?: React.ReactNode }>;
    const Desc = (isMobile ? DrawerDescription : DialogDescription) as React.ComponentType<{ className?: string; children?: React.ReactNode }>;
 
+   const { Icon: TypeIcon, key: typeKey } = assignmentTypeInfo(assignment.type);
+   const address = fullAddress(assignment);
+   const isDa = currentLanguage !== 'en';
+
    return (
      <Root open={isOpen} onOpenChange={(o: boolean) => { if (!o) onClose(); }}>
        <Content className={isMobile ? 'max-h-[92dvh] flex flex-col p-0' : `${isChatEnabled ? 'max-w-5xl' : 'max-w-3xl'} max-h-[95dvh] flex flex-col p-0`}>
-        <Header className="text-left shrink-0 px-4 sm:px-8 pt-4 sm:pt-8 pb-4 sm:pb-6 border-b bg-card">
-            <Title className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 text-lg pr-14">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-primary shrink-0" />
-                <span className="break-words">{assignment.location}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={assignment.published ? "default" : "secondary"}>
-                  {assignment.published ? t('planner.published') : t('planner.notPublished')}
-                </Badge>
-                {onEdit && canEdit && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => {
-                      onEdit(assignment);
-                      onClose();
-                    }}
-                    className="flex items-center gap-1"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{t('common.edit')}</span>
-                  </Button>
-                )}
-              </div>
+        <Header className="facet-task-hero facet-flow shrink-0 border-b px-4 pb-4 pt-4 text-left sm:px-8 sm:pb-6 sm:pt-7">
+            <div className="flex items-center gap-2 pr-12">
+              <span className="facet-chip" aria-hidden><TypeIcon className="h-4 w-4" /></span>
+              <span className="text-xs font-bold uppercase tracking-[0.04em]">{t(typeKey)}</span>
+              <Badge variant={assignment.published ? "default" : "secondary"} className="ml-1">
+                {assignment.published ? t('planner.published') : t('planner.notPublished')}
+              </Badge>
+              <CaseNumber value={assignment.case_number} className="ml-auto hidden font-mono text-xs sm:inline" />
+            </div>
+            <p className="text-sm font-medium">
+              <span className="font-mono text-[15px] tabular-nums">{assignment.fromTime.substring(0, 5)}–{assignment.toTime.substring(0, 5)}</span> · {formatDate(assignment.date)}
+            </p>
+            <Title className="font-display text-2xl font-bold leading-tight tracking-tight break-words sm:text-[1.75rem]">
+              {assignment.title || assignment.location}
             </Title>
+            {address && (
+              <p className="flex items-start gap-2 text-sm font-medium">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span className="break-words">{address}</span>
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {address && (
+                <Button asChild className="facet-field-btn min-h-11 flex-1 sm:flex-none">
+                  <a href={navigationUrl(address)} target="_blank" rel="noopener noreferrer">
+                    <Navigation className="h-5 w-5" aria-hidden />{isDa ? 'Naviger' : 'Navigate'}
+                  </a>
+                </Button>
+              )}
+              {onEdit && canEdit && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    onEdit(assignment);
+                    onClose();
+                  }}
+                  className="facet-field-btn min-h-11 flex-1 sm:flex-none"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden />
+                  {t('common.edit')}
+                </Button>
+              )}
+            </div>
            <Desc className="sr-only mt-1">
              {t('planner.assignmentDetails')}
            </Desc>
@@ -164,14 +187,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
           {/* Left column: Details — scrolls together with the dialog body so the expanded files section is always reachable */}
            <div className={`h-auto flex-shrink-0 lg:flex-1 lg:flex-shrink ${isChatEnabled ? 'lg:w-3/5 lg:border-r' : ''} flex flex-col`}>
              <div>
-                <div className="p-4 sm:p-8 space-y-6">
-                {/* Title */}
-                 <div className="space-y-1">
-                    <CaseNumber value={assignment.case_number} className="text-xs" />
-                    <h3 className="text-2xl font-semibold tracking-tight">{assignment.title}</h3>
-                 </div>
-
-                  <Separator className="my-2" />
+                <div className="facet-flow p-4 sm:p-8 space-y-6">
+                {assignment.case_number && (
+                  <div className="sm:hidden"><CaseNumber value={assignment.case_number} className="font-mono text-xs" /></div>
+                )}
 
                 {/* Assignment Details Section - Cars, Employees, Responsible (shown FIRST before description on mobile) */}
                   <div className="space-y-4">

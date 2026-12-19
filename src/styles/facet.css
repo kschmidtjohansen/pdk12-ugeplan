@@ -913,3 +913,17 @@ html.facet-theme-vt .facet-vt-sidebar, html.facet-theme-vt .facet-vt-topbar { vi
   .facet-map-pin.is-focus { transition: none; }
 }
 html.sollys .facet-map-pin.is-focus { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+
+/* Notifikationer: klokken ringer kort ved nye, og en slettet notifikation folder sig væk */
+@keyframes facet-bell { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
+.facet-bell { transform-origin: 50% 10%; animation: facet-bell 700ms var(--ease-facet); }
+@keyframes facet-leave { to { opacity: 0; transform: translateX(24px); max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; } }
+.facet-notice { max-height: 12rem; }
+.facet-notice[data-leaving="true"] { animation: facet-leave 240ms var(--ease-facet) forwards; overflow: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .facet-bell, .facet-notice[data-leaving="true"] { animation: none; } }
+
+/* Kræver handling: et punkt der er klaret, viser et flueben og folder sig væk */
+@keyframes facet-action-out { 0%, 55% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.96); } }
+.facet-action[data-done="true"] { animation: facet-action-out 900ms var(--ease-facet) forwards; pointer-events: none; }
+.facet-action-done { animation: facet-rise var(--dur-medium) var(--ease-facet) backwards; }
+@media (prefers-reduced-motion: reduce) { .facet-action[data-done="true"], .facet-action-done { animation: none; } }

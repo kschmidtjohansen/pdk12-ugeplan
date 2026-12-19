@@ -42,7 +42,6 @@ const WarehouseDeleteDialog: React.FC<WarehouseDeleteDialogProps> = ({
           <AlertDialogAction
             onClick={onConfirm}
             disabled={loading}
-            className="bg-destructive hover:bg-destructive/90"
           >
             {loading ? t('common.loading') : t('warehouse.deleteConfirm.confirm')}
           </AlertDialogAction>

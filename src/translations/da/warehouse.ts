@@ -38,10 +38,10 @@ export const warehouse = {
   messages: {
     addSuccess: "Opbevaring tilføjet succesfuldt",
     updateSuccess: "Opbevaring opdateret succesfuldt",
-    deleteSuccess: "Opbevaring slettet succesfuldt",
+    deleteSuccess: "Markeret som afleveret",
     addError: "Kunne ikke tilføje opbevaring",
     updateError: "Kunne ikke opdatere opbevaring",
-    deleteError: "Kunne ikke slette opbevaring",
+    deleteError: "Kunne ikke markere som afleveret",
     loadError: "Kunne ikke indlæse lagerliste"
   },
   
@@ -52,9 +52,9 @@ export const warehouse = {
   },
   
   deleteConfirm: {
-    title: "Slet opbevaring",
-    message: "Er du sikker på, at du vil slette denne opbevaring? Denne handling kan ikke fortrydes.",
-    confirm: "Ja, slet",
+    title: "Marker som afleveret",
+    message: "Indboet er afleveret til kunden, og opbevaringen fjernes fra lageret. Det kan ikke fortrydes.",
+    confirm: "Ja, afleveret",
     cancel: "Annuller"
   },
   

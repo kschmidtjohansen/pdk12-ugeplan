@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, Trash2, Loader2 } from 'lucide-react';
+import { Bell, BellOff, Trash2, Loader2 } from 'lucide-react';
+import EmptyState from '@/components/shared/EmptyState';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow, isToday, isThisWeek } from 'date-fns';
 import { useDateLocale } from '@/hooks/useDateLocale';
@@ -58,6 +59,8 @@ const groupNotifications = (rows: Row[]) => {
   }
   return { today, week, older };
 };
+
+const LEAVE_MS = 240;
 
 const NotificationsDrawer: React.FC = () => {
   const { user } = useAuth();
@@ -123,10 +126,27 @@ const NotificationsDrawer: React.FC = () => {
     }
   };
 
+  // A deleted notification folds away first, then it is removed (straight away with "Reduce motion").
+  // The bell rings once when new notifications arrive (not when they are read).
+  const prevUnread = useRef(unreadCount);
+  const [rings, setRings] = useState(0);
+  useEffect(() => {
+    if (unreadCount > prevUnread.current) setRings(r => r + 1);
+    prevUnread.current = unreadCount;
+  }, [unreadCount]);
+
+  const [leaving, setLeaving] = useState<Set<string>>(() => new Set());
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    await deleteNotification(id);
-    invalidate();
+    setLeaving(prev => new Set(prev).add(id));
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) await new Promise(r => setTimeout(r, LEAVE_MS));
+    try {
+      await deleteNotification(id);
+      invalidate();
+    } finally {
+      setLeaving(prev => { const next = new Set(prev); next.delete(id); return next; });
+    }
   };
 
   const handleMarkAll = async () => {
@@ -137,11 +157,13 @@ const NotificationsDrawer: React.FC = () => {
   const renderRow = (n: Row) => (
     <div
       key={n.id}
-      className={cn('w-full text-left flex items-start gap-3 p-3 rounded-card transition-[background-color,box-shadow] duration-140 ease-facet group hover:bg-card hover:shadow-flade', !n.read && 'bg-sidebar-accent/60', n.read && 'opacity-80')}
+      data-leaving={leaving.has(n.id) ? 'true' : undefined}
+      className={cn('facet-notice w-full text-left flex items-start gap-3 p-3 rounded-card transition-[background-color,box-shadow,opacity] duration-200 ease-facet group hover:bg-card hover:shadow-flade', !n.read && 'bg-sidebar-accent/60', n.read && 'opacity-80')}
     >
       <span
         className={cn(
-          'mt-1.5 h-2 w-2 rounded-full shrink-0',
+          'mt-1.5 h-2 w-2 rounded-full shrink-0 transition-[background-color,box-shadow,transform] duration-320 ease-facet',
+          !n.read && 'scale-110',
           n.read ? 'bg-muted-foreground/40' : 'bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.8)]'
         )}
         aria-label={n.read ? t('ui.read') : t('ui.unread')}
@@ -188,9 +210,9 @@ const NotificationsDrawer: React.FC = () => {
           className="relative h-11 min-w-11 gap-1.5 overflow-visible rounded-full border border-border/70 bg-card/80 px-3 shadow-flade md:h-9 md:min-w-9"
           aria-label={t('notifications.title')}
         >
-          <Bell className="h-[15px] w-[15px]" />
+          <Bell key={rings} data-testid="bell" className={cn('h-[15px] w-[15px]', rings > 0 && 'facet-bell')} />
           {unreadCount > 0 && (
-            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground">
+            <span key={`n${unreadCount}`} className="facet-pop flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -226,9 +248,7 @@ const NotificationsDrawer: React.FC = () => {
           ) : isError ? (
             <div role="alert" className="p-4 text-sm"><p>{t('common.errorLoadingData')}</p><Button variant="outline" onClick={() => void refetch()}>{da ? 'Prøv igen' : 'Retry'}</Button></div>
           ) : rows.length === 0 ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">
-              {t('notifications.noNotifications')}
-            </div>
+            <EmptyState compact icon={<BellOff />} title={t('notifications.noNotifications')} />
           ) : (
             <>
               {renderGroup(t('common.today'), groups.today)}

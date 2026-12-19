@@ -38,10 +38,10 @@ export const warehouse = {
   messages: {
     addSuccess: "Item added successfully",
     updateSuccess: "Item updated successfully",
-    deleteSuccess: "Item deleted successfully",
+    deleteSuccess: "Marked as delivered",
     addError: "Failed to add item",
     updateError: "Failed to update item",
-    deleteError: "Failed to delete item",
+    deleteError: "Could not mark as delivered",
     loadError: "Failed to load warehouse list"
   },
   
@@ -52,9 +52,9 @@ export const warehouse = {
   },
   
   deleteConfirm: {
-    title: "Delete Warehouse Item",
-    message: "Are you sure you want to delete this item? This action cannot be undone.",
-    confirm: "Yes, delete",
+    title: "Mark as delivered",
+    message: "The contents have been delivered to the customer and the storage is removed from the warehouse. This cannot be undone.",
+    confirm: "Yes, delivered",
     cancel: "Cancel"
   },
   
