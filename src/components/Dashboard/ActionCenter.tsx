@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, getISOWeek, getISOWeekYear, parseISO } from 'date-fns';
 import { da as daLocale } from 'date-fns/locale';
-import { AlertTriangle, ArrowLeftRight, CalendarClock, Sun, UsersRound } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, Sun, UsersRound } from 'lucide-react';
+import { usePresence } from '@/hooks/ui/usePresence';
+import { NumberTicker } from '@/components/ui/number-ticker';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -116,15 +118,34 @@ const ActionCenter: React.FC = () => {
     return out;
   }, [assignments, employees, cars, vacations, incoming, today, da, locale, week, year, navigate, canManageVacations, user?.id, isEffectiveAdmin, isEffectiveServicemedarbejder, canViewAllVacations, acceptSwapRequest, swapBusy]);
 
+  // Something that was just handled stays a moment with a tick and folds away.
+  const shown = usePresence(items.slice(0, 3), it => it.key);
+
   return (
     <section aria-labelledby="action-center-h" className="space-y-3">
-      <h2 id="action-center-h" className="font-display text-lg font-bold text-foreground">{da ? 'Kræver handling' : 'Needs action'}</h2>
-      {items.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarClock aria-hidden className="h-4 w-4" />{da ? 'Intet venter på dig lige nu.' : 'Nothing is waiting for you right now.'}</p>
+      <h2 id="action-center-h" className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
+        {da ? 'Kræver handling' : 'Needs action'}
+        {items.length > 0 && (
+          <span key={items.length} className="facet-pop inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-sidebar-accent px-1.5 font-sans text-xs font-bold text-primary-strong">
+            <NumberTicker value={items.length} />
+          </span>
+        )}
+      </h2>
+      {shown.length === 0 ? (
+        <p className="facet-rise flex items-center gap-2 text-sm text-muted-foreground">
+          <span aria-hidden className="facet-pop flex h-7 w-7 items-center justify-center rounded-full bg-success-soft text-success-soft-foreground"><CheckCircle2 className="h-4 w-4" /></span>
+          {da ? 'Intet venter på dig lige nu.' : 'Nothing is waiting for you right now.'}
+        </p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {items.slice(0, 3).map(it => (
-            <li key={it.key} className={cn('facet-card relative flex flex-col gap-2 overflow-hidden p-4 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:opacity-80', TOP[it.tone])}>
+          {shown.map(({ item: it, leaving }, i) => (
+            <li key={it.key} data-done={leaving ? 'true' : undefined} aria-hidden={leaving || undefined} style={{ ['--i' as string]: i }}
+              className={cn('facet-action facet-rise facet-card relative flex flex-col gap-2 overflow-hidden p-4 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:opacity-80', TOP[it.tone])}>
+              {leaving && (
+                <span className="facet-action-done absolute inset-0 z-10 flex items-center justify-center gap-2 bg-success-soft/90 text-sm font-semibold text-success-soft-foreground">
+                  <CheckCircle2 aria-hidden className="facet-pop h-5 w-5" />{da ? 'Klaret' : 'Done'}
+                </span>
+              )}
               <div className="flex items-center gap-2.5">
                 <span aria-hidden className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', TILE[it.tone])}><it.icon className="h-4 w-4" /></span>
                 <h3 className="text-sm font-semibold text-foreground">{it.title}</h3>

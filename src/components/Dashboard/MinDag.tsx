@@ -19,6 +19,7 @@ import CaseNumber from '@/components/shared/CaseNumber';
 import { Assignment } from '@/types/assignment';
 import { LiveDot } from '@/components/ui/live-dot';
 import TaskNote from './TaskNote';
+import { fullAddress, navigationUrl } from '@/lib/navigation';
 
 const AssignmentDetailsDialog = lazy(() => import('./AssignmentDetailsDialog'));
 const OnMyWaySmsDialog = lazy(() => import('./OnMyWaySmsDialog'));
@@ -33,8 +34,7 @@ const toMinutes = (time?: string): number => {
 const centeredLeft = (deck: HTMLElement, card: HTMLElement) =>
   Math.max(0, card.offsetLeft - deck.offsetLeft - (deck.clientWidth - card.offsetWidth) / 2);
 
-const buildFullAddress = (assignment: Assignment): string =>
-  [assignment.location, assignment.zip_code, assignment.city].filter(Boolean).join(', ');
+const buildFullAddress = fullAddress;
 
 const MinDag: React.FC = () => {
   const { user } = useAuth();
@@ -156,14 +156,7 @@ const MinDag: React.FC = () => {
   const handleNavigate = (assignment: Assignment) => {
     const address = buildFullAddress(assignment);
     if (!address) return;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    window.open(
-      isIOS
-        ? `https://maps.apple.com/?daddr=${encodeURIComponent(address)}`
-        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+    window.open(navigationUrl(address), '_blank', 'noopener,noreferrer');
   };
 
   const handleRetry = async () => {
