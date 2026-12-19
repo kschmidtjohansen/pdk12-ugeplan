@@ -1,6 +1,9 @@
+import { SlideNumber } from '@/components/ui/slide-number';
+import { getISOWeek, getISOWeekYear } from 'date-fns';
 import React from 'react';
 import { ChevronLeft, ChevronRight, Plus, Monitor, LayoutGrid, LayoutList, List, CalendarDays, Columns3, Map as MapIcon } from 'lucide-react';
 import { SlidingSegments } from '@/components/ui/sliding-segments';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useTranslation } from '@/context/TranslationContext';
@@ -50,6 +53,9 @@ const PlannerHeader: React.FC<Props> = ({
   const [lastList, setLastList] = React.useState<PlannerViewMode>(isList ? viewMode : 'standard');
   React.useEffect(() => { if (isList) setLastList(viewMode); }, [isList, viewMode]);
   const main = isList ? 'list' : viewMode;
+  // "Denne uge" lights up when you are looking at another week.
+  const today = new Date();
+  const awayFromNow = selectedWeek !== getISOWeek(today) || selectedYear !== getISOWeekYear(today);
   const listToggle = 'h-8 w-8 min-h-0 min-w-0 rounded-full p-0 text-muted-foreground data-[state=on]:bg-accent data-[state=on]:text-primary-strong';
   return (
         <header className="space-y-3">
@@ -59,14 +65,15 @@ const PlannerHeader: React.FC<Props> = ({
                 {weekDates?.start && weekDates?.end ? formatWeekRange(weekDates.start, weekDates.end, da ? 'da-DK' : 'en-GB') : t('navigation.planner')}
               </p>
               <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                <span className="sr-only">{t("navigation.planner")}, </span>{t('planner.week')} {selectedWeek}
+                <span className="sr-only">{t("navigation.planner")}, </span>{t('planner.week')} <SlideNumber value={selectedWeek} order={selectedYear * 100 + selectedWeek} />
                 {selectedYear !== new Date().getFullYear() && <span className="ml-2 text-xl font-semibold text-muted-foreground sm:text-2xl">{selectedYear}</span>}
               </h1>
             </div>
             <div className="mb-1 flex items-center gap-1.5">
-              <Button aria-label={t('planner.previousWeek')} variant="outline" size="sm" onClick={handlePreviousWeek} onMouseEnter={handlePrefetchAssignments} onMouseLeave={handleCancelPrefetch} className="h-9 w-9 rounded-full border-border/70 p-0 shadow-flade"><ChevronLeft className="h-4 w-4" /></Button>
-              <Button aria-label={t('planner.nextWeek')} variant="outline" size="sm" onClick={handleNextWeek} onMouseEnter={handlePrefetchAssignments} onMouseLeave={handleCancelPrefetch} className="h-9 w-9 rounded-full border-border/70 p-0 shadow-flade"><ChevronRight className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="sm" className="h-9 rounded-full px-3 text-xs font-semibold" onClick={onCurrentWeek}>{t('planner.operationsOverview.currentWeek')}</Button>
+              <Button aria-label={t('planner.previousWeek')} variant="outline" size="sm" onClick={handlePreviousWeek} onMouseEnter={handlePrefetchAssignments} onMouseLeave={handleCancelPrefetch} className="h-11 w-11 rounded-full border-border/70 p-0 shadow-flade sm:h-9 sm:w-9"><ChevronLeft className="h-4 w-4" /></Button>
+              <Button aria-label={t('planner.nextWeek')} variant="outline" size="sm" onClick={handleNextWeek} onMouseEnter={handlePrefetchAssignments} onMouseLeave={handleCancelPrefetch} className="h-11 w-11 rounded-full border-border/70 p-0 shadow-flade sm:h-9 sm:w-9"><ChevronRight className="h-4 w-4" /></Button>
+              <Button variant={awayFromNow ? 'default' : 'ghost'} size="sm" data-away={awayFromNow ? 'true' : undefined}
+                className={cn('h-11 rounded-full px-3 text-xs font-semibold sm:h-9', awayFromNow && 'facet-chip-in')} onClick={onCurrentWeek}>{t('planner.operationsOverview.currentWeek')}</Button>
               {canPublishTasks && (
                 <Button onClick={handleShowOnScreen} variant="ghost" size="sm" aria-label={t('planner.showOnScreen')} title={t('planner.showOnScreen')} className="h-9 w-9 rounded-full p-0"><Monitor className="h-4 w-4" /></Button>
               )}
@@ -127,7 +134,7 @@ export const PlannerWeekNav: React.FC<NavProps> = ({ selectedWeek, handlePreviou
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <span className="min-w-[80px] text-center font-display text-sm font-semibold text-foreground">
-          {t('planner.week')} {selectedWeek}
+          {t('planner.week')} <SlideNumber value={selectedWeek} order={selectedWeek} />
         </span>
         <Button aria-label={t('planner.nextWeek')} variant="ghost" size="sm" onClick={handleNextWeek} onMouseEnter={handlePrefetchAssignments} onMouseLeave={handleCancelPrefetch} className="h-10 w-10 rounded-full p-0">
           <ChevronRight className="h-4 w-4" />

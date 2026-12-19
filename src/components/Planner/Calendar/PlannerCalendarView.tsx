@@ -342,7 +342,7 @@ const PlannerCalendarView: React.FC<Props> = ({ dates, assignments, employees, v
                         );
                       });
                       })()}
-                      {showNow && li >= 0 && <div className="absolute inset-x-0 z-[6] h-0.5 bg-destructive pointer-events-none" style={{ top: minuteToPx(nowMin) }} />}
+                      {showNow && li >= 0 && <div aria-hidden className="facet-now-line facet-now-live pointer-events-none absolute inset-x-0 z-[6]" style={{ top: minuteToPx(nowMin) }}>{li === 0 && <span className="facet-now-dot" />}</div>}
                     </CalendarLane>
                   );
                 })}

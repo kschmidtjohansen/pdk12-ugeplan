@@ -123,6 +123,10 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Søg om fri | `leaveSummary` | Levende opsummering: "5 hverdage (7 dage)" eller timer ved delvis fri |
 | Installér som app | `PwaInstallButton`, `.facet-bob`, `.facet-steps` | Kort med pil der vipper; trin på en linje |
 | Profilbillede | `.facet-spin`, `.facet-avatar-in` | Ring der drejer under upload; nyt billede toner ind med flueben |
+| Dagslys | `.facet-sky-icon` | Lille sol (06–18) eller måne ved datoen; hilsenen toner ind |
+| Ugenummer | `SlideNumber`, `.facet-num-up`/`-down` | Ugenummeret glider op eller ned ved skift; "Denne uge" lyser, når man er i en anden uge |
+| Nu-linje | `.facet-now-line` (ånder), `.facet-now-dot` | Kalenderen bruger nu Facets blå nu-linje i stedet for rød |
+| Login | `.facet-float`, `.facet-flow`, `.facet-rise` | Budskab og kort kommer ind i rækkefølge; glasformer svæver langsomt (computer) |
 
 ## Værn
 
