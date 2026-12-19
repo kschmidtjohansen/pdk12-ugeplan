@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, RefreshCw, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/context/TranslationContext';
+import { cn } from '@/lib/utils';
+
+export const BACK_ONLINE_MS = 2500;
 
 /**
- * Full-screen offline fallback overlay.
- * Renders when `navigator.onLine === false` and listens to online/offline events.
- * Includes a manual "Prøv igen" button that re-checks connectivity.
+ * Forbindelsesbanner. Uden net glider et banner ned øverst, men appen kan stadig bruges, så
+ * Min Dag kan vise de gemte opgaver ("kældertilstand"). Når nettet kommer igen, står
+ * "Forbindelsen er tilbage" et øjeblik og glider væk.
  */
 const OfflineFallback = () => {
   const [isOffline, setIsOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
+  const [backOnline, setBackOnline] = useState(false);
   const [checking, setChecking] = useState(false);
+  const wasOffline = useRef(isOffline);
 
   let language: 'da' | 'en' = 'da';
   try {
@@ -33,7 +38,15 @@ const OfflineFallback = () => {
     };
   }, []);
 
-  if (!isOffline) return null;
+  // "Back online" only after having been offline, and only for a moment.
+  useEffect(() => {
+    if (isOffline) { wasOffline.current = true; setBackOnline(false); return; }
+    if (!wasOffline.current) return;
+    wasOffline.current = false;
+    setBackOnline(true);
+    const id = window.setTimeout(() => setBackOnline(false), BACK_ONLINE_MS);
+    return () => window.clearTimeout(id);
+  }, [isOffline]);
 
   const handleRetry = async () => {
     setChecking(true);
@@ -54,49 +67,48 @@ const OfflineFallback = () => {
   const t = {
     da: {
       title: 'Du er offline',
-      desc: 'Vi kan ikke nå serveren lige nu. Tjek din internetforbindelse og prøv igen. Dine ændringer gemmes ikke før forbindelsen er tilbage.',
+      desc: 'Du ser det, der er gemt. Ændringer gemmes ikke, før forbindelsen er tilbage.',
       retry: 'Prøv igen',
-      checking: 'Tjekker forbindelse…',
-      hint: 'Tip: Genopretter forbindelsen sig selv, forsvinder denne side automatisk.',
+      checking: 'Tjekker…',
+      back: 'Forbindelsen er tilbage',
     },
     en: {
       title: 'You are offline',
-      desc: 'We can\u2019t reach the server right now. Check your internet connection and try again. Your changes won\u2019t be saved until you\u2019re back online.',
+      desc: 'You are seeing what was saved. Changes are not saved until you are back online.',
       retry: 'Try again',
-      checking: 'Checking connection…',
-      hint: 'Tip: This screen disappears automatically once the connection is restored.',
+      checking: 'Checking…',
+      back: 'You are back online',
     },
   }[language];
 
+  if (!isOffline && !backOnline) return null;
+
   return (
     <div
-      role="alertdialog"
-      aria-live="assertive"
-      aria-labelledby="offline-title"
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/95 backdrop-blur-sm p-6"
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[9999] flex justify-center px-3 pt-[calc(0.5rem+env(safe-area-inset-top))]"
     >
-      <div className="w-full max-w-md rounded-xl border border-border bg-card shadow-lg p-6 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <WifiOff className="h-6 w-6" />
-        </div>
-        <div className="space-y-1.5">
-          <h1 id="offline-title" className="text-lg font-semibold text-foreground">
-            {t.title}
-          </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t.desc}
-          </p>
-        </div>
-        <Button
-          onClick={handleRetry}
-          disabled={checking}
-          size="sm"
-          className="w-full"
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${checking ? 'animate-spin' : ''}`} />
-          {checking ? t.checking : t.retry}
-        </Button>
-        <p className="text-xs text-muted-foreground">{t.hint}</p>
+      <div
+        key={isOffline ? 'offline' : 'online'}
+        className={cn(
+          'facet-net-banner pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-panel border px-3 py-2 shadow-flydende',
+          isOffline ? 'border-warning/40 bg-warning-soft text-warning-soft-foreground' : 'facet-net-back border-success/40 bg-success-soft text-success-soft-foreground',
+        )}
+      >
+        <span aria-hidden className="facet-pop flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card/70">
+          {isOffline ? <WifiOff className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+        </span>
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block font-semibold">{isOffline ? t.title : t.back}</span>
+          {isOffline && <span className="block text-xs opacity-90">{t.desc}</span>}
+        </span>
+        {isOffline && (
+          <Button onClick={handleRetry} disabled={checking} size="sm" variant="secondary" className="min-h-11 shrink-0 rounded-full">
+            <RefreshCw className={cn('mr-1.5 h-4 w-4', checking && 'animate-spin')} aria-hidden />
+            {checking ? t.checking : t.retry}
+          </Button>
+        )}
       </div>
     </div>
   );

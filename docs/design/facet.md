@@ -113,6 +113,11 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Opgavedetaljer | `.facet-task-hero` + `.facet-flow` i `Dashboard/AssignmentDetailsDialog` | Toppen viser type, tid, titel og adresse med Naviger og Rediger; indholdet toner ind |
 | Notifikationer | `.facet-bell`, `.facet-notice[data-leaving]` | Klokken ringer, når der kommer nye; en slettet notifikation folder sig væk |
 | Kræver handling | `usePresence`, `.facet-action[data-done]` | Antal i overskriften; et klaret punkt viser "Klaret" og folder sig væk |
+| Valg af flere | `BulkActionBar`, `.facet-bulk` | Glaslinje over bundmenuen med antal; ikonknapper med navn på telefon; glider væk når valget ryddes |
+| Filter-chips | `.facet-chip-in` | Et filter der slås til, fjedrer ind |
+| Medarbejderpanel | understregning der glider, `.facet-grow-y` | Fanerne har en glidende streg; ugens søjler vokser op |
+| Hvad er nyt | `.facet-news-rail`, `-dot`, `.facet-new-badge`, `whatsNewSeen` | Tidslinje; "Nyt" siden sidste besøg (intet ved første besøg) |
+| Forbindelse | `OfflineFallback`, `.facet-net-banner` | Banner øverst uden net, som ikke spærrer appen (Min Dag kan vise det gemte); "Forbindelsen er tilbage" et øjeblik |
 
 ## Værn
 

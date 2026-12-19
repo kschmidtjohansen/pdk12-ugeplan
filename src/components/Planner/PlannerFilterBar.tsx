@@ -47,7 +47,7 @@ const PlannerFilterBar: React.FC<PlannerFilterBarProps> = ({
   onClearAll,
   additionalFiltersActive = false,
 }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const { userSubDepartments, selectedSubDepartmentId } = useDepartment();
 
   // In the Fugt sub-department the postcode lookup only ranks fugtteknikere
@@ -161,11 +161,11 @@ const PlannerFilterBar: React.FC<PlannerFilterBarProps> = ({
             const emp = employees.find((e) => e.id === id);
             if (!emp) return null;
             return (
-              <Badge key={id} variant="secondary" className="min-h-11 gap-1 pl-2 pr-0">
+              <Badge key={id} variant="secondary" className="facet-chip-in min-h-11 gap-1 rounded-full pl-3 pr-0">
                 {emp.name}
                 <Button variant="ghost" size="icon"
                   type="button"
-                  aria-label={emp.name}
+                  aria-label={`${currentLanguage === 'en' ? 'Remove filter' : 'Fjern filter'}: ${emp.name}`}
                   onClick={() => toggleEmployee(id)}
                   className="h-11 w-11"
                 >
@@ -176,11 +176,11 @@ const PlannerFilterBar: React.FC<PlannerFilterBarProps> = ({
           })}
 
         {postcode.trim() && (
-          <Badge variant="secondary" className="min-h-11 gap-1 pl-2 pr-0">
+          <Badge variant="secondary" className="facet-chip-in min-h-11 gap-1 rounded-full pl-3 pr-0">
             {t('planner.filters.postcode')} {postcode.trim()}
             <Button variant="ghost" size="icon"
               type="button"
-              aria-label={t('planner.filters.postcode')}
+              aria-label={`${currentLanguage === 'en' ? 'Remove filter' : 'Fjern filter'}: ${t('planner.filters.postcode')} ${postcode.trim()}`}
               onClick={() => onPostcodeChange('')}
               className="h-11 w-11"
             >
