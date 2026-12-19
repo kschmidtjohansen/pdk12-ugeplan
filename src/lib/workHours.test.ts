@@ -82,3 +82,12 @@ describe('standardtider for nye opgaver', () => {
     expect(defaultTimes(afd05, SAT)).toEqual({ fromTime: '07:00', toTime: '15:00' });
   });
 });
+
+describe('loadPercent', () => {
+  it('regner belægning i procent af normtiden og er 0 på fridage', async () => {
+    const { loadPercent, DEFAULT_WORK_HOURS } = await import('./workHours');
+    expect(loadPercent([{ from: '08:00', to: '12:00' }], DEFAULT_WORK_HOURS, '2026-12-21')).toBe(50);
+    expect(loadPercent([{ from: '07:00', to: '17:00' }], DEFAULT_WORK_HOURS, '2026-12-21')).toBe(125);
+    expect(loadPercent([{ from: '08:00', to: '12:00' }], DEFAULT_WORK_HOURS, '2026-12-20')).toBe(0);
+  });
+});

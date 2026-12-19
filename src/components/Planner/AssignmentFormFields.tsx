@@ -19,6 +19,7 @@ import ResponsibleUserSelector from './ResponsibleUserSelector';
 import EmployeeSelector from './EmployeeSelector';
 import AddressAutocomplete from './AddressAutocomplete';
 import { fetchPostnrCoords } from '@/hooks/useDawaPostnrLookup';
+import { cn } from '@/lib/utils';
 
 interface AssignmentFormFieldsProps {
   title: string;
@@ -38,6 +39,8 @@ interface AssignmentFormFieldsProps {
   selectedResponsibleUserId: string;
   setSelectedResponsibleUserId: (value: string) => void;
   selectedEmployees: string[];
+  /** Telefonens trin (1 Hvad, 2 Hvornår, 3 Hvem og bil). Uden trin vises alt. Skjulte felter forbliver monteret. */
+  step?: number;
   onEmployeeToggle: (employeeId: string) => void;
   cars: Car[];
   employees: Employee[];
@@ -74,6 +77,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
   selectedResponsibleUserId,
   setSelectedResponsibleUserId,
   selectedEmployees,
+  step,
   onEmployeeToggle,
   cars,
   employees,
@@ -194,11 +198,13 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
     onEmployeeToggle(employeeId);
   };
 
+  const hideFor = (...steps: number[]) => (step !== undefined && !steps.includes(step) ? 'hidden' : undefined);
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className={cn('grid grid-cols-1 gap-6', step === undefined && 'md:grid-cols-2')}>
       {/* LEFT COLUMN */}
-      <div className="space-y-4">
-        <div className="space-y-2">
+      <div className={cn('space-y-4', hideFor(1, 2))}>
+        <div className={cn('space-y-2', hideFor(1))}>
           <Label htmlFor="title">{t('planner.enterTitle')}</Label>
           <Input
             id="title"
@@ -209,7 +215,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
           />
         </div>
 
-        <div className="space-y-2">
+        <div className={cn('space-y-2', hideFor(1))}>
           <Label htmlFor="location">{t('planner.location')}</Label>
           <AddressAutocomplete
             value={location}
@@ -251,7 +257,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
           />
         </div>
 
-        <div className="space-y-2">
+        <div className={cn('space-y-2', hideFor(2))}>
           <Label>{t('planner.selectMultipleDates')}</Label>
           <Popover>
             <PopoverTrigger asChild>
@@ -312,7 +318,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className={cn('grid grid-cols-2 gap-4', hideFor(2))}>
           <div className="space-y-2">
             <Label htmlFor="fromTime">{t('planner.fromTime')}</Label>
             <Input
@@ -333,7 +339,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className={cn('space-y-2', hideFor(1))}>
           <Label htmlFor="description">{t('planner.assignmentDescription')}</Label>
           <Textarea
             id="description"
@@ -346,7 +352,7 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
       </div>
 
       {/* RIGHT COLUMN */}
-      <div className="space-y-4">
+      <div className={cn('space-y-4', hideFor(3))}>
         {canAssignResponsibleUser && (
         <ResponsibleUserSelector
           departmentId={departmentId}

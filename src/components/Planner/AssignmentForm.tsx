@@ -1,5 +1,5 @@
 import { useWorkHours } from '@/hooks/useWorkHours';
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Assignment, normalizeEmployees } from '@/types/assignment';
@@ -13,7 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Edit3, AlertTriangle } from 'lucide-react';
+import { Send, Edit3, AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { LAST_STEP, stepErrors } from './assignmentSteps';
+import { StepProgress, StepSummary, type SummaryRow } from './AssignmentStepper';
 import { format } from 'date-fns';
 import AssignmentFormFields from './AssignmentFormFields';
 import { getEmployeeVacationStatus, getEmployeeAvailabilityStatus } from '@/utils/employeeAvailability';
@@ -65,7 +68,8 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
   onPublishDay,
   onEmployeeToggle
 }) => {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
+  const isDa = currentLanguage !== 'en';
   const { canEdit, canPublishTasks } = usePermissions();
   const { userSubDepartments, selectedDepartmentId, selectedSubDepartmentId } = useDepartment();
   const formDepartmentId = currentAssignment?.departmentId ?? selectedDepartmentId;
@@ -115,6 +119,25 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
   const effectiveVacations = crossDepartmentEdit ? sourceVacations : vacations;
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // "Ny opgave i trin": only new tasks on the phone. Editing keeps the whole form, so you can jump anywhere.
+  const isMobile = useIsMobile();
+  const stepped = isMobile && !currentAssignment;
+  const [step, setStep] = useState(1);
+  const [stepMessages, setStepMessages] = useState<string[]>([]);
+  const stepPanelRef = useRef<HTMLDivElement>(null);
+  const stepDir = useRef(1);
+  const firstStepRender = useRef(true);
+  useEffect(() => {
+    if (firstStepRender.current) { firstStepRender.current = false; return; }
+    const el = stepPanelRef.current;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!el || reduce || typeof el.animate !== 'function') return;
+    el.animate(
+      [{ opacity: 0, transform: `translateX(${stepDir.current * 18}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+    );
+  }, [step]);
   const submittingRef = React.useRef(false);
   const [zipCode, setZipCode] = useState(formData.zip_code || '');
   const [city, setCity] = useState(formData.city || '');
@@ -295,8 +318,25 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
   };
 
   // Handle form submission with validation + conflict check
+  const stepInput = {
+    title: formData.title, location: formData.location, date: formData.date,
+    dates: (formData as FormDataWithDates).dates, fromTime: formData.fromTime, toTime: formData.toTime,
+  };
+  const goToStep = (n: number) => {
+    stepDir.current = n > step ? 1 : -1;
+    setStepMessages([]);
+    setStep(n);
+  };
+  const nextStep = () => {
+    const errs = stepErrors(step, stepInput);
+    if (errs.length) { setStepMessages(errs.map(k => t(k))); return; }
+    goToStep(Math.min(step + 1, LAST_STEP));
+  };
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Enter in a field moves to the next step instead of submitting half a task.
+    if (stepped && step < LAST_STEP) { nextStep(); return; }
     if (crossDepartmentEdit && (sourceVacationsLoading || sourceVacationsError)) {
       toast({ title: t('common.error'), description: t('planner.calendarDrag.availabilityFailed'), variant: 'destructive' });
       return;
@@ -448,6 +488,23 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
     }
   };
 
+  const summaryRows: SummaryRow[] = (() => {
+    if (!stepped || step !== LAST_STEP) return [];
+    const none = isDa ? 'Ikke valgt' : 'Not chosen';
+    const dates = ((formData as FormDataWithDates).dates?.length ? (formData as FormDataWithDates).dates! : formData.date ? [formData.date] : []);
+    const people = normalizeEmployees(formData.employees).map(id => effectiveEmployees.find(e => e.id === id)?.name).filter(Boolean) as string[];
+    const carNames = (formData.cars || []).map(id => effectiveCars.find(c => c.id === id)?.name).filter(Boolean) as string[];
+    return [
+      { step: 1, label: isDa ? 'Opgave' : 'Task', value: formData.title },
+      { step: 1, label: isDa ? 'Adresse' : 'Address', value: [formData.location, [zipCode, city].filter(Boolean).join(' ')].filter(Boolean).join(', ') },
+      { step: 2, label: isDa ? 'Hvornår' : 'When', value: <><span className="font-mono">{formData.fromTime}–{formData.toTime}</span> · {dates.map(formatConflictDate).join(', ')}</> },
+      { step: 3, label: isDa ? 'Ansvarlig' : 'Responsible', value: formData.responsibleUser?.name || none, missing: !formData.responsibleUser?.name },
+      { step: 3, label: isDa ? 'Medarbejdere' : 'People', value: people.length ? people.join(', ') : none, missing: !people.length },
+      { step: 3, label: isDa ? 'Bil' : 'Car', value: carNames.length ? carNames.join(', ') : none, missing: !carNames.length },
+      ...(formData.description ? [{ step: 1, label: isDa ? 'Beskrivelse' : 'Description', value: <span className="whitespace-pre-line font-normal">{formData.description}</span> }] : []),
+    ];
+  })();
+
   return (
     <form onSubmit={handleFormSubmit} className="space-y-6">
       <div className="space-y-4">
@@ -455,7 +512,17 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
           {currentAssignment ? t('planner.editAssignment') : t('planner.createNew')}
         </h2>
 
-        {userSubDepartments.length > 0 && !crossDepartmentEdit && (
+        {stepped && <StepProgress step={step} isDa={isDa} onJump={goToStep} />}
+        {stepped && stepMessages.length > 0 && (
+          <div role="alert" className="facet-rise rounded-card border border-destructive/40 bg-destructive-soft px-3 py-2 text-sm text-destructive-soft-foreground">
+            {stepMessages.map(m => <p key={m}>{m}</p>)}
+          </div>
+        )}
+
+        <div ref={stepPanelRef} className="space-y-4">
+        {stepped && step === LAST_STEP && <StepSummary rows={summaryRows} isDa={isDa} onJump={goToStep} />}
+
+        {userSubDepartments.length > 0 && !crossDepartmentEdit && (!stepped || step === 1) && (
           <div className="space-y-1.5">
             <Label htmlFor="sub-department">Underafdeling</Label>
             <Select
@@ -478,7 +545,9 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
         )}
 
 
+        <div className={stepped && step === LAST_STEP ? 'hidden' : undefined}>
         <AssignmentFormFields
+          step={stepped ? Math.min(step, LAST_STEP - 1) : undefined}
           title={formData.title || ''}
           setTitle={value => {
             if (import.meta.env.DEV) console.log('[AssignmentForm] Title updated:', value);
@@ -531,6 +600,8 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
           initialLat={formData.lat ?? undefined}
           initialLng={formData.lng ?? undefined}
         />
+        </div>
+        </div>
       </div>
 
       {/* Inline Conflict Warning Banner */}
@@ -625,7 +696,24 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
       })()}
 
 
+      {stepped && step < LAST_STEP ? (
+        <div className="sticky bottom-0 z-10 flex gap-3 border-t border-border bg-background pb-3 pt-3">
+          {step > 1 && (
+            <Button type="button" variant="secondary" onClick={() => goToStep(step - 1)} className="facet-field-btn flex-1">
+              <ArrowLeft className="h-5 w-5" aria-hidden />{isDa ? 'Tilbage' : 'Back'}
+            </Button>
+          )}
+          <Button type="button" onClick={nextStep} className="facet-field-btn flex-[1.4]">
+            {isDa ? 'Næste' : 'Next'}<ArrowRight className="h-5 w-5" aria-hidden />
+          </Button>
+        </div>
+      ) : (
       <div className="sticky bottom-0 bg-background border-t border-border pt-3 pb-3 flex flex-col sm:flex-row gap-3 z-10">
+        {stepped && (
+          <Button type="button" variant="secondary" onClick={() => goToStep(step - 1)} className="facet-field-btn">
+            <ArrowLeft className="h-5 w-5" aria-hidden />{isDa ? 'Tilbage' : 'Back'}
+          </Button>
+        )}
         <Button type="submit" disabled={isSubmitting || conflictDetails.length > 0 || (crossDepartmentEdit && (sourceVacationsLoading || !!sourceVacationsError))} className="flex-1">
           <Edit3 className="mr-2 h-4 w-4" />
           {isSubmitting ? t('planner.operations.saving') : currentAssignment ? t('common.update') : t('common.create')}
@@ -642,6 +730,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
 
         {canPublishTasks && selectedDay}
       </div>
+      )}
     </form>
   );
 };

@@ -45,8 +45,9 @@ interface UseOptimizedAssignmentsResult {
   deleteAssignmentsByGroupId: (groupId: string) => Promise<void>;
   detachFromGroup: (id: string) => Promise<boolean>;
   publishAssignment: (id: string) => Promise<void>;
-  publishAssignmentsByDate: (date: string) => Promise<void>;
-  publishAssignmentsByIds: (ids: string[]) => Promise<void>;
+  /** Resolves true when the day was published (errors are shown as a toast and resolve false). */
+  publishAssignmentsByDate: (date: string) => Promise<boolean>;
+  publishAssignmentsByIds: (ids: string[]) => Promise<boolean>;
   setAssignments: React.Dispatch<React.SetStateAction<Assignment[]>>;
 }
 
@@ -746,15 +747,17 @@ export const useOptimizedAssignments = (filter: FilterType = 'all', calendarDepa
       if (assignmentIds.length > 0) await PlannerChangeLogger.logPublish(assignmentIds);
       toast({ title: t('planner.dayPublished'), description: t('planner.dayPublishedMsg', { date }) });
       await refetch();
+      return true;
     } catch (error) {
       if (import.meta.env.DEV) console.error('[useOptimizedAssignments] Publish by date failed:', error);
       await refetch();
       toast({ title: t('common.error'), description: error instanceof Error ? error.message : t('planner.errorPublishingDay'), variant: "destructive" });
+      return false;
     }
   }, [toast, t, refetch, setAssignments, assignments, user]);
 
   const publishAssignmentsByIds = useCallback(async (ids: string[]) => {
-    if (!ids || ids.length === 0) return;
+    if (!ids || ids.length === 0) return false;
     notifyOwnAction();
     const idSet = new Set(ids);
     try {
@@ -763,10 +766,12 @@ export const useOptimizedAssignments = (filter: FilterType = 'all', calendarDepa
       await PlannerChangeLogger.logPublish(ids);
       toast({ title: t('planner.dayPublished'), description: `${ids.length}` });
       await refetch();
+      return true;
     } catch (error) {
       if (import.meta.env.DEV) console.error('[useOptimizedAssignments] Publish by ids failed:', error);
       await refetch();
       toast({ title: t('common.error'), description: error instanceof Error ? error.message : t('planner.errorPublishingDay'), variant: 'destructive' });
+      return false;
     }
   }, [toast, t, refetch, setAssignments, user]);
 

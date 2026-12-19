@@ -124,3 +124,10 @@ export function defaultTimes(wh: WorkHours, date: string | Date): { fromTime: st
   const h = dayHours(wh, date) ?? wh[1] ?? DEFAULT_WORK_HOURS[1]!;
   return { fromTime: h.start, toTime: h.end };
 }
+
+/** How booked someone is on `date`, in whole percent of the norm (can pass 100 with overtime; 0 on a day off). */
+export function loadPercent(intervals: Array<{ from?: string | null; to?: string | null }>, wh: WorkHours, date: string | Date): number {
+  const norm = normMinutes(wh, date);
+  if (!norm) return 0;
+  return Math.round((bookedMinutes(intervals) / norm) * 100);
+}

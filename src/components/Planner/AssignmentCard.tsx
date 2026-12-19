@@ -23,7 +23,7 @@ import { usePlannerWeekData } from '@/context/PlannerWeekDataContext';
 import type { Employee } from '@/types/employee';
 import type { AssignmentConflict } from '@/utils/assignmentConflicts';
 import { cn } from '@/lib/utils';
-import { useSwipeAction } from '@/hooks/ui/useSwipeAction';
+import { useSwipeAction, SWIPE_THRESHOLD } from '@/hooks/ui/useSwipeAction';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface AssignmentCardProps {
@@ -141,8 +141,9 @@ const AssignmentCardBody: React.FC<AssignmentCardProps & { employees: Employee[]
   };
 
   const isMobile = useIsMobile();
+  const swipeEnabled = isMobile && canEdit && !selectionActive && !operationState;
   const swipe = useSwipeAction({
-    enabled: isMobile && canEdit && !selectionActive && !operationState,
+    enabled: swipeEnabled,
     onRight: !isPublished && onPublish ? () => { void handlePublishClick(assignment.id); } : undefined,
     onLeft: onDelete,
   });
@@ -165,19 +166,30 @@ const AssignmentCardBody: React.FC<AssignmentCardProps & { employees: Employee[]
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <div className="relative h-full w-full">
-        {swipe.dx !== 0 && (
-          <div aria-hidden className={cn('absolute inset-0 flex items-center rounded-xl px-4 text-sm font-semibold', swipe.dx > 0 ? 'justify-start bg-success text-success-foreground' : 'justify-end bg-destructive text-destructive-foreground')}>
-            {swipe.dx > 0 ? <><Send className="mr-2 h-4 w-4" />{t('planner.contextMenu.publish')}</> : <>{t('planner.contextMenu.delete')}<Trash2 className="ml-2 h-4 w-4" /></>}
-          </div>
-        )}
+        <div className="relative h-full w-full" data-swipe-action={swipeEnabled ? '' : undefined}>
+        {swipe.dx !== 0 && (() => {
+          // The action grows while you pull and pops when letting go will do it.
+          const ready = Math.abs(swipe.dx) >= SWIPE_THRESHOLD;
+          const scale = 0.7 + 0.3 * Math.min(1, Math.abs(swipe.dx) / SWIPE_THRESHOLD);
+          const Icon = swipe.dx > 0 ? Send : Trash2;
+          const label = swipe.dx > 0 ? t('planner.contextMenu.publish') : t('planner.contextMenu.delete');
+          return (
+            <div aria-hidden className={cn('absolute inset-0 flex items-center gap-2 rounded-card px-5 text-sm font-semibold',
+              swipe.dx > 0 ? 'justify-start bg-success-soft text-success-soft-foreground' : 'flex-row-reverse justify-start bg-destructive-soft text-destructive-soft-foreground')}>
+              <span key={ready ? 'ready' : 'pull'} className={cn('flex h-9 w-9 items-center justify-center rounded-full bg-card/70', ready && 'facet-pop bg-card')} style={{ transform: ready ? undefined : `scale(${scale})` }}>
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className={cn('motion-safe:transition-opacity motion-safe:duration-140', ready ? 'opacity-100' : 'opacity-60')}>{label}</span>
+            </div>
+          );
+        })()}
         <Card
           className={cn(
             'group spotlight relative flex h-full w-full flex-col p-3 rounded-card bg-card border-border/60 shadow-flade overflow-hidden facet-lift',
             hasConflict && 'border-destructive/40',
 
             isLoading && 'opacity-75',
-            swipe.dx === 0 && 'transition-transform duration-200',
+            swipe.dx === 0 && 'transition-transform duration-320 ease-facet',
             (onViewDetails || selectionActive) && 'cursor-pointer',
             selected && 'ring-2 ring-primary'
           )}

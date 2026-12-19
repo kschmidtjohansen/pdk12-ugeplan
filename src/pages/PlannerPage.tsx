@@ -49,6 +49,9 @@ import { isTemporaryExpiredOn } from '@/utils/employeeAvailability';
 import { sharedCalendarTasks, sameAssignmentScope } from '@/utils/calendarScope';
 
 import { Button } from '@/components/ui/button';
+import PublishCelebration from '@/components/Planner/PublishCelebration';
+import { usePageSwipe, useSlideOnChange } from '@/hooks/ui/usePageSwipe';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/hooks/use-toast';
 import { setPlannerWeek } from '@/stores/plannerWeekStore';
 const BulkAssignEmployeeDialog = lazy(() => import('@/components/Planner/BulkAssignEmployeeDialog'));
@@ -267,6 +270,12 @@ const PlannerPage: React.FC = () => {
 
   const { handlePrefetchAssignments, handleCancelPrefetch } = useAdjacentWeekPrefetch();
 
+  // Swipe between weeks on the phone; the new week glides in from the side it came from.
+  const isPhone = useIsMobile();
+  const weekPanelRef = React.useRef<HTMLDivElement>(null);
+  useSlideOnChange(weekPanelRef, selectedYear * 100 + selectedWeek);
+  const weekSwipe = usePageSwipe({ enabled: isPhone, onLeft: handleNextWeek, onRight: handlePreviousWeek });
+
   const handleOpenCreateDialog = useCallback((date: string) => {
     setCurrentAssignment(null);
     setSelectedDay(date);
@@ -399,13 +408,16 @@ const PlannerPage: React.FC = () => {
     ? { ...expandedDays, ...Object.fromEntries(sortedWeekAssignments.map(a => [a.date, true])) }
     : expandedDays, [expandedDays, filtersActive, sortedWeekAssignments]);
   // Define handlers that use the optimized hooks
+  const [celebration, setCelebration] = useState<string | null>(null);
+  const endCelebration = useCallback(() => setCelebration(null), []);
   const handlePublishDay = useCallback(async (date: string) => {
-    if (filtersActive) {
-      await publishAssignmentsByIds(sortedWeekAssignments.filter(a => a.date === date && !a.published).map(a => a.id));
-    } else {
-      await publishAssignmentsByDate(date);
-    }
-  }, [publishAssignmentsByDate, publishAssignmentsByIds, filtersActive, sortedWeekAssignments]);
+    // Whether this publish finishes the week (counted before, as the list refreshes afterwards).
+    const restOfWeek = weekAssignments.filter(a => a.date !== date && !a.published).length;
+    const ok = filtersActive
+      ? await publishAssignmentsByIds(sortedWeekAssignments.filter(a => a.date === date && !a.published).map(a => a.id))
+      : await publishAssignmentsByDate(date);
+    if (ok) setCelebration(restOfWeek === 0 && !filtersActive ? (currentLanguage === 'da' ? 'Hele ugen er publiceret' : 'The whole week is published') : (currentLanguage === 'da' ? 'Dagen er publiceret' : 'The day is published'));
+  }, [publishAssignmentsByDate, publishAssignmentsByIds, filtersActive, sortedWeekAssignments, weekAssignments, currentLanguage]);
 
   // Quick move: shift a single assignment N days with an undo toast
   const handleQuickMove = useCallback(async (assignment: Assignment, days: number) => {
@@ -765,6 +777,7 @@ const PlannerPage: React.FC = () => {
 
 
         {/* Main Content — skeleton reserves the same vertical space as the week list */}
+        <div ref={weekPanelRef} {...weekSwipe}>
 
         {error ? (<div role="alert" className="border border-destructive p-4"><p>{t('planner.operationsOverview.error')}</p><Button variant="outline" onClick={() => refetch()}>{t('planner.operationsOverview.retry')}</Button></div>) : loading ? (
           <div aria-label={`${t('common.loading')}...`}>
@@ -828,6 +841,7 @@ const PlannerPage: React.FC = () => {
             />
           </PlannerActionsProvider></PlannerWeekDataProvider>
         )}
+        </div>
 
 
         <Sheet open={!wide && !!panel && (viewMode === 'board' || viewMode === 'map')} onOpenChange={o => { if (!o) setSelectedTaskId(null); }}>
@@ -836,6 +850,8 @@ const PlannerPage: React.FC = () => {
             {!wide && panel}
           </SheetContent>
         </Sheet>
+
+        <PublishCelebration message={celebration} onDone={endCelebration} />
 
         {/* Assignment Dialog */}
         {isDialogOpen && (

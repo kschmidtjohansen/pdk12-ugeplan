@@ -95,6 +95,13 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Tom side | `EmptyState` med `.facet-empty-icon` | Ikon i glasbrik, toner ind |
 | Indlæsning | `ListSkeleton` med `.facet-skeleton` | Bølge i indholdets form |
 | Træk for at opdatere | `PullToRefresh` med `.facet-ptr` | Glasring der fyldes, gummibånd-modstand |
+| Ny opgave i trin | `StepProgress`, `StepSummary`, `.facet-step-fill` | Kun nye opgaver på telefonen: Hvad → Hvornår → Hvem og bil → Tjek |
+| Swipe mellem uger | `usePageSwipe`, `useSlideOnChange` | Ugeplanen på telefon; ugen glider ind fra den side, den kom fra (også med pilene). Starter ikke på kort med eget swipe (`data-swipe-action`), kort eller rullefelter |
+| Swipe på opgavekort | `useSwipeAction` | Handlingen vokser under træk og fjedrer, når man kan slippe |
+| Belægningsring | `LoadRing`, `.facet-ring` | Medarbejderkort: andel af dagens normtid; gul over 100 % |
+| Bilkort der vender | `.facet-flip`, `-inner`, `-face`, `-back` | Bagsiden viser dagens ture; den skjulte side er `inert` |
+| Fejring | `PublishCelebration`, `.facet-confetti` | Når en dag eller hele ugen publiceres. Kun flueben ved "Reducer bevægelse" |
+| Skærmens nedtælling | `.facet-screen-countdown`, `.facet-screen-stagger` | Ring til næste side; kortene på en ny side kommer ind ét ad gangen |
 
 ## Værn
 

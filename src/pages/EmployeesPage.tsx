@@ -33,6 +33,8 @@ import { da as daLocale } from 'date-fns/locale';
 import { SlidingSegments } from '@/components/ui/sliding-segments';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import EmployeeCardGrid, { type EmployeeCardInfo } from '@/components/Employees/EmployeeCardGrid';
+import { useWorkHours } from '@/hooks/useWorkHours';
+import { loadPercent } from '@/lib/workHours';
 import EmployeeDetailPanel, { type WeekDay } from '@/components/Employees/EmployeeDetailPanel';
 import EmptyState from '@/components/shared/EmptyState';
 import ListSkeleton from '@/components/shared/ListSkeleton';
@@ -122,6 +124,7 @@ const EmployeesPage: React.FC = () => {
     return n ? `BIL ${String(n).replace(/^bil\s*/i, '')}` : undefined;
   }, [carById]);
   const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+  const { workHours } = useWorkHours(selectedDepartmentId);
   const cardInfo = useMemo(() => {
     const map = new Map<string, EmployeeCardInfo>();
     const today = new Date();
@@ -135,10 +138,11 @@ const EmployeesPage: React.FC = () => {
         formatDate: d => format(parseISO(d), 'd. MMM', { locale: da ? daLocale : undefined }),
       });
       const cur = currentOrNext(list, nowMinutes);
-      map.set(e.id, { status, carLabel: cur ? carLabel(cur) : undefined });
+      const load = loadPercent(list.map(a => ({ from: a.fromTime, to: a.toTime })), workHours, todayStr);
+      map.set(e.id, { status, carLabel: cur ? carLabel(cur) : undefined, load, loadLabel: da ? `Booket ${load} % af normtiden i dag` : `Booked ${load} % of today's norm time` });
     });
     return map;
-  }, [employees, assignments, vacations, todayStr, nowMinutes, da, sickIds, canSeeSickReason, trainingIds, carLabel]);
+  }, [employees, assignments, vacations, todayStr, nowMinutes, da, sickIds, canSeeSickReason, trainingIds, carLabel, workHours]);
   const onJobIds = useMemo(() => new Set([...cardInfo].filter(([, i]) => i.status.kind === 'onjob' || i.status.kind === 'double').map(([id]) => id)), [cardInfo]);
   const absentIds = useMemo(() => new Set(employees.filter(e => e.onLeave || onLeaveTodayIds.has(e.id) || trainingIds.has(e.id) || sickIds.has(e.id)).map(e => e.id)), [employees, onLeaveTodayIds, trainingIds, sickIds]);
   const filteredEmployees = useMemo(() => segment === 'onjob'
