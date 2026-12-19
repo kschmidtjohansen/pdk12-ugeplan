@@ -23,3 +23,24 @@ describe('Mobilmenuens bevarede handlinger', () => {
     expect(screen.getByRole('link', { name: /Ugeplan/ })).toHaveAttribute('href', '/planner');
   });
 });
+describe('Den glidende pille i bundmenuen', () => {
+  it('lægger pillen under det valgte punkt, når der er målt en størrelse', () => {
+    const rect = (left: number, width: number) => ({ left, top: 6, width, height: 30, right: left + width, bottom: 36, x: left, y: 6, toJSON: () => ({}) });
+    const spyRect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.tagName === 'UL') return rect(0, 360) as DOMRect;
+      return rect(this.closest('a[href="/planner"]') ? 120 : 0, 56) as DOMRect;
+    });
+    const spyWidth = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(56);
+    render(<MemoryRouter initialEntries={['/planner']}><MobileBottomNav /></MemoryRouter>);
+    const thumb = screen.getByTestId('nav-thumb');
+    expect(thumb.style.transform).toBe('translate(120px, 0px)');
+    expect(thumb.style.width).toBe('56px');
+    expect(screen.getByRole('navigation')).toHaveAttribute('data-thumb', 'true');
+    spyRect.mockRestore();
+    spyWidth.mockRestore();
+  });
+  it('viser ingen pille, når intet punkt er valgt', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><MobileBottomNav /></MemoryRouter>);
+    expect(screen.queryByTestId('nav-thumb')).not.toBeInTheDocument();
+  });
+});

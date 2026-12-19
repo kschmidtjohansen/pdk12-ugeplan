@@ -37,7 +37,7 @@ const KpiRow: React.FC<KpiRowProps> = ({ label, value, total, icon: Icon, onClic
       </span>
       <ArrowUpRight aria-hidden className="h-3.5 w-3.5 text-muted-foreground" />
       <span className="col-span-2 flex items-baseline gap-1 pl-6 tabular-nums">
-        <NumberTicker value={value} className="text-3xl font-semibold leading-none text-foreground" />
+        <NumberTicker value={value} countUpOnMount className="text-3xl font-semibold leading-none text-foreground" />
         {total !== undefined && <span className="text-sm text-muted-foreground">/ {total}</span>}
       </span>
     </Button>

@@ -15,6 +15,7 @@ import { getDailyQuote } from '@/utils/dailyQuotes';
 import AbsentEmployeesList from './AbsentEmployeesList';
 import CarAvailabilityModal from './CarAvailabilityModal';
 import GlobalSearch from './GlobalSearch';
+import { NumberTicker } from '@/components/ui/number-ticker';
 import StatusPill from './StatusPill';
 import StatusDetailSheet from './StatusDetailSheet';
 import { DutyDetailPanel, AvailableCarsPanel, ExpiringTempsPanel } from './StatusPanels';
@@ -26,17 +27,21 @@ import { cn } from '@/lib/utils';
 import type { Duty } from '@/types/duty';
 
 /** Lærredets nøgletal under hilsenen: stort tal, kort forklaring, klik åbner detaljer. */
-const KpiStat: React.FC<{ label: string; value: React.ReactNode; sub?: string; onClick?: () => void; tone?: 'warning' }> = ({ label, value, sub, onClick, tone }) => {
+const KpiStat: React.FC<{ label: string; value: number; total?: number; sub?: string; onClick?: () => void; tone?: 'warning'; index?: number }> = ({ label, value, total, sub, onClick, tone, index = 0 }) => {
+  const style = { '--i': index } as React.CSSProperties;
   const body = (
     <>
       <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{label}</span>
-      <span className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground tabular-nums">{value}</span>
+      <span className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground tabular-nums">
+        <NumberTicker value={value} countUpOnMount />
+        {total !== undefined && <span className="text-xl text-muted-foreground">/{total}</span>}
+      </span>
       {sub && <span className={cn('truncate text-xs', tone === 'warning' ? 'font-semibold text-warning-soft-foreground' : 'text-muted-foreground')}>{sub}</span>}
     </>
   );
   return onClick
-    ? <button type="button" onClick={onClick} className="flex min-w-0 flex-col items-start gap-0.5 rounded-card px-3 py-2 text-left transition-colors duration-140 ease-facet hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{body}</button>
-    : <div className="flex min-w-0 flex-col items-start gap-0.5 px-3 py-2">{body}</div>;
+    ? <button type="button" onClick={onClick} style={style} className="facet-rise facet-tilt flex min-w-0 flex-col items-start gap-0.5 rounded-card px-3 py-2 text-left transition-colors duration-140 ease-facet hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{body}</button>
+    : <div style={style} className="facet-rise flex min-w-0 flex-col items-start gap-0.5 px-3 py-2">{body}</div>;
 };
 
 const greetKey = (h: number) =>
@@ -162,10 +167,10 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
       </figure>
 
       <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-1 sm:mt-5 lg:grid-cols-4">
-        <KpiStat label={da ? 'Opgaver i dag' : 'Tasks today'} value={taskCount} sub={noCrew ? (da ? `${noCrew} mangler hold` : `${noCrew} need a crew`) : (da ? `${placeCount} adresser` : `${placeCount} addresses`)} tone={noCrew ? 'warning' : undefined} onClick={() => navigate('/planner')} />
-        <KpiStat label={da ? 'Vagter i dag' : 'Duties today'} value={dutyCount} sub={dutyCount ? dutySub : t('ui.noDutyToday')} onClick={() => setPanel('duty')} />
-        <KpiStat label={da ? 'Fraværende' : 'Absent'} value={metrics.absentEmployees.count} sub={metrics.absentEmployees.count === 0 ? (da ? 'Alle er på arbejde' : 'Everyone is in') : isAdmin ? absentParts : undefined} onClick={() => setPanel('absent')} />
-        <KpiStat label={da ? 'Ledige biler' : 'Free cars'} value={<>{metrics.availableCars.count}<span className="text-xl text-muted-foreground">/{metrics.availableCars.total}</span></>} sub={da ? `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} medarbejdere ledige` : `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} people free`} onClick={() => setPanel('car')} />
+        <KpiStat label={da ? 'Opgaver i dag' : 'Tasks today'} value={taskCount} sub={noCrew ? (da ? `${noCrew} mangler hold` : `${noCrew} need a crew`) : (da ? `${placeCount} adresser` : `${placeCount} addresses`)} tone={noCrew ? 'warning' : undefined} onClick={() => navigate('/planner')} index={0} />
+        <KpiStat label={da ? 'Vagter i dag' : 'Duties today'} value={dutyCount} sub={dutyCount ? dutySub : t('ui.noDutyToday')} onClick={() => setPanel('duty')} index={1} />
+        <KpiStat label={da ? 'Fraværende' : 'Absent'} value={metrics.absentEmployees.count} sub={metrics.absentEmployees.count === 0 ? (da ? 'Alle er på arbejde' : 'Everyone is in') : isAdmin ? absentParts : undefined} onClick={() => setPanel('absent')} index={2} />
+        <KpiStat label={da ? 'Ledige biler' : 'Free cars'} value={metrics.availableCars.count} total={metrics.availableCars.total} index={3} sub={da ? `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} medarbejdere ledige` : `${metrics.availableEmployees.count}/${metrics.availableEmployees.total} people free`} onClick={() => setPanel('car')} />
       </div>
       {expiring.length > 0 && (
         <div className="mt-2 px-3">

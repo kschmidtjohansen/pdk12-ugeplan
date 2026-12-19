@@ -1,5 +1,5 @@
 import { useAuth } from '@/context/AuthContext';
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
@@ -27,6 +27,25 @@ const MobileBottomNav: React.FC = () => {
   const moreRoutes = ['/warehouse', '/cars', '/employees', '/vacation', '/admin'];
   const moreActive = moreRoutes.some((r) => location.pathname.startsWith(r));
 
+  // One pill that glides to the active tab (measured from the DOM, so it follows NavLink's own matching).
+  const listRef = useRef<HTMLUListElement>(null);
+  const [thumb, setThumb] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const tabKey = TABS.map((tab) => tab.to).join('|');
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const pill = list.querySelector<HTMLElement>('[aria-current="page"] .facet-tab-pill, [data-more-active="true"] .facet-tab-pill');
+      if (!pill || !pill.offsetWidth) { setThumb(null); return; }
+      const listBox = list.getBoundingClientRect();
+      const box = pill.getBoundingClientRect();
+      setThumb({ left: box.left - listBox.left, top: box.top - listBox.top, width: box.width, height: box.height });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [location.pathname, moreActive, tabKey]);
+
   return (
     <nav
       role="navigation"
@@ -35,8 +54,17 @@ const MobileBottomNav: React.FC = () => {
         'facet-bottom-nav overflow-hidden rounded-[26px] p-1.5'
       )}
       aria-label="Mobil navigation"
+      data-thumb={thumb ? 'true' : undefined}
     >
-      <ul className="flex items-stretch justify-around min-h-[56px] gap-1">
+      <ul ref={listRef} className="relative isolate flex items-stretch justify-around min-h-[56px] gap-1">
+        {thumb && (
+          <span
+            aria-hidden
+            data-testid="nav-thumb"
+            className="facet-nav-thumb pointer-events-none absolute left-0 top-0 -z-10 rounded-full"
+            style={{ transform: `translate(${thumb.left}px, ${thumb.top}px)`, width: thumb.width, height: thumb.height }}
+          />
+        )}
         {TABS.map(({ to, label, icon: Icon, badge }) => (
           <li key={to} className="flex-1">
             <NavLink
@@ -52,7 +80,9 @@ const MobileBottomNav: React.FC = () => {
               {({ isActive }) => (
                 <>
                   <span className="facet-tab-pill relative flex items-center justify-center rounded-full px-3.5 py-1">
-                    <Icon className={cn('h-[22px] w-[22px]', isActive && 'stroke-[2.25]')} />
+                    <span key={isActive ? 'on' : 'off'} className={cn('flex', isActive && 'facet-pop')}>
+                      <Icon className={cn('h-[22px] w-[22px]', isActive && 'stroke-[2.25]')} />
+                    </span>
                     {!!badge && badge > 0 && (
                       <span
                         aria-label={isDa ? `${badge} nye beskeder` : `${badge} new messages`}
@@ -73,6 +103,7 @@ const MobileBottomNav: React.FC = () => {
             variant="ghost"
             type="button"
             aria-expanded={openMobile}
+            data-more-active={moreActive ? 'true' : undefined}
             onClick={() => setOpenMobile(true)}
             className={cn(
               'relative flex flex-col items-center justify-center gap-0.5 h-full w-full min-h-[56px] rounded-[20px] text-[11px] hover:bg-transparent',
@@ -81,7 +112,9 @@ const MobileBottomNav: React.FC = () => {
             )}
             aria-label={isDa ? 'Mere' : 'More'}
           >
-            <span className="facet-tab-pill flex items-center justify-center rounded-full px-3.5 py-1"><MoreHorizontal className="h-[22px] w-[22px]" /></span>
+            <span className="facet-tab-pill flex items-center justify-center rounded-full px-3.5 py-1">
+              <span key={moreActive ? 'on' : 'off'} className={cn('flex', moreActive && 'facet-pop')}><MoreHorizontal className="h-[22px] w-[22px]" /></span>
+            </span>
             <span className="leading-none">{isDa ? 'Mere' : 'More'}</span>
           </Button>
         </li>

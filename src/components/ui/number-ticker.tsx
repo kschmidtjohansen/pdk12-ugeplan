@@ -5,6 +5,8 @@ interface NumberTickerProps extends React.HTMLAttributes<HTMLSpanElement> {
   value: number
   /** Animation duration in ms. */
   duration?: number
+  /** Count up from 0 the first time the number is shown (dashboard numbers). */
+  countUpOnMount?: boolean
 }
 
 const prefersReducedMotion = () =>
@@ -18,9 +20,11 @@ const prefersReducedMotion = () =>
  * be left half-way (it once showed 2 instead of 4 on the dashboard), so the final value is set when the tab
  * is hidden and again by a timer right after the animation should have ended.
  */
-const NumberTicker: React.FC<NumberTickerProps> = ({ value, duration = 600, className, ...props }) => {
-  const [display, setDisplay] = React.useState(value)
-  const fromRef = React.useRef(value)
+const NumberTicker: React.FC<NumberTickerProps> = ({ value, duration = 600, countUpOnMount = false, className, ...props }) => {
+  // Counting up starts at 0 so the first paint doesn't flash the final number.
+  const countUp = countUpOnMount && value > 0 && !prefersReducedMotion()
+  const [display, setDisplay] = React.useState(countUp ? 0 : value)
+  const fromRef = React.useRef(countUp ? 0 : value)
 
   React.useEffect(() => {
     const from = fromRef.current

@@ -17,6 +17,8 @@ import ListSkeleton from '@/components/shared/ListSkeleton';
 import ErrorState from '@/components/shared/ErrorState';
 import CaseNumber from '@/components/shared/CaseNumber';
 import { Assignment } from '@/types/assignment';
+import { LiveDot } from '@/components/ui/live-dot';
+import TaskNote from './TaskNote';
 
 const AssignmentDetailsDialog = lazy(() => import('./AssignmentDetailsDialog'));
 const OnMyWaySmsDialog = lazy(() => import('./OnMyWaySmsDialog'));
@@ -48,6 +50,13 @@ const MinDag: React.FC = () => {
   const [retrying, setRetrying] = useState(false);
   const [isSmsOpen, setIsSmsOpen] = useState(false);
   const [smsCaseNumber, setSmsCaseNumber] = useState<string | null>(null);
+  // Descriptions that are folded out on a card (long ones are clamped to three lines).
+  const [openNotes, setOpenNotes] = useState<Set<string>>(() => new Set());
+  const toggleNote = (id: string) => setOpenNotes(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
   const todayStr = format(new Date(), 'yyyy-MM-dd');
   const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
@@ -252,7 +261,8 @@ const MinDag: React.FC = () => {
               </>
             )}
           </span>
-          {focus.case_number && <span className="ml-auto shrink-0 font-mono text-xs font-medium">#{focus.case_number}</span>}
+          {focusIsNow && <LiveDot className="ml-auto shrink-0" />}
+          {focus.case_number && <span className={cn('shrink-0 font-mono text-xs font-medium', !focusIsNow && 'ml-auto')}>#{focus.case_number}</span>}
         </div>
       )}
 
@@ -265,7 +275,7 @@ const MinDag: React.FC = () => {
         </div>
         {todayAssignments.length > 0 && (
           <span className="pb-1 text-sm text-muted-foreground tabular-nums">
-            {visibleIndex + 1} {isDa ? 'af' : 'of'} {todayAssignments.length}
+            <span key={visibleIndex} className="facet-rise inline-block">{visibleIndex + 1}</span> {isDa ? 'af' : 'of'} {todayAssignments.length}
           </span>
         )}
       </header>
@@ -393,7 +403,13 @@ const MinDag: React.FC = () => {
                     </dl>
 
                     {assignment.description && (
-                      <p className="mx-[18px] mb-4 line-clamp-3 rounded-[14px] bg-muted/70 px-3 py-2.5 text-[13px] text-muted-foreground">{assignment.description}</p>
+                      <TaskNote
+                        id={assignment.id}
+                        text={assignment.description}
+                        open={openNotes.has(assignment.id)}
+                        onToggle={() => toggleNote(assignment.id)}
+                        isDa={isDa}
+                      />
                     )}
 
                     <div className="mt-auto flex gap-2 px-3.5 pb-3.5">

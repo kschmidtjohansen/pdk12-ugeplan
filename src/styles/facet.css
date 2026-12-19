@@ -644,3 +644,70 @@ html.sollys .facet-duty-chip { background: hsl(var(--card)); border-color: hsl(v
 .facet-hatch-off {
   background: repeating-linear-gradient(135deg, hsl(var(--muted)) 0 6px, hsl(var(--muted) / 0.5) 6px 12px);
 }
+
+/* ---------- Bevægelse, runde 2 (dec. 2026) ----------
+   Egne udgaver af animerede komponenter (inspireret af InfiWeb CRAFT), kun med
+   Facets kurve og varigheder. Alt slås fra ved "Reducer bevægelse" og i Sollys. */
+
+/* Indgang: et element glider 6 px op og toner frem. --i forskyder (40 ms pr. trin, højst 8). */
+@keyframes facet-rise { from { opacity: 0; transform: translateY(6px); } }
+.facet-rise { animation: facet-rise var(--dur-slow) var(--ease-facet) backwards; animation-delay: calc(min(var(--i, 0), 8) * 40ms); }
+/* Samme indgang for de første børn i en beholder (login-felter, indhold i ark) */
+.facet-flow > * { animation: facet-rise var(--dur-slow) var(--ease-facet) backwards; }
+.facet-flow > :nth-child(2) { animation-delay: 40ms; }
+.facet-flow > :nth-child(3) { animation-delay: 80ms; }
+.facet-flow > :nth-child(4) { animation-delay: 120ms; }
+.facet-flow > :nth-child(5) { animation-delay: 160ms; }
+.facet-flow > :nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Pop: et ikon, der lige er blevet valgt, fjedrer én gang */
+@keyframes facet-pop { 0% { transform: scale(0.86); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.facet-pop { animation: facet-pop var(--dur-slow) var(--ease-facet); }
+
+/* Vip: kort, man kan trykke på, vipper let efter musen (kun mus, sættes af spotlight.ts) */
+@media (hover: hover) and (pointer: fine) {
+  .facet-tilt {
+    transform: perspective(800px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+    transition: transform var(--dur-medium) var(--ease-facet), box-shadow var(--dur-fast) var(--ease-facet);
+    will-change: transform;
+  }
+  .facet-tilt:not(:hover) { --tilt-x: 0deg; --tilt-y: 0deg; }
+  .facet-lift.facet-tilt:hover { transform: perspective(800px) translateY(-2px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)); }
+}
+
+/* Bundmenuen: én pille, der glider hen under det valgte punkt */
+.facet-nav-thumb {
+  background: hsl(197 100% 92%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 4px 10px -6px hsl(var(--primary) / 0.6);
+  transition: transform var(--dur-slow) var(--ease-facet), width var(--dur-slow) var(--ease-facet), opacity var(--dur-fast) var(--ease-facet);
+}
+.dark .facet-nav-thumb { background: hsl(197 60% 20%); box-shadow: none; }
+html.sollys .facet-nav-thumb { background: hsl(var(--primary)); box-shadow: none; }
+.facet-bottom-nav[data-thumb="true"] .facet-tab-active .facet-tab-pill { background: transparent; box-shadow: none; }
+html.sollys .facet-bottom-nav[data-thumb="true"] .facet-tab-active .facet-tab-pill { color: hsl(var(--primary-foreground)); }
+
+/* Min Dag: kortet i midten står frem, naboerne træder lidt tilbage, mens man swiper */
+@keyframes facet-deck-depth {
+  0%, 100% { transform: scale(0.93); opacity: 0.6; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@supports (animation-timeline: view()) {
+  .facet-deck > li { animation: facet-deck-depth linear both; animation-timeline: view(inline); }
+}
+.facet-field-btn { transition: transform var(--dur-fast) var(--ease-facet), background-color var(--dur-fast) var(--ease-facet); }
+.facet-field-btn:active { transform: scale(0.97); }
+
+/* Fold ud: tekst, der er klippet til tre linjer, glider op til sin fulde højde */
+.facet-fold { transition: max-height var(--dur-slow) var(--ease-facet); }
+
+/* Login: lille mærke, der toner ind i feltet, når e-mailen ser rigtig ud */
+.facet-field-ok { transition: opacity var(--dur-medium) var(--ease-facet), transform var(--dur-medium) var(--ease-facet); }
+.facet-field-ok[data-show="false"] { opacity: 0; transform: scale(0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .facet-rise, .facet-flow > *, .facet-pop, .facet-deck > li { animation: none !important; }
+  .facet-tilt, .facet-nav-thumb, .facet-field-btn, .facet-fold, .facet-field-ok { transition: none !important; }
+  .facet-tilt, .facet-field-btn:active { transform: none !important; }
+}
+html.sollys .facet-deck > li { animation: none; }
+html.sollys .facet-tilt { transform: none; }
