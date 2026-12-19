@@ -19,3 +19,25 @@ describe('NumberTicker', () => {
     expect(screen.getByTestId('t').textContent).toBe('4');
   });
 });
+
+describe('NumberTicker med optælling', () => {
+  it('tæller op fra 0 første gang og ender på værdien', () => {
+    vi.useFakeTimers();
+    let frameCb: FrameRequestCallback | null = null;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frameCb = cb; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    render(<NumberTicker value={8} countUpOnMount data-testid="t" />);
+    expect(screen.getByTestId('t').textContent).toBe('0');
+    act(() => { frameCb?.(performance.now() + 300); });
+    const mid = Number(screen.getByTestId('t').textContent);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(8);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByTestId('t').textContent).toBe('8');
+  });
+  it('viser værdien med det samme ved "Reducer bevægelse"', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
+    render(<NumberTicker value={5} countUpOnMount data-testid="t" />);
+    expect(screen.getByTestId('t').textContent).toBe('5');
+  });
+});

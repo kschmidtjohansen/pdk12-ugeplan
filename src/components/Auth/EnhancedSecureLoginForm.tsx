@@ -19,6 +19,9 @@ interface EnhancedSecureLoginFormProps {
 const REMEMBER_KEY = 'auth_remember_me';
 const LAST_EMAIL_KEY = 'auth_last_email';
 
+/** Light check for the field's tick mark only; the server decides what is valid. */
+export const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
 type ErrorKind = 'invalid' | 'network' | 'timeout' | 'locked' | 'required' | 'unknown';
 
 const classifyError = (raw: unknown): ErrorKind => {
@@ -60,6 +63,18 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
   );
   const [isPasskeyLoading, setIsPasskeyLoading] = useState(false);
   const [passkeyAvailable] = useState(isPasskeyAvailable);
+  const [capsLock, setCapsLock] = useState(false);
+  const [shake, setShake] = useState(false);
+  const emailOk = looksLikeEmail(email);
+  // The shake class is removed again after the animation (220 ms), so the next wrong try shakes too.
+  useEffect(() => {
+    if (!shake) return;
+    const id = window.setTimeout(() => setShake(false), 260);
+    return () => window.clearTimeout(id);
+  }, [shake]);
+  const onPasswordKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (typeof e.getModifierState === 'function') setCapsLock(e.getModifierState('CapsLock'));
+  };
 
   useEffect(() => {
     onBusyChange?.(isLoading || isPasskeyLoading);
@@ -178,6 +193,7 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
         const kind = classifyError(result.error);
         setAttempts((prev) => prev + 1);
         setError(kind === 'unknown' ? 'invalid' : kind);
+        setShake(true);
         if (attempts >= 3) {
           toast.error(
             isDanish ? 'For mange mislykkede forsøg' : 'Too many failed attempts',
@@ -267,7 +283,7 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit} className={`space-y-4 ${errorKind === 'invalid' ? 'login-shake' : ''}`} noValidate aria-describedby={errorKind ? 'login-error' : undefined}>
+        <form onSubmit={handleSubmit} className={`facet-flow space-y-4 ${shake ? 'login-shake' : ''}`} noValidate aria-describedby={errorKind ? 'login-error' : undefined}>
           {passkeyAvailable && (
             <>
               <Button
@@ -299,9 +315,10 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
 
           <div className="space-y-1.5 group">
             <Label htmlFor="email" className="text-[13px] font-semibold text-foreground">{isDanish ? 'E-mail' : 'Email'}</Label>
+            <div className="relative">
             <Input
               id="email"
-              className="h-12 px-4 rounded-xl bg-card border-border shadow-[inset_0_1px_2px_hsl(222_46%_11%/0.04)] transition-all duration-300 focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:border-primary"
+              className="h-12 px-4 pr-11 rounded-xl bg-card border-border shadow-[inset_0_1px_2px_hsl(222_46%_11%/0.04)] transition-all duration-300 focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:border-primary"
               ref={emailRef}
               type="email"
               value={email}
@@ -317,6 +334,13 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
               aria-invalid={errorKind === 'invalid' || errorKind === 'required'}
               aria-required="true"
             />
+            <CheckCircle2
+              aria-hidden
+              data-testid="email-ok"
+              data-show={emailOk && !errorKind ? 'true' : 'false'}
+              className="facet-field-ok pointer-events-none absolute inset-y-0 right-3.5 my-auto h-5 w-5 text-success-soft-foreground"
+            />
+            </div>
           </div>
 
           <div className="space-y-1.5 group">
@@ -332,6 +356,9 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
                 required
                 disabled={isLoading || isBlocked}
                 autoComplete="current-password"
+                onKeyDown={onPasswordKey}
+                onKeyUp={onPasswordKey}
+                onBlur={() => setCapsLock(false)}
                 placeholder={isDanish ? 'Din adgangskode' : 'Your password'}
                 aria-invalid={errorKind === 'invalid' || errorKind === 'required'}
                 aria-required="true"
@@ -354,6 +381,12 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
                 {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
               </Button>
             </div>
+            {capsLock && (
+              <p role="status" className="facet-rise flex items-center gap-1.5 text-xs font-semibold text-warning-soft-foreground">
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
+                {isDanish ? 'Caps Lock er slået til' : 'Caps Lock is on'}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -414,11 +447,16 @@ export const EnhancedSecureLoginForm: React.FC<EnhancedSecureLoginFormProps> = (
           <Button
             type="submit"
             variant={passkeyAvailable ? 'secondary' : 'default'}
-            className="login-submit relative overflow-hidden w-full h-12 sm:h-12 rounded-[14px] font-bold transition-all duration-150 motion-safe:active:scale-[0.98] group"
-            disabled={isLoading || isBlocked || loginTimeout || !isOnline}
+            className={`login-submit relative overflow-hidden w-full h-12 sm:h-12 rounded-[14px] font-bold transition-all duration-150 motion-safe:active:scale-[0.98] group ${success ? 'bg-success-soft text-success-soft-foreground shadow-none hover:bg-success-soft disabled:opacity-100' : ''}`}
+            disabled={isLoading || isBlocked || loginTimeout || !isOnline || success}
             aria-busy={isLoading}
           >
-            {isLoading ? (
+            {success ? (
+              <span className="flex items-center justify-center gap-2">
+                <CheckCircle2 className="facet-pop h-5 w-5" aria-hidden />
+                {isDanish ? 'Logget ind' : 'Signed in'}
+              </span>
+            ) : isLoading ? (
               <span className="flex items-center gap-2">
                 <span aria-hidden className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/40 border-t-primary-foreground" />
                 <span>{t('login.buttonLoading')}</span>

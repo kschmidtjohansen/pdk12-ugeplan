@@ -72,6 +72,22 @@ Logoerne bruges uændrede: `public/favicon.svg` (PolyPlan) og `src/assets/polygo
 Én kurve, `ease-facet` (`cubic-bezier(0.2, 0, 0, 1)`), og tre varigheder: `duration-140` (hover, tryk), `duration-200`
 (menuer, faner) og `duration-320` (paneler, sideskift). Alt respekterer "Reducer bevægelse".
 
+### Bevægelse, runde 2 (dec. 2026)
+
+Egne udgaver af animerede komponenter, inspireret af InfiWeb CRAFT. Ingen kode er kopieret, og der er ikke kommet nye pakker
+til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står stille i Sollys.
+
+| Navn | Klasse / komponent | Brug |
+| --- | --- | --- |
+| Indgang | `.facet-rise` (+ `--i` for forskydning), `.facet-flow` på en beholder | Nøgletal på Dashboard, login-felter, indhold i ark. Aldrig på lister |
+| Pop | `.facet-pop` | Ikon der lige er valgt (bundmenu), flueben ved login |
+| Vip | `.facet-tilt` (sættes af `spotlight.ts`, højst 4°) | Nøgletal, man kan trykke på. Kun med mus |
+| Optælling | `NumberTicker countUpOnMount` | Tal på Dashboard, Lager og Admin tæller op første gang |
+| Bundmenu-pille | `.facet-nav-thumb` | Én pille glider hen under det valgte punkt |
+| Kortbunke | `.facet-deck > li` (scroll-drevet) | Min Dag: kortet i midten står frem, naboerne træder tilbage |
+| Fold ud | `TaskNote`, `.facet-fold` | Lange beskrivelser på Min Dag-kort foldes ud på kortet |
+| Feltmærke | `.facet-field-ok` | Flueben i e-mailfeltet, når adressen ser rigtig ud |
+
 ## Værn
 
 - WCAG 2.2 AA i lys og mørk tilstand. Tekst 4,5:1, ikoner og rammer 3:1.
