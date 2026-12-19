@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
+import { useSlideOnChange } from '@/hooks/ui/usePageSwipe';
 import { addDays, format, getISOWeek, startOfWeek } from 'date-fns';
 import { da as daLocale } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -33,6 +34,9 @@ const DutyWeekBoard: React.FC<DutyWeekBoardProps> = ({ duties, week, onWeekChang
   const { t, currentLanguage } = useTranslation();
   const isDa = currentLanguage !== 'en';
   const monday = useMemo(() => startOfWeek(week, { weekStartsOn: 1 }), [week]);
+  // A new week glides in from the side it came from.
+  const boardRef = useRef<HTMLOListElement>(null);
+  useSlideOnChange(boardRef, Math.round(monday.getTime() / 604_800_000));
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(monday, i)), [monday]);
   const byDay = useMemo(() => {
     const map = new Map<string, BoardDuty[]>();
@@ -68,7 +72,7 @@ const DutyWeekBoard: React.FC<DutyWeekBoardProps> = ({ duties, week, onWeekChang
         </div>
       </div>
 
-      <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <ol ref={boardRef} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {days.map(day => {
           const key = ymd(day);
           const isToday = key === todayStr;

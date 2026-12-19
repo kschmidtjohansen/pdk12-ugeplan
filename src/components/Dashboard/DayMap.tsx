@@ -16,6 +16,8 @@ interface DayMapProps {
   items: DayMapItem[];
   nowMin: number;
   onOpen: (a: Assignment) => void;
+  /** The task to fly to and light up (e.g. the row the pointer is over); null flies back to the whole day. */
+  focusId?: string | null;
   className?: string;
 }
 
@@ -42,7 +44,7 @@ const routeKey = (a: Assignment) => {
  * Dagskortet: today's tasks as numbered pins on an OpenStreetMap base map.
  * The numbers match the timeline. Tasks without coordinates are counted below the map.
  */
-const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => {
+const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, focusId = null, className }) => {
   const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -51,6 +53,14 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
   openRef.current = onOpen;
 
   const placed = useMemo(() => items.filter(i => hasCoords(i.assignment)), [items]);
+  // Pins drop in and routes draw only when the day's tasks change, not on every minute tick.
+  const drawnKey = useRef('');
+  const pinById = useRef(new Map<string, L.Marker>());
+  const placedKey = placed.map(i => `${i.assignment.id}@${i.assignment.lat},${i.assignment.lng}`).join('|');
+  const placedRef = useRef(placed);
+  placedRef.current = placed;
+  const lastFocus = useRef<string | null>(null);
+  const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const missing = items.length - placed.length;
 
   // Create the map once.
@@ -82,9 +92,13 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
   // Draw pins and routes whenever the day changes.
   useEffect(() => {
     const m = map.current, g = layer.current;
+    const placed = placedRef.current;
     if (!m || !g) return;
     g.clearLayers();
-    if (placed.length === 0) return;
+    pinById.current.clear();
+    if (placed.length === 0) { drawnKey.current = ''; return; }
+    const entering = placedKey !== drawnKey.current;
+    drawnKey.current = placedKey;
 
     // Routes first so the pins sit on top.
     const routes = new Map<string, DayMapItem[]>();
@@ -96,7 +110,7 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
     routes.forEach(list => {
       if (list.length < 2) return;
       const pts = [...list].sort((a, b) => toMin(a.assignment.fromTime) - toMin(b.assignment.fromTime)).map(i => L.latLng(i.assignment.lat as number, i.assignment.lng as number));
-      L.polyline(pts, { className: 'facet-map-route', weight: 3, interactive: false }).addTo(g);
+      L.polyline(pts, { className: entering ? 'facet-map-route is-in' : 'facet-map-route', weight: 3, interactive: false }).addTo(g);
     });
 
     // One pin per address; several tasks at the same address share it.
@@ -105,8 +119,10 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
       const k = `${(i.assignment.lat as number).toFixed(5)},${(i.assignment.lng as number).toFixed(5)}`;
       byPlace.set(k, [...(byPlace.get(k) ?? []), i]);
     });
+    let order = 0;
     byPlace.forEach(list => {
       const first = list[0];
+      const delay = entering ? ` style="--i:${order++}"` : '';
       const a = first.assignment;
       const current = list.some(i => nowMin >= toMin(i.assignment.fromTime) && nowMin <= toMin(i.assignment.toTime));
       const past = list.every(i => toMin(i.assignment.toTime) < nowMin);
@@ -114,7 +130,7 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
       const title = list.map(i => `${i.n}. ${i.assignment.fromTime?.slice(0, 5) ?? ''} ${i.assignment.title ?? ''}`.trim()).join('\n');
       const icon = L.divIcon({
         className: 'facet-map-pin-wrap',
-        html: `<span class="facet-map-pin${current ? ' is-now' : ''}${past ? ' is-past' : ''}">${escapeHtml(label)}</span>`,
+        html: `<span class="facet-map-pin${current ? ' is-now' : ''}${past ? ' is-past' : ''}${entering ? ' is-drop' : ''}"${delay}>${escapeHtml(label)}</span>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
       });
@@ -129,11 +145,38 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, className }) => 
       marker.bindTooltip(escapeHtml(title).replace(/\n/g, '<br>'), { direction: 'top', offset: [0, -16], className: 'facet-map-tip' });
       marker.on('click', () => openRef.current(a));
       marker.addTo(g);
+      list.forEach(i => pinById.current.set(i.assignment.id, marker));
+      if (lastFocus.current && list.some(i => i.assignment.id === lastFocus.current)) {
+        marker.getElement()?.querySelector('.facet-map-pin')?.classList.add('is-focus');
+      }
     });
 
     const bounds = L.latLngBounds(placed.map(i => [i.assignment.lat as number, i.assignment.lng as number] as [number, number]));
-    m.fitBounds(bounds, { padding: [48, 48], maxZoom: 13, animate: false });
-  }, [placed, nowMin, t]);
+    if (entering) m.fitBounds(bounds, { padding: [48, 48], maxZoom: 13, animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placedKey stands for the content of placed
+  }, [placedKey, nowMin, t]);
+
+  // Fly to the focused task and light up its pin; fly back to the whole day when focus ends.
+  useEffect(() => {
+    const m = map.current;
+    const placed = placedRef.current;
+    const previous = lastFocus.current;
+    lastFocus.current = focusId;
+    if (!m || placed.length === 0 || (!focusId && !previous)) return;
+    const reduce = reduceMotion();
+    pinById.current.forEach(mk => mk.getElement()?.querySelector('.facet-map-pin')?.classList.remove('is-focus'));
+    const target = focusId ? placed.find(i => i.assignment.id === focusId) : undefined;
+    if (target) {
+      const ll = L.latLng(target.assignment.lat as number, target.assignment.lng as number);
+      pinById.current.get(target.assignment.id)?.getElement()?.querySelector('.facet-map-pin')?.classList.add('is-focus');
+      const zoom = Math.max(m.getZoom(), 13);
+      if (reduce) m.setView(ll, zoom, { animate: false }); else m.flyTo(ll, zoom, { duration: 0.7 });
+    } else {
+      const bounds = L.latLngBounds(placed.map(i => [i.assignment.lat as number, i.assignment.lng as number] as [number, number]));
+      if (reduce) m.fitBounds(bounds, { padding: [48, 48], maxZoom: 13, animate: false });
+      else m.flyToBounds(bounds, { padding: [48, 48], maxZoom: 13, duration: 0.7 });
+    }
+  }, [focusId, placedKey]);
 
   return (
     <section aria-labelledby="dagskort-title" className={cn('facet-card relative isolate flex min-h-72 flex-col overflow-hidden', className)}>

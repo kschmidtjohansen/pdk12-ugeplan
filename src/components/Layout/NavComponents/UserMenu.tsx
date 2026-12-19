@@ -215,7 +215,7 @@ const UserMenu: React.FC<UserMenuProps> = ({
 
           {/* Theme Selector */}
           <DropdownMenuLabel className="flex items-center gap-2">
-            <SchemeIcon className="h-4 w-4" />
+            <SchemeIcon key={scheme} className="facet-pop h-4 w-4" />
             {schemeLabel}
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup value={scheme} onValueChange={(v) => setScheme(v as 'light' | 'dark' | 'system')}>

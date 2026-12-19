@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { DataFetchErrorBoundary } from '@/components/ErrorBoundary/DataFetchErrorBoundary';
 import { Package, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { useLocations } from '@/hooks/warehouse/useLocations';
 import WarehouseList from '@/components/Warehouse/WarehouseList';
 import WarehouseFormDialog from '@/components/Warehouse/WarehouseFormDialog';
 import WarehouseDeleteDialog from '@/components/Warehouse/WarehouseDeleteDialog';
+import Celebration from '@/components/shared/Celebration';
 
 import ListSkeleton from '@/components/shared/ListSkeleton';
 import EmptyState from '@/components/shared/EmptyState';
@@ -62,8 +63,16 @@ const WarehousePage = () => {
     else await createItem(data);
   };
 
+  const [celebration, setCelebration] = useState<string | null>(null);
+  const endCelebration = useCallback(() => setCelebration(null), []);
   const handleDelete = async () => {
-    if (deletingItem) await deleteItem(deletingItem.id);
+    if (!deletingItem) return;
+    try {
+      await deleteItem(deletingItem.id);
+      setCelebration(da ? 'Indboet er afleveret' : 'The contents are delivered');
+    } catch {
+      // deleteItem has already shown the error and restored the list.
+    }
   };
 
   if (!isWarehouseEnabled || !canViewWarehouse) {
@@ -179,6 +188,7 @@ const WarehousePage = () => {
         onConfirm={handleDelete}
         loading={actionLoading}
       />
+      <Celebration message={celebration} onDone={endCelebration} />
     </DataFetchErrorBoundary>
   );
 };

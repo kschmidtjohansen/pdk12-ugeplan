@@ -100,8 +100,16 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Swipe på opgavekort | `useSwipeAction` | Handlingen vokser under træk og fjedrer, når man kan slippe |
 | Belægningsring | `LoadRing`, `.facet-ring` | Medarbejderkort: andel af dagens normtid; gul over 100 % |
 | Bilkort der vender | `.facet-flip`, `-inner`, `-face`, `-back` | Bagsiden viser dagens ture; den skjulte side er `inert` |
-| Fejring | `PublishCelebration`, `.facet-confetti` | Når en dag eller hele ugen publiceres. Kun flueben ved "Reducer bevægelse" |
+| Fejring | `Celebration` (`src/components/shared`), `.facet-confetti` | Når en dag eller hele ugen publiceres. Kun flueben ved "Reducer bevægelse" |
 | Skærmens nedtælling | `.facet-screen-countdown`, `.facet-screen-stagger` | Ring til næste side; kortene på en ny side kommer ind ét ad gangen |
+| Sideskift | `AppShell` (WAAPI på `main`) | Indholdet toner frem ved skift til en anden sektion (ikke ved /planner/:id) |
+| Sidemenu | `ui/sidebar` med `ease-facet` og `duration-320` | Menuen folder sig ind og ud på Facets kurve |
+| Temaskift | `applyColorSchemeAnimated`, `html.facet-theme-vt` | Det nye tema breder sig som en cirkel fra der, man trykkede (View Transitions) |
+| Fane-indhold | `.facet-tab-panel` (i `TabsContent`) | Det nye faneindhold toner frem |
+| Fridage | `.facet-grow-x`, `.facet-today-line` | Fraværet tegner sig op uge for uge; "I dag"-linje i tidslinjen |
+| Vagt | `useSlideOnChange` i `DutyWeekBoard` | Ugen glider ind fra den rigtige side |
+| Lager | `Celebration` | Fejring når indbo er markeret som afleveret |
+| Dagskort | `.facet-map-pin.is-drop`, `.facet-map-route.is-in`, `.facet-map-pin.is-focus`, `focusId` | Nålene falder på plads, ruten tegner sig, og kortet flyver til den række, man peger på |
 
 ## Værn
 
