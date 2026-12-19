@@ -927,3 +927,36 @@ html.sollys .facet-map-pin.is-focus { outline: 3px solid hsl(var(--ring)); outli
 .facet-action[data-done="true"] { animation: facet-action-out 900ms var(--ease-facet) forwards; pointer-events: none; }
 .facet-action-done { animation: facet-rise var(--dur-medium) var(--ease-facet) backwards; }
 @media (prefers-reduced-motion: reduce) { .facet-action[data-done="true"], .facet-action-done { animation: none; } }
+
+/* ---------- Bevægelse, runde 6 (dec. 2026) ---------- */
+
+/* Valg af flere: handlingslinjen glider op og ned igen */
+@keyframes facet-bulk-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+@keyframes facet-bulk-out { to { opacity: 0; transform: translateY(16px) scale(0.98); } }
+.facet-bulk { animation: facet-bulk-in var(--dur-slow) var(--ease-facet) backwards; }
+[data-leaving="true"] > .facet-bulk { animation: facet-bulk-out 200ms var(--ease-facet) forwards; }
+@media (prefers-reduced-motion: reduce) { .facet-bulk, [data-leaving="true"] > .facet-bulk { animation: none; } }
+/* Filter-chips fjedrer ind, når et filter slås til */
+@keyframes facet-chip-in { from { opacity: 0; transform: scale(0.85); } 60% { transform: scale(1.04); } }
+.facet-chip-in { animation: facet-chip-in var(--dur-slow) var(--ease-facet) backwards; }
+@media (prefers-reduced-motion: reduce) { .facet-chip-in { animation: none; } }
+/* Søjler der vokser op (medarbejderens uge) */
+@keyframes facet-grow-y { from { transform: scaleY(0); } }
+.facet-grow-y { transform-origin: bottom center; animation: facet-grow-y var(--dur-slow) var(--ease-facet) backwards; animation-delay: calc(min(var(--i, 0), 6) * 50ms + 80ms); }
+@media (prefers-reduced-motion: reduce) { .facet-grow-y { animation: none; } }
+
+/* Hvad er nyt: nyhederne hænger på en tidslinje, og det nye siden sidst lyser */
+.facet-news-rail::before { content: ''; position: absolute; left: 0.45rem; top: 0.75rem; bottom: 0.75rem; width: 2px; border-radius: 2px; background: hsl(var(--border)); }
+.facet-news-dot { position: absolute; left: calc(-1.5rem + 0.45rem - 4px); top: 1.4rem; width: 10px; height: 10px; border-radius: 9999px; background: hsl(var(--card)); border: 2px solid hsl(var(--muted-foreground) / 0.5); }
+.facet-news-item[data-new="true"] .facet-news-dot { background: hsl(var(--primary)); border-color: hsl(var(--primary)); box-shadow: 0 0 10px hsl(var(--primary) / 0.7); }
+.facet-news-item[data-new="true"] { border-color: hsl(var(--primary) / 0.45); }
+.facet-news-item > .facet-news-art { border-radius: var(--facet-radius-card) 0 0 var(--facet-radius-card); }
+@keyframes facet-new-glow { 0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); } 50% { box-shadow: 0 0 0 4px hsl(var(--primary) / 0.25); } }
+.facet-new-badge { animation: facet-new-glow 1.6s var(--ease-facet) 2; }
+@media (prefers-reduced-motion: reduce) { .facet-new-badge { animation: none; } }
+/* Forbindelse: banneret glider ned; "tilbage"-banneret glider op igen af sig selv */
+@keyframes facet-net-in { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes facet-net-out { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+.facet-net-banner { animation: facet-net-in var(--dur-slow) var(--ease-facet) backwards; }
+.facet-net-banner.facet-net-back { animation: facet-net-in var(--dur-slow) var(--ease-facet) backwards, facet-net-out 2500ms var(--ease-facet) forwards; }
+@media (prefers-reduced-motion: reduce) { .facet-net-banner, .facet-net-banner.facet-net-back { animation: none; } }

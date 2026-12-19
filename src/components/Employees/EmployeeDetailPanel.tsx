@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LoanBadge from './loans/LoanBadge';
 import { format, parseISO } from 'date-fns';
@@ -72,6 +72,15 @@ const EmployeeDetailPanel: React.FC<Props> = (p) => {
     e.has_trailer_license && { icon: Truck, label: da ? 'Trailerkørekort' : 'Trailer licence' },
     e.has_forklift_license && { icon: Forklift, label: da ? 'Truckcertifikat' : 'Forklift licence' },
   ].filter(Boolean) as { icon: typeof HardHat; label: string }[];
+  // The underline glides to the chosen tab.
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = tabRefs.current[tab];
+    setBar(el && el.offsetWidth ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+  }, [tab]);
+  const maxCount = Math.max(1, ...p.week.map(d => d.count));
+
   const dateFmt = (d: string) => format(parseISO(d), 'd. MMM', { locale: da ? daLocale : undefined });
 
   return (
@@ -89,16 +98,17 @@ const EmployeeDetailPanel: React.FC<Props> = (p) => {
         {p.onClose && <Button variant="ghost" size="icon" className="absolute right-2 top-2 h-9 w-9 rounded-full" onClick={p.onClose} aria-label={da ? 'Luk' : 'Close'}><X className="h-4 w-4" /></Button>}
       </header>
 
-      <div role="tablist" aria-label={e.name} className="flex gap-4 border-b border-border px-5">
+      <div role="tablist" aria-label={e.name} className="relative flex gap-4 border-b border-border px-5">
+        {bar && <span aria-hidden data-testid="tab-bar" className="absolute bottom-[-1px] h-0.5 rounded-full bg-primary motion-safe:transition-[left,width] motion-safe:duration-200 motion-safe:ease-facet" style={{ left: bar.left, width: bar.width }} />}
         {tabs.map(t => (
-          <button key={t.key} role="tab" type="button" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-            className={cn('-mb-px min-h-11 border-b-2 text-xs font-semibold transition-colors', tab === t.key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+          <button key={t.key} ref={el => { tabRefs.current[t.key] = el; }} role="tab" type="button" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
+            className={cn('-mb-px min-h-11 border-b-2 text-xs font-semibold transition-colors duration-140 ease-facet', !bar && tab === t.key ? 'border-primary text-foreground' : 'border-transparent', tab === t.key ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
             {t.label}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel" className="space-y-5 px-5 py-4">
+      <div role="tabpanel" key={tab} className="facet-rise space-y-5 px-5 py-4">
         {tab === 'overview' && (
           <>
             <div>
@@ -110,10 +120,16 @@ const EmployeeDetailPanel: React.FC<Props> = (p) => {
             <div>
               <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{da ? 'Denne uge' : 'This week'}</h3>
               <ol className="grid grid-cols-5 gap-1.5">
-                {p.week.map(d => (
-                  <li key={d.date} className={cn('flex flex-col items-center rounded-xl border px-1 py-1.5 text-[11px]',
+                {p.week.map((d, i) => (
+                  <li key={d.date} className={cn('flex flex-col items-center gap-1 rounded-xl border px-1 py-1.5 text-[11px]',
                     d.isToday ? 'border-primary bg-accent font-semibold text-primary-strong' : d.off ? 'border-success-soft bg-success-soft text-success-soft-foreground' : 'border-border bg-muted/40 text-muted-foreground')}>
                     <span>{d.label}</span>
+                    {/* Small bar: how many tasks that day compared with the busiest day of the week. */}
+                    <span aria-hidden className="flex h-8 w-2.5 items-end overflow-hidden rounded-full bg-background/70">
+                      {!d.off && d.count > 0 && (
+                        <span className="facet-grow-y block w-full rounded-full bg-primary" style={{ height: `${Math.max(18, (d.count / maxCount) * 100)}%`, ['--i' as string]: i }} />
+                      )}
+                    </span>
                     <span className="font-semibold tabular-nums text-foreground">{d.off ? (da ? 'Fri' : 'Off') : d.count || '–'}</span>
                   </li>
                 ))}
