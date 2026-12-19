@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePresence } from '@/hooks/ui/usePresence';
+import { shareLeft, timeLeft } from '@/lib/timeLeft';
+import { haptic } from '@/lib/motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { format } from 'date-fns';
 import { da, enUS } from 'date-fns/locale';
-import { Phone, Car, ArrowLeftRight, X } from 'lucide-react';
+import { Phone, Car, ArrowLeftRight, X, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from '@/context/TranslationContext';
 import { useDutyActions } from '@/hooks/duty/useDutyActions';
 import type { DutySwapRequestWithDuty } from '@/hooks/duty/useDutySwapRequests';
@@ -32,8 +35,15 @@ export function PendingSwapOffers({ incoming, outgoing, onChanged }: Props) {
   const [alreadyTakenOpen, setAlreadyTakenOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<DutySwapRequestWithDuty | null>(null);
+  // Accepted offers stay a moment with "Vagten er din" before they fold away.
+  const [accepted, setAccepted] = useState<Set<string>>(() => new Set());
+  const shownIncoming = usePresence(incoming, r => r.id, 1200);
+  // The countdown to when an offer expires is redrawn every 30 seconds.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(id); }, []);
+  const isDa = currentLanguage !== 'en';
 
-  if (incoming.length === 0 && outgoing.length === 0) return null;
+  if (shownIncoming.length === 0 && outgoing.length === 0) return null;
 
   const dutyIcon = (type: string) =>
     type === 'skadeleder_vagt' ? <Phone className="h-4 w-4" /> : <Car className="h-4 w-4" />;
@@ -42,6 +52,7 @@ export function PendingSwapOffers({ incoming, outgoing, onChanged }: Props) {
 
   const handleAccept = async (id: string) => {
     const result = await acceptSwapRequest(id);
+    if (result.status === 'accepted') { setAccepted(prev => new Set(prev).add(id)); haptic('success'); }
     if (result.status === 'already_taken' || result.status === 'expired' || result.status === 'not_invited') {
       setAlreadyTakenOpen(true);
     }
@@ -61,19 +72,38 @@ export function PendingSwapOffers({ incoming, outgoing, onChanged }: Props) {
 
   return (
     <div className="space-y-3">
-      {incoming.map((req) => {
+      {shownIncoming.map(({ item: req, leaving }, i) => {
         const duty = req.duty;
         if (!duty) return null;
         const dateStr = format(new Date(duty.duty_date), 'EEEE d. MMMM', { locale });
+        const left = timeLeft(req.expires_at, now, isDa);
+        const share = shareLeft(req.created_at, req.expires_at, now);
+        const soon = left.minutes > 0 && left.minutes < 120;
         return (
-          <section key={req.id} aria-label={t('duty.pendingSwapOffers')} className="facet-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-            <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-warning-soft text-warning-soft-foreground">
+          <section key={req.id} aria-label={t('duty.pendingSwapOffers')} data-done={leaving ? 'true' : undefined} aria-hidden={leaving || undefined} style={{ ['--i' as string]: i }}
+            className="facet-action facet-rise facet-card relative flex flex-col gap-3 overflow-hidden p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            {leaving && (
+              <span className="facet-action-done absolute inset-0 z-10 flex items-center justify-center gap-2 bg-success-soft/90 text-sm font-semibold text-success-soft-foreground">
+                <CheckCircle2 aria-hidden className="facet-pop h-5 w-5" />
+                {accepted.has(req.id) ? (isDa ? 'Vagten er din' : 'The duty is yours') : (isDa ? 'Klaret' : 'Done')}
+              </span>
+            )}
+            {/* Ring: how much of the offer's time is left; turns amber in the last two hours. */}
+            <span aria-hidden className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-warning-soft text-warning-soft-foreground">
+              <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full -rotate-90">
+                <circle cx="22" cy="22" r="19" fill="none" strokeWidth="2.5" className="stroke-warning/20" />
+                <circle cx="22" cy="22" r="19" fill="none" strokeWidth="2.5" strokeLinecap="round" className={soon ? 'stroke-warning' : 'stroke-primary'}
+                  style={{ strokeDasharray: 119.4, strokeDashoffset: 119.4 * (1 - share), transition: 'stroke-dashoffset 600ms var(--ease-facet)' }} />
+              </svg>
               <ArrowLeftRight className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-foreground">{t('duty.pendingSwapOffers')}</h2>
               <p className="text-sm text-muted-foreground">
                 {t('duty.swapOfferFrom', { name: req.requester?.name ?? '—' })} · {dutyLabel(duty.duty_type)} {dateStr}
+              </p>
+              <p className={`text-xs font-semibold ${soon ? 'text-warning-soft-foreground' : 'text-muted-foreground'}`}>
+                {left.minutes > 0 ? `${isDa ? 'Udløber' : 'Expires'} ${left.text}` : (isDa ? 'Tilbuddet er udløbet' : 'The offer has expired')}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">

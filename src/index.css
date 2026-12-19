@@ -628,7 +628,7 @@
     z-index: 0;
   }
   .spotlight:hover::before, .bento-card:hover::before { opacity: 1; }
-  .conflict-pulse { animation: conflict-pulse 2.4s ease-in-out infinite; }
+  .conflict-pulse { animation: conflict-pulse 2.4s ease-in-out 3; }
   .blur-fade { animation: blur-fade 160ms ease-out; }
 }
 @keyframes conflict-pulse {

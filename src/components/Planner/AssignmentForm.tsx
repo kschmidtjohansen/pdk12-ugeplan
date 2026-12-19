@@ -1,4 +1,5 @@
 import { useWorkHours } from '@/hooks/useWorkHours';
+import { reducedMotion } from '@/lib/motion';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -131,7 +132,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({
   useEffect(() => {
     if (firstStepRender.current) { firstStepRender.current = false; return; }
     const el = stepPanelRef.current;
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     if (!el || reduce || typeof el.animate !== 'function') return;
     el.animate(
       [{ opacity: 0, transform: `translateX(${stepDir.current * 18}px)` }, { opacity: 1, transform: 'none' }],

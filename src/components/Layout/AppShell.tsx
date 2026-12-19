@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { useLocation } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AppSidebar from './AppSidebar';
@@ -28,7 +29,7 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
     if (firstSection.current === section) return;
     firstSection.current = section;
     const el = mainRef.current;
-    if (!el || typeof el.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || typeof el.animate !== 'function' || reducedMotion()) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
   }, [section]);
 

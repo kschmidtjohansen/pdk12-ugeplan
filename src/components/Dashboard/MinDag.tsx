@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { useOnlineStatus, saveSnapshot, loadSnapshot } from '@/hooks/useOfflineTodaySnapshot';
 import { format, parseISO } from 'date-fns';
 import { da as daLocale } from 'date-fns/locale';
@@ -205,7 +206,7 @@ const MinDag: React.FC = () => {
     const deck = deckRef.current;
     const card = deck?.children[i] as HTMLElement | undefined;
     if (!deck || !card) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     deck.scrollTo({ left: centeredLeft(deck, card), behavior: reduce ? 'auto' : 'smooth' });
   };
   const upNext = todayAssignments[visibleIndex + 1];

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject, type TouchEvent } from 'react';
+import { haptic, reducedMotion } from '@/lib/motion';
 import { resolveSwipe } from './useSwipeAction';
 
 export const PAGE_SWIPE_THRESHOLD = 80;
@@ -34,6 +35,7 @@ export function usePageSwipe({ enabled, onLeft, onRight }: { enabled: boolean; o
       start.current = null;
       // Mostly sideways: at least twice as far across as down.
       const dir = Math.abs(dx) >= 2 * Math.abs(dy) ? resolveSwipe(dx, dy, PAGE_SWIPE_THRESHOLD) : null;
+      if (dir) haptic('tap');
       if (dir === 'left') onLeft?.();
       if (dir === 'right') onRight?.();
     },
@@ -52,7 +54,7 @@ export function useSlideOnChange(ref: RefObject<HTMLElement | null>, order: numb
     prev.current = order;
     const el = ref.current;
     if (from === order || !el || typeof el.animate !== 'function') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     const dir = order > from ? 1 : -1;
     el.animate([{ opacity: 0, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
   }, [ref, order]);

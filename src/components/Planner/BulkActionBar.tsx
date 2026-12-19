@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { Button } from '@/components/ui/button';
 import { Trash2, UserPlus, X, Car as CarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -33,7 +34,7 @@ const BulkActionBar: React.FC<BulkActionBarProps> = ({
   useEffect(() => {
     if (count > 0) { setShownCount(count); setLeaving(false); return; }
     if (shownCount === 0) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     if (reduce) { setShownCount(0); return; }
     setLeaving(true);
     const id = window.setTimeout(() => { setShownCount(0); setLeaving(false); }, LEAVE_MS);

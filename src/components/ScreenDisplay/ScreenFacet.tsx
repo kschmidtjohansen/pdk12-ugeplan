@@ -208,9 +208,9 @@ export const ScreenOverview: React.FC<{
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(18em,24em)] gap-[1.4em]">
           <section aria-label={t('screenDisplay.overviewTitle')} className="flex min-h-0 flex-col gap-[0.6em]">
             {big ? (
-              <div className="grid grid-cols-3 content-start gap-[0.9em]">{tasks.map(a => <OverviewCard key={a.id} a={a} />)}</div>
+              <div className="facet-screen-stagger grid grid-cols-3 content-start gap-[0.9em]">{tasks.map(a => <OverviewCard key={a.id} a={a} />)}</div>
             ) : (
-              <ol className="grid grid-flow-col grid-cols-3 grid-rows-[repeat(9,minmax(0,auto))] content-start gap-[0.5em]">
+              <ol key={ti} className="facet-screen-stagger grid grid-flow-col grid-cols-3 grid-rows-[repeat(9,minmax(0,auto))] content-start gap-[0.5em]">
                 {taskParts[ti]?.map(a => <OverviewRow key={a.id} a={a} />)}
               </ol>
             )}
@@ -221,7 +221,8 @@ export const ScreenOverview: React.FC<{
           <aside aria-labelledby="screen-crews" className="facet-screen-card flex min-h-0 flex-col overflow-hidden px-[1.3em] py-[1.1em]">
             <h2 id="screen-crews" className="font-display text-[1.5em] font-bold tracking-tight">{t('screenDisplay.crewsTitle')}</h2>
             <p className="text-muted-foreground">{t('screenDisplay.crewsSub')}{crewParts.length > 1 && ` · ${t('screenDisplay.part', { n: ci + 1, m: crewParts.length })}`}</p>
-            <ul className="mt-[0.3em] min-h-0 overflow-hidden">{crewParts[ci]?.map(c => <CrewItem key={c.car ?? 'none'} crew={c} compact={compactCrews} />)}</ul>
+            {/* A crew whose people change gets a new key, so its row turns over to show the new crew. */}
+            <ul className="facet-crew-list mt-[0.3em] min-h-0 overflow-hidden">{crewParts[ci]?.map(c => <CrewItem key={`${c.car ?? 'none'}|${c.people.join(',')}`} crew={c} compact={compactCrews} />)}</ul>
             {absentNames.length > 0 && (
               <div className="mt-auto flex items-start gap-[0.5em] rounded-[0.9em] bg-warning-soft px-[0.9em] py-[0.7em] text-warning-soft-foreground" role="status">
                 <UserX className="mt-[0.15em] h-[1.1em] w-[1.1em] shrink-0" aria-hidden />

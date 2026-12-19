@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 
 export interface Presence<T> { item: T; leaving: boolean }
 
@@ -12,7 +13,7 @@ export function usePresence<T>(items: T[], keyOf: (t: T) => string, ms = 900): P
   const [leaving, setLeaving] = useState<Map<string, { item: T; index: number }>>(() => new Map());
 
   useEffect(() => {
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     const now = new Set(items.map(keyOf));
     const gone = prev.current.map((item, index) => ({ item, index })).filter(({ item }) => !now.has(keyOf(item)));
     prev.current = items;

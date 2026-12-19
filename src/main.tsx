@@ -5,7 +5,9 @@ import { Sentry, initSentry } from './lib/sentry';
 import { resetCachesOnNewBuild } from './lib/appVersionReset';
 import { installSpotlight } from './lib/spotlight';
 import { applySollys, readSollys } from './lib/sollys';
+import { applyCalmMotion, readCalmMotion } from './lib/motion';
 applySollys(readSollys());
+applyCalmMotion(readCalmMotion());
 installSpotlight();
 
 initSentry();
