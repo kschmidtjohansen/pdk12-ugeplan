@@ -70,7 +70,7 @@ Logoerne bruges uændrede: `public/favicon.svg` (PolyPlan) og `src/assets/polygo
 ## Bevægelse
 
 Én kurve, `ease-facet` (`cubic-bezier(0.2, 0, 0, 1)`), og tre varigheder: `duration-140` (hover, tryk), `duration-200`
-(menuer, faner) og `duration-320` (paneler, sideskift). Alt respekterer "Reducer bevægelse".
+(menuer, faner) og `duration-320` (paneler, sideskift). Alt respekterer "Reducer bevægelse" og appens egen "Færre animationer" (`reducedMotion()` i `src/lib/motion.ts`).
 
 ### Bevægelse, runde 2 (dec. 2026)
 
@@ -127,6 +127,11 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Ugenummer | `SlideNumber`, `.facet-num-up`/`-down` | Ugenummeret glider op eller ned ved skift; "Denne uge" lyser, når man er i en anden uge |
 | Nu-linje | `.facet-now-line` (ånder), `.facet-now-dot` | Kalenderen bruger nu Facets blå nu-linje i stedet for rød |
 | Login | `.facet-float`, `.facet-flow`, `.facet-rise` | Budskab og kort kommer ind i rækkefølge; glasformer svæver langsomt (computer) |
+| Færre animationer | `lib/motion.ts` (`reducedMotion`, `setCalmMotion`), `html.facet-calm` | Valg i brugermenuen. Alle animationer i JS spørger `reducedMotion()`, der også følger telefonens indstilling |
+| Vibration | `haptic()` | Kort vibration på Android ved fejring, swipe der vil handle, og ugeskift med swipe. Ikke på iPhone og ikke med "Færre animationer" |
+| Ugeplan-listen | `DaySection` | Pilen drejer, dagens indhold toner ind, "Publiceret" ved dagen efter publicering; konfliktmærker pulserer tre gange, ikke uendeligt |
+| Vagtbytte | `PendingSwapOffers`, `timeLeft`, `shareLeft` | Ring og tekst til udløb (gul de sidste to timer); "Vagten er din" ved godkendelse |
+| Skærmens morgenoverblik | `.facet-screen-stagger`, `.facet-crew-list` | Kortene kommer ind ét ad gangen; en holdrække vender, når holdet skifter |
 
 ## Værn
 

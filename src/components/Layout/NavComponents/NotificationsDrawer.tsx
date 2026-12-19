@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { Bell, BellOff, Trash2, Loader2 } from 'lucide-react';
 import EmptyState from '@/components/shared/EmptyState';
 import { useNavigate } from 'react-router-dom';
@@ -139,7 +140,7 @@ const NotificationsDrawer: React.FC = () => {
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     setLeaving(prev => new Set(prev).add(id));
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     if (!reduce) await new Promise(r => setTimeout(r, LEAVE_MS));
     try {
       await deleteNotification(id);

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapPinOff } from 'lucide-react';
@@ -60,13 +61,13 @@ const DayMap: React.FC<DayMapProps> = ({ items, nowMin, onOpen, focusId = null, 
   const placedRef = useRef(placed);
   placedRef.current = placed;
   const lastFocus = useRef<string | null>(null);
-  const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduceMotion = () => reducedMotion();
   const missing = items.length - placed.length;
 
   // Create the map once.
   useEffect(() => {
     if (!el.current || map.current) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = reducedMotion();
     const m = L.map(el.current, {
       zoomControl: false,
       attributionControl: true,

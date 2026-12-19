@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { LogIn, Camera, Lock, Crown, Building2, Layers, Sun, Moon, Monitor, Bell, Fingerprint, RotateCcw, SunMedium } from 'lucide-react';
+import { LogIn, Camera, Lock, Crown, Building2, Layers, Sun, Moon, Monitor, Bell, Fingerprint, RotateCcw, SunMedium, Wind } from 'lucide-react';
+import { useCalmMotion } from '@/hooks/useCalmMotion';
 import { useSollys } from '@/hooks/useSollys';
 import { ClearCacheDialog } from '@/components/Dashboard/ClearCacheButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -46,6 +47,7 @@ const UserMenu: React.FC<UserMenuProps> = ({
   const [biometricDialogOpen, setBiometricDialogOpen] = useState(false);
   const [clearCacheOpen, setClearCacheOpen] = useState(false);
   const [sollys, setSollys] = useSollys();
+  const [calm, setCalm] = useCalmMotion();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [jobTitle, setJobTitle] = useState<string | null>(null);
   const { scheme, setScheme } = useColorScheme();
@@ -228,6 +230,13 @@ const UserMenu: React.FC<UserMenuProps> = ({
             <span className="flex flex-col">
               <span>{t('ui.sollys')}</span>
               <span className="text-xs text-muted-foreground">{t('ui.sollysHint')}</span>
+            </span>
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={calm} onCheckedChange={(v) => setCalm(v === true)} className="cursor-pointer">
+            <Wind className="mr-2 h-4 w-4" aria-hidden />
+            <span className="flex flex-col">
+              <span>{currentLanguage === 'en' ? 'Less animation' : 'Færre animationer'}</span>
+              <span className="text-xs text-muted-foreground">{currentLanguage === 'en' ? 'Calm movement and no vibration' : 'Rolig bevægelse og ingen vibration'}</span>
             </span>
           </DropdownMenuCheckboxItem>
 

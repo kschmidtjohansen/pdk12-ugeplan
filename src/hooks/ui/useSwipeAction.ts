@@ -1,4 +1,5 @@
 import { useRef, useState, type TouchEvent } from 'react';
+import { haptic } from '@/lib/motion';
 
 export const SWIPE_THRESHOLD = 96;
 
@@ -14,9 +15,10 @@ export function useSwipeAction({ enabled, onRight, onLeft }: Options) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const locked = useRef<'h' | 'v' | null>(null);
   const swiped = useRef(false);
+  const armed = useRef(false);
   const [dx, setDx] = useState(0);
 
-  const reset = () => { start.current = null; locked.current = null; setDx(0); };
+  const reset = () => { start.current = null; locked.current = null; armed.current = false; setDx(0); };
 
   const handlers = enabled ? {
     onTouchStart: (e: TouchEvent) => {
@@ -33,7 +35,12 @@ export function useSwipeAction({ enabled, onRight, onLeft }: Options) {
       if (!locked.current && (Math.abs(mx) > 8 || Math.abs(my) > 8)) locked.current = Math.abs(mx) > Math.abs(my) ? 'h' : 'v';
       if (locked.current !== 'h') return;
       if ((mx > 0 && !onRight) || (mx < 0 && !onLeft)) return setDx(0);
-      setDx(Math.max(-140, Math.min(140, mx)));
+      const next = Math.max(-140, Math.min(140, mx));
+      // A small buzz the moment letting go will do the action.
+      const ready = Math.abs(next) >= SWIPE_THRESHOLD;
+      if (ready && !armed.current) haptic('tap');
+      armed.current = ready;
+      setDx(next);
     },
     onTouchEnd: (e: TouchEvent) => {
       if (!start.current) return;

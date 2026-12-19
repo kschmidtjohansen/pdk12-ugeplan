@@ -14,15 +14,15 @@ describe('WhatsNewList', () => {
   it('markerer det nye siden sidste besøg og husker den nyeste dato', async () => {
     localStorage.setItem('whats_new_seen', '2026-12-10');
     render(<WhatsNewList />);
-    const items = await screen.findAllByRole('listitem');
-    expect(items.length).toBeGreaterThan(0);
+    await screen.findByText('Nyt', {}, { timeout: 3000 });
+    const items = screen.getAllByRole('listitem');
     expect(items.map(li => li.getAttribute('data-new'))).toEqual(['true', null]);
     expect(items[0].textContent).toContain('Nyt');
     expect(readSeen()).toBe('2026-12-19');
   });
   it('viser ingen "Nyt" ved første besøg', async () => {
     render(<WhatsNewList />);
-    await screen.findAllByRole('listitem');
+    await screen.findByText('Normtid', {}, { timeout: 3000 });
     expect(screen.queryByText('Nyt')).toBeNull();
   });
 });

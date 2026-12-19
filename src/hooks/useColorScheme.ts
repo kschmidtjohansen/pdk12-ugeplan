@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 
 export type ColorScheme = 'light' | 'dark' | 'system';
 
@@ -36,7 +37,7 @@ export const applyColorSchemeAnimated = (scheme: ColorScheme) => {
   const doc = document as DocWithVT;
   const wasDark = document.documentElement.classList.contains('dark');
   const willBeDark = scheme === 'dark' || (scheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion();
   if (wasDark === willBeDark || reduce || typeof doc.startViewTransition !== 'function') {
     applyColorScheme(scheme);
     return;

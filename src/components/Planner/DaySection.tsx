@@ -7,7 +7,7 @@ import { Assignment } from '@/types/assignment';
 import { Car } from '@/types/car';
 import { formatDateWithCapital, getDateStatus } from '@/utils/dateUtils';
 import { Button } from '@/components/ui/button';
-import { Send, ChevronDown, ChevronRight, CalendarX2 } from 'lucide-react';
+import { Send, ChevronRight, CalendarX2, CheckCircle2 } from 'lucide-react';
 import AssignmentCard from './AssignmentCard';
 import DayAbsenceRow from './DayAbsenceRow';
 import { DailyResourceLabels, DailyResourcesPanel } from './DailyResources';
@@ -106,8 +106,17 @@ const DaySection: React.FC<DaySectionProps> = ({
     ? `Publicér ${draftCount} ${draftLabel}`
     : `Publish ${draftCount} ${draftLabel}`;
 
+  // A short "Publiceret" on the day once its drafts are gone after publishing.
+  const [justPublished, setJustPublished] = React.useState(false);
+  React.useEffect(() => {
+    if (!justPublished) return;
+    const id = window.setTimeout(() => setJustPublished(false), 2400);
+    return () => window.clearTimeout(id);
+  }, [justPublished]);
+
   const handlePublishDay = () => {
     if (onPublishDay) {
+      setJustPublished(true);
       if (import.meta.env.DEV) console.log('[DaySection] Publishing day:', dateKey, 'drafts:', draftCount);
       onPublishDay(dateKey);
     }
@@ -137,11 +146,7 @@ const DaySection: React.FC<DaySectionProps> = ({
           aria-expanded={isExpanded}
           aria-label={`${t(isExpanded ? 'planner.operationsOverview.collapseDay' : 'planner.operationsOverview.expandDay')} ${formattedDate}`}
         >
-          {isExpanded ? (
-            <ChevronDown className="h-4 w-4 text-muted-foreground mr-2 shrink-0 transition-transform duration-200" />
-          ) : (
-            <ChevronRight className="h-4 w-4 text-muted-foreground mr-2 shrink-0 transition-transform duration-200" />
-          )}
+          <ChevronRight aria-hidden className={cn('mr-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-facet', isExpanded && 'rotate-90')} />
           
           <h3 className={cn(
             "font-display text-base font-semibold tracking-tight select-none truncate",
@@ -161,6 +166,11 @@ const DaySection: React.FC<DaySectionProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+        {justPublished && !hasUnpublishedAssignments && (
+          <span role="status" className="facet-chip-in inline-flex min-h-11 items-center gap-1.5 rounded-full bg-success-soft px-3 text-sm font-semibold text-success-soft-foreground">
+            <CheckCircle2 aria-hidden className="facet-pop h-4 w-4" />{currentLanguage === 'da' ? 'Publiceret' : 'Published'}
+          </span>
+        )}
         {canPublishTasks && hasUnpublishedAssignments && (
 
           <AlertDialog>
@@ -193,11 +203,11 @@ const DaySection: React.FC<DaySectionProps> = ({
       </div>
 
 
-      {isExpanded && <DayAbsenceRow dateKey={dateKey} />}
+      {isExpanded && <div className="facet-rise space-y-3"><DayAbsenceRow dateKey={dateKey} />
 
-      {isExpanded && <DailyResourcesPanel date={dateKey} />}
+      <DailyResourcesPanel date={dateKey} />
 
-      {isExpanded && (
+      {(
         <div className={`w-full grid gap-3 items-stretch  ${gridLayout ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
           {Array.isArray(dayAssignments) && dayAssignments.length > 0 ? (
             !gridLayout && dayAssignments.length > 12 ? (
@@ -253,6 +263,7 @@ const DaySection: React.FC<DaySectionProps> = ({
           )}
         </div>
       )}
+      </div>}
     </div>
   );
 };

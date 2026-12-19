@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useMemo, useState, Suspense, lazy } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { MapPin, Users, Car as CarIcon, CalendarCheck } from 'lucide-react';
@@ -46,7 +47,7 @@ const TodayTimeline: React.FC<TodayTimelineProps> = ({ active = true, onlyMine =
   const itemsReady = !loading;
   useEffect(() => {
     if (active && itemsReady && window.innerWidth < 640) {
-      currentRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      currentRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
     }
   }, [active, itemsReady]);
   const items = useMemo(

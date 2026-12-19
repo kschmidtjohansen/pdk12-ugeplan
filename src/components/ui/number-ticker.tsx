@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { reducedMotion } from "@/lib/motion"
 
 interface NumberTickerProps extends React.HTMLAttributes<HTMLSpanElement> {
   value: number
@@ -9,10 +10,8 @@ interface NumberTickerProps extends React.HTMLAttributes<HTMLSpanElement> {
   countUpOnMount?: boolean
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+// The phone's setting or "Færre animationer" in the user menu.
+const prefersReducedMotion = () => reducedMotion()
 
 /**
  * Magic UI-inspired rolling number. Animates from the previous value to the new one.

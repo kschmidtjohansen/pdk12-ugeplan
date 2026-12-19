@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { haptic } from '@/lib/motion';
 
 /** How long the celebration stays (the animation itself is shorter). */
 export const CELEBRATION_MS = 2200;
@@ -12,6 +13,7 @@ const DOTS = 14;
 const Celebration: React.FC<{ message: string | null; onDone: () => void }> = ({ message, onDone }) => {
   useEffect(() => {
     if (!message) return;
+    haptic('success');
     const id = window.setTimeout(onDone, CELEBRATION_MS);
     return () => window.clearTimeout(id);
   }, [message, onDone]);
