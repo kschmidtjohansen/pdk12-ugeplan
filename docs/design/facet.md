@@ -87,6 +87,14 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Kortbunke | `.facet-deck > li` (scroll-drevet) | Min Dag: kortet i midten står frem, naboerne træder tilbage |
 | Fold ud | `TaskNote`, `.facet-fold` | Lange beskrivelser på Min Dag-kort foldes ud på kortet |
 | Feltmærke | `.facet-field-ok` | Flueben i e-mailfeltet, når adressen ser rigtig ud |
+| Kollega-blink | `.facet-flash` via `useFlashingIds` (`src/lib/changeFlash.ts`) | Tavlens kort lyser op én gang, når man har hentet en kollegas ændring |
+| Træk | `.facet-drag-overlay`, `.facet-drag-source`, `.facet-drop-target` | Kalenderen: kortet løfter sig, pladsen står stiplet, målet lyser svagt |
+| Glidende markering | `.facet-list-thumb` + `useSlidingHighlight` | Søgning og kommandolinje |
+| Fold ud fra felt | `.facet-unfold` | Søgeresultater under søgefeltet |
+| Beskeder | `.facet-toast` (sonner), Facet-varianter i `toast.tsx` | Bløde statusfarver med læsbar tekst; over bundmenuen på telefonen |
+| Tom side | `EmptyState` med `.facet-empty-icon` | Ikon i glasbrik, toner ind |
+| Indlæsning | `ListSkeleton` med `.facet-skeleton` | Bølge i indholdets form |
+| Træk for at opdatere | `PullToRefresh` med `.facet-ptr` | Glasring der fyldes, gummibånd-modstand |
 
 ## Værn
 

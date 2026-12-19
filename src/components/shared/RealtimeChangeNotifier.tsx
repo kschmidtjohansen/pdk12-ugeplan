@@ -6,6 +6,7 @@ import { useDepartment } from '@/context/DepartmentContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { noteChange, releaseChanges } from '@/lib/changeFlash';
 
 const TABLES_WITH_DEPT = ['assignments', 'cars', 'warehouse_items', 'on_call_duties', 'vacations'] as const;
 
@@ -41,25 +42,27 @@ export const RealtimeChangeNotifier: React.FC = () => {
       return newDept === dept || oldDept === dept;
     };
 
-    const handleChange = (payload: any, hasDept: boolean) => {
+    const onTable = (table: string, payload: any) => {
+      // Own changes (within 3 s) and other departments neither notify nor light up.
       if (Date.now() - lastOwnAction.current < 3000) return;
-      if (!matchesDept(payload, hasDept)) return;
+      if (!matchesDept(payload, table !== 'profiles')) return;
+      if (table === 'assignments') noteChange(payload?.new?.id ?? payload?.old?.id);
       setHasChanges(true);
     };
 
     return subscribeToTables(
       'global-change-notifier',
       [...TABLES_WITH_DEPT.map((t) => ({ table: t })), { table: 'profiles' }],
-      (table, payload) => handleChange(payload, table !== 'profiles')
+      onTable
     );
   }, [isDemoMode, user?.id]);
 
   if (!hasChanges) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 max-w-xs animate-fade-in">
-      <div className="flex items-center gap-2 rounded-xl border bg-card text-card-foreground shadow-lg px-3 py-2">
-        <RefreshCw className="h-4 w-4 text-primary shrink-0" />
+    <div role="status" className="facet-rise fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:right-4 sm:max-w-xs lg:bottom-4">
+      <div className="facet-glass flex items-center gap-2 rounded-card px-3 py-2 text-card-foreground shadow-flydende">
+        <span aria-hidden className="facet-pop flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-primary-strong"><RefreshCw className="h-3.5 w-3.5" /></span>
         <span className="text-xs font-medium flex-1 min-w-0">
           Ændringer i denne afdeling
         </span>
@@ -73,14 +76,16 @@ export const RealtimeChangeNotifier: React.FC = () => {
               queryClient.invalidateQueries({ queryKey: [key], refetchType: 'active' })
             );
             setHasChanges(false);
+            // Light up what colleagues changed once the fresh data has had a moment to arrive.
+            window.setTimeout(() => releaseChanges(), 600);
           }}
-          className="h-7 text-xs px-2"
+          className="h-9 text-xs px-3"
         >
           {t('common.refresh')}
         </Button>
         <button
           onClick={() => setHasChanges(false)}
-          className="p-1 hover:bg-muted rounded"
+          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted"
           aria-label={t('common.close')}
         >
           <X className="h-3.5 w-3.5" />

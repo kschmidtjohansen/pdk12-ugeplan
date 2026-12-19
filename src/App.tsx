@@ -149,7 +149,7 @@ const AppContent = () => {
   return (
     <BrowserRouter>
       <Toaster />
-      <SonnerToaster position="bottom-center" richColors />
+      <SonnerToaster position="bottom-center" richColors visibleToasts={3} toastOptions={{ classNames: { toast: "facet-toast" } }} />
       <OfflineFallback />
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>

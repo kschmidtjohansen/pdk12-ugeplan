@@ -10,6 +10,7 @@ import { useTranslation } from '@/context/TranslationContext';
 import { openAssignmentDetails } from '@/stores/assignmentDetailsStore';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useSlidingHighlight } from '@/hooks/useSlidingHighlight';
 
 interface Item {
   id: string;
@@ -105,6 +106,9 @@ const CommandPalette: React.FC = () => {
     else if (e.key === 'Enter' && items[active]) { e.preventDefault(); items[active].run(); }
   };
 
+  const listRef = useRef<HTMLUListElement>(null);
+  const highlight = useSlidingHighlight(listRef, `${active}|${items.map(i => i.id).join(',')}`);
+
   let lastGroup = '';
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -127,9 +131,15 @@ const CommandPalette: React.FC = () => {
           />
           {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />}
         </div>
-        <ul id="command-palette-list" role="listbox" className="max-h-[min(60vh,420px)] overflow-y-auto p-1.5">
+        <ul ref={listRef} id="command-palette-list" role="listbox" className="relative isolate max-h-[min(60vh,420px)] overflow-y-auto p-1.5">
+          {highlight && (
+            <li aria-hidden role="presentation" data-testid="palette-thumb" className="facet-list-thumb pointer-events-none absolute inset-x-1.5 top-0 -z-10 rounded-md" style={{ transform: `translateY(${highlight.top}px)`, height: highlight.height }} />
+          )}
           {items.length === 0 && (
-            <li className="px-3 py-8 text-center text-xs text-muted-foreground">{loading ? '…' : da ? 'Ingen resultater' : 'No results'}</li>
+            <li className="facet-rise flex flex-col items-center gap-2 px-3 py-8 text-center text-xs text-muted-foreground">
+              {!loading && <Search className="h-5 w-5 opacity-60" aria-hidden />}
+              {loading ? '…' : da ? 'Ingen resultater' : 'No results'}
+            </li>
           )}
           {items.map((it, idx) => {
             const header = it.group !== lastGroup ? it.group : null;
@@ -138,19 +148,19 @@ const CommandPalette: React.FC = () => {
             return (
               <React.Fragment key={it.id}>
                 {header && <li role="presentation" className="px-2.5 pb-1 pt-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{header}</li>}
-                <li role="option" aria-selected={idx === active}>
+                <li role="option" aria-selected={idx === active} data-active={idx === active ? 'true' : undefined}>
                   <button
                     type="button"
                     onMouseEnter={() => setActive(idx)}
                     onClick={it.run}
-                    className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors', idx === active ? 'bg-sidebar-accent text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]' : 'text-foreground/90')}
+                    className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-140 ease-facet', idx === active ? cn('text-foreground', !highlight && 'bg-sidebar-accent') : 'text-foreground/90')}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{it.label}</span>
                       {it.hint && <span className="block truncate text-[11px] text-muted-foreground">{it.hint}</span>}
                     </span>
-                    {idx === active && <CornerDownLeft className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+                    {idx === active && <CornerDownLeft className="facet-pop h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
                   </button>
                 </li>
               </React.Fragment>

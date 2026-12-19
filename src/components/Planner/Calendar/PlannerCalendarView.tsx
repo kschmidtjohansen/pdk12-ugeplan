@@ -379,7 +379,7 @@ const PlannerCalendarView: React.FC<Props> = ({ dates, assignments, employees, v
       )}
     </div>
     </TooltipProvider>
-    <DragOverlay dropAnimation={null}>{drag && <div className="rounded-md border-2 border-primary bg-card text-card-foreground p-2 shadow-sm text-xs pointer-events-none"><strong className="block truncate">{drag.task.title}</strong><span>{drag.change?.fromTime ?? drag.task.fromTime.slice(0, 5)}–{drag.change?.toTime ?? drag.task.toTime.slice(0, 5)}</span><span className="block truncate">{employees.find(e => e.id === (drag.change?.employeeId ?? drag.employeeId))?.name}</span></div>}</DragOverlay>
+    <DragOverlay dropAnimation={null}>{drag && <div className="facet-drag-overlay rounded-xl border-2 border-primary bg-card p-2 text-xs text-card-foreground pointer-events-none"><strong className="block truncate">{drag.task.title}</strong><span>{drag.change?.fromTime ?? drag.task.fromTime.slice(0, 5)}–{drag.change?.toTime ?? drag.task.toTime.slice(0, 5)}</span><span className="block truncate">{employees.find(e => e.id === (drag.change?.employeeId ?? drag.employeeId))?.name}</span></div>}</DragOverlay>
     </DndContext>
   );
 };
