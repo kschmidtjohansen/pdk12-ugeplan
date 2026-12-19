@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
 import { useDateLocale } from '@/hooks/useDateLocale';
-import { Clock, Quote } from 'lucide-react';
+import { Clock, Moon, Quote, Sun } from 'lucide-react';
 import { useDutyData } from '@/hooks/duty/useDutyData';
 import { useDutyEmployees } from '@/hooks/duty/useDutyEmployees';
 import { useDutyContacts } from '@/hooks/duty/useDutyContacts';
@@ -126,6 +126,8 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
 
   const hour = now.getHours();
   const tid = hour < 10 ? 'morgen' : hour < 17 ? 'dag' : 'aften';
+  // Sun by day, moon in the evening (from 18) – a small sign beside the date.
+  const SkyIcon = hour >= 6 && hour < 18 ? Sun : Moon;
   const placeCount = useMemo(
     () => new Set(todayAssignments.map((a: Assignment) => [a.location, a.city].filter(Boolean).join(', ').trim().toLowerCase()).filter(Boolean)).size,
     [todayAssignments],
@@ -143,11 +145,12 @@ const CommandBar: React.FC<CommandBarProps> = ({ userName, actions }) => {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(240px,380px)] xl:items-start">
         <div className="flex items-start justify-between gap-3 min-w-0">
           <div className="min-w-0 space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
+              <SkyIcon aria-hidden className={`facet-sky-icon h-3.5 w-3.5 shrink-0 ${hour >= 6 && hour < 18 ? 'is-sun' : 'is-moon'}`} />
               <span className="sm:hidden">{format(now, "EEE d. MMM · 'uge' I", { locale: dateLocale })}</span>
               <span className="hidden sm:inline">{format(now, "EEEE d. MMMM · 'uge' I", { locale: dateLocale })}</span>
             </p>
-            <h1 id="dagslys-title" className="font-display text-[1.75rem] font-bold leading-tight tracking-tight text-foreground break-words sm:text-[2.5rem] sm:leading-[1.15]">
+            <h1 id="dagslys-title" className="facet-rise font-display text-[1.75rem] font-bold leading-tight tracking-tight text-foreground break-words sm:text-[2.5rem] sm:leading-[1.15]">
               {t(greetKey(hour))}{firstName && `, ${firstName}`}
             </h1>
             <p className="text-sm text-foreground/80 sm:text-base">{summary}</p>

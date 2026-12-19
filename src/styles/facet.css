@@ -989,3 +989,31 @@ html.sollys .facet-map-pin.is-focus { outline: 3px solid hsl(var(--ring)); outli
 @keyframes facet-avatar-in { from { opacity: 0; transform: scale(0.92); } }
 .facet-avatar-in { animation: facet-avatar-in var(--dur-slow) var(--ease-facet) backwards; }
 @media (prefers-reduced-motion: reduce) { .facet-spin { animation-duration: 3s; } .facet-avatar-in { animation: none; } }
+
+/* ---------- Bevægelse, runde 8 (dec. 2026) ---------- */
+
+/* Login: glasformerne svæver langsomt (kun computer); budskab og kort kommer ind i rækkefølge */
+@keyframes facet-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.facet-float { animation: facet-float 9s ease-in-out infinite; }
+.facet-float-slow { animation-duration: 12s; animation-delay: -3s; }
+@media (prefers-reduced-motion: reduce) { .facet-float { animation: none; } }
+
+/* Dagslys: en lille sol (dag) eller måne (aften) ved datoen, der stiger blødt op */
+.facet-sky-icon { animation: facet-sky-rise 700ms var(--ease-facet) backwards; }
+.facet-sky-icon.is-sun { color: hsl(var(--duty-driving)); }
+.facet-sky-icon.is-moon { color: hsl(var(--primary-strong)); }
+@keyframes facet-sky-rise { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .facet-sky-icon { animation: none; } }
+/* Tal der glider op eller ned, når det skifter (ugenummer) */
+@keyframes facet-num-up { from { transform: translateY(70%); opacity: 0; } }
+@keyframes facet-num-down { from { transform: translateY(-70%); opacity: 0; } }
+.facet-num-up { animation: facet-num-up var(--dur-medium) var(--ease-facet); }
+.facet-num-down { animation: facet-num-down var(--dur-medium) var(--ease-facet); }
+@media (prefers-reduced-motion: reduce) { .facet-num-up, .facet-num-down { animation: none; } }
+/* Nu-linjen ånder blødt og har en prik i venstre side (kalenderen) */
+@keyframes facet-now-breathe { 0%, 100% { box-shadow: 0 0 8px hsl(var(--primary) / 0.45); } 50% { box-shadow: 0 0 16px hsl(var(--primary) / 0.85); } }
+.facet-now-line { animation: facet-now-breathe 3s ease-in-out infinite; }
+.facet-now-live { position: absolute; transition: top 1s var(--ease-facet); }
+.facet-now-dot { position: absolute; left: -4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 9999px; background: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.25); }
+@media (prefers-reduced-motion: reduce) { .facet-now-line { animation: none; } .facet-now-live { transition: none; } }
+html.sollys .facet-now-line { animation: none; background: hsl(var(--primary)); }

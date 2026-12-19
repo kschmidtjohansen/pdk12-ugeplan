@@ -55,15 +55,15 @@ const LoginPage = () => {
       {/* Lys og glas – kun pynt */}
       <span aria-hidden className="login-glow pointer-events-none absolute -left-40 -top-56 -z-10 h-[700px] w-[900px]" />
       <span aria-hidden className="login-glow pointer-events-none absolute left-[44%] top-[420px] -z-10 h-[620px] w-[760px] opacity-75" />
-      <span aria-hidden className="login-glass-shape pointer-events-none absolute left-[36%] top-[120px] -z-10 hidden h-[300px] w-[300px] rotate-[14deg] rounded-[40px] lg:block" />
-      <span aria-hidden className="login-glass-shape pointer-events-none absolute left-[50%] top-[520px] -z-10 hidden h-[180px] w-[180px] -rotate-[10deg] rounded-[30px] lg:block" />
+      <span aria-hidden className="login-glass-shape facet-float pointer-events-none absolute left-[36%] top-[120px] -z-10 hidden h-[300px] w-[300px] rotate-[14deg] rounded-[40px] lg:block" />
+      <span aria-hidden className="login-glass-shape facet-float facet-float-slow pointer-events-none absolute left-[50%] top-[520px] -z-10 hidden h-[180px] w-[180px] -rotate-[10deg] rounded-[30px] lg:block" />
 
       <LanguageSwitcher className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6" />
 
       {/* Budskab */}
       <section className="relative flex flex-col px-6 pb-2 pt-8 sm:px-10 lg:flex-1 lg:px-20 lg:py-16">
         <PolyPlanBrand size={40} className="gap-3" wordmarkClassName="font-display text-[22px] font-bold" />
-        <div className="mt-8 flex max-w-[560px] flex-col gap-3 lg:my-auto lg:gap-5">
+        <div className="facet-flow mt-8 flex max-w-[560px] flex-col gap-3 lg:my-auto lg:gap-5">
           <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-brand-ink sm:text-5xl lg:text-[64px] lg:leading-[66px]">
             {da ? 'Hele dagen.' : 'The whole day.'}<br />
             <span className="text-primary-strong">{da ? 'Ét overblik.' : 'One overview.'}</span>
@@ -83,7 +83,7 @@ const LoginPage = () => {
       {/* Login-kort */}
       <main className="relative flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:px-6 lg:flex-none lg:basis-[520px] lg:items-center lg:p-10">
         <div className="w-full max-w-[420px]">
-          <section aria-labelledby="login-title" className={`login-glass-card rounded-[28px] p-6 sm:p-9 ${loginBusy ? 'border-beam' : ''}`}>
+          <section aria-labelledby="login-title" style={{ ['--i' as string]: 3 }} className={`login-glass-card facet-rise rounded-[28px] p-6 sm:p-9 ${loginBusy ? 'border-beam' : ''}`}>
             <div className="mb-5 space-y-1">
               <h2 id="login-title" className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-foreground">{da ? 'Log ind' : 'Sign in'}</h2>
               <p className="text-sm text-muted-foreground">{greeting(da, firstName)}</p>
