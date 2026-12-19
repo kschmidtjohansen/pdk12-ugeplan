@@ -1,3 +1,4 @@
+import { useSlidingHighlight } from '@/hooks/useSlidingHighlight';
 import { useTranslation } from '@/context/TranslationContext';
 import React, { useEffect, useMemo, useRef, useState, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -72,6 +73,8 @@ const GlobalSearch: React.FC = () => {
   };
 
   const Icon = { case: FileText, person: User, car: CarIcon };
+  const listRef = useRef<HTMLDivElement>(null);
+  const highlight = useSlidingHighlight(listRef, `${open}|${active}|${results.map(r => r.id).join(',')}`);
 
   return (
     <div className="relative w-full">
@@ -95,7 +98,10 @@ const GlobalSearch: React.FC = () => {
       <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border/60 px-1.5 text-[10px] text-muted-foreground sm:block">/</kbd>
 
       {open && q.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-lg border border-border/60 bg-popover p-1 shadow-lg">
+        <div ref={listRef} className="facet-glass facet-unfold absolute left-0 right-0 top-full z-50 mt-1.5 isolate max-h-80 overflow-y-auto rounded-card p-1 shadow-flydende">
+          {highlight && (
+            <span aria-hidden className="facet-list-thumb pointer-events-none absolute inset-x-1 top-0 -z-10 rounded-md" style={{ transform: `translateY(${highlight.top}px)`, height: highlight.height }} />
+          )}
           {results.length === 0 ? (
             <p className="px-3 py-4 text-center text-sm text-muted-foreground">{tr('ui.noResults')}</p>
           ) : results.map((r, i) => {
@@ -107,7 +113,8 @@ const GlobalSearch: React.FC = () => {
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => pick(r)}
                 onMouseEnter={() => setActive(i)}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left ${i === active ? 'bg-accent' : ''}`}
+                data-active={i === active ? 'true' : undefined}
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors duration-140 ease-facet ${i === active && !highlight ? 'bg-accent' : ''}`}
               >
                 <I className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0">

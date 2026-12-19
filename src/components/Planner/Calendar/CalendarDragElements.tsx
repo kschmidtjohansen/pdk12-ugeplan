@@ -12,7 +12,7 @@ export class CalendarMouseSensor extends PointerSensor {
 
 export function CalendarLane({ id, children, className }: { id: string; children: React.ReactNode; className: string }) {
   const { setNodeRef, isOver } = useDroppable({ id });
-  return <div ref={setNodeRef} data-calendar-lane={id} className={cn(className, isOver && 'ring-1 ring-inset ring-primary')}>{children}</div>;
+  return <div ref={setNodeRef} data-calendar-lane={id} className={cn(className, isOver && 'facet-drop-target')}>{children}</div>;
 }
 
 function ResizeHandle({ task, employeeId, mode, label, disabled }: { task: Assignment; employeeId: string; mode: 'start' | 'end'; label: string; disabled: boolean }) {
@@ -28,7 +28,7 @@ export function CalendarTask({ task, employeeId, disabled, style, className, chi
 }) {
   const mode: CalendarDragMode = 'move';
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${task.id}:${employeeId}:move`, data: { task, employeeId, mode }, disabled });
-  return <div ref={setNodeRef} {...listeners} data-calendar-task={task.id} style={style} className={cn(className, !disabled && 'cursor-grab active:cursor-grabbing', isDragging && 'opacity-40')} onContextMenu={event => { if (isDragging) event.preventDefault(); }}>
+  return <div ref={setNodeRef} {...listeners} data-calendar-task={task.id} style={style} className={cn(className, !disabled && 'cursor-grab active:cursor-grabbing', isDragging && 'facet-drag-source')} onContextMenu={event => { if (isDragging) event.preventDefault(); }}>
     <Button variant="ghost" {...attributes} onClick={onClick}
       className="absolute inset-0 h-full sm:h-full min-h-0 w-full block whitespace-normal rounded-none px-1.5 py-2 text-left text-inherit hover:bg-transparent touch-pan-x touch-pan-y cursor-inherit">
       {children}

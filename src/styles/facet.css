@@ -711,3 +711,82 @@ html.sollys .facet-bottom-nav[data-thumb="true"] .facet-tab-active .facet-tab-pi
 }
 html.sollys .facet-deck > li { animation: none; }
 html.sollys .facet-tilt { transform: none; }
+
+/* ---------- Bevægelse, runde 3 (dec. 2026) ---------- */
+
+/* Kollegaens ændring: kortet lyser op én gang i Polygon-blå og toner ud */
+@keyframes facet-flash {
+  0% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0), var(--shadow-flade); }
+  20% { box-shadow: 0 0 0 3px hsl(var(--primary) / 0.55), 0 0 24px -4px hsl(var(--primary) / 0.6); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0), var(--shadow-flade); }
+}
+.facet-flash { animation: facet-flash 1.6s var(--ease-facet); }
+
+/* Træk i kalenderen: det trukne kort løfter sig og vipper en anelse; pladsen det kom fra står stiplet */
+@keyframes facet-pickup { from { transform: scale(1) rotate(0deg); box-shadow: var(--shadow-flade); } }
+.facet-drag-overlay {
+  transform: scale(1.03) rotate(-1.2deg);
+  box-shadow: var(--shadow-loeftet);
+  animation: facet-pickup var(--dur-medium) var(--ease-facet);
+  cursor: grabbing;
+}
+.facet-drag-source { opacity: 0.45; outline: 2px dashed hsl(var(--primary) / 0.55); outline-offset: -2px; }
+.facet-drop-target { background: hsl(var(--primary) / 0.06); box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.7); transition: background-color var(--dur-fast) var(--ease-facet); }
+
+/* Markering der glider mellem rækker i søgning og kommandolinje */
+.facet-list-thumb {
+  background: hsl(var(--sidebar-accent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  transition: transform var(--dur-medium) var(--ease-facet), height var(--dur-medium) var(--ease-facet);
+}
+.dark .facet-list-thumb { background: hsl(197 60% 18%); box-shadow: none; }
+html.sollys .facet-list-thumb { background: hsl(var(--primary) / 0.25); box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
+
+/* Popover der folder sig ud fra sit felt (søgeresultater) */
+@keyframes facet-unfold { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.facet-unfold { transform-origin: top center; animation: facet-unfold var(--dur-medium) var(--ease-facet) backwards; }
+
+/* Beskeder: toasts i Facets form, og over bundmenuen på telefonen */
+.facet-toast { border-radius: var(--facet-radius-card) !important; box-shadow: var(--shadow-flydende) !important; font-family: inherit !important; }
+@media (max-width: 1023px) {
+  body:has(.facet-bottom-nav) [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important; }
+}
+
+/* Tomme sider: ikonet i en glasbrik med et blødt lys bag */
+.facet-empty-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, hsl(var(--card)), hsl(var(--sidebar-accent)));
+  border: 1px solid hsl(var(--border) / 0.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 24px -14px hsl(var(--primary) / 0.55);
+  color: hsl(var(--primary-strong));
+}
+.dark .facet-empty-icon { background: hsl(var(--card)); box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.7); }
+html.sollys .facet-empty-icon { background: hsl(var(--card)); box-shadow: none; }
+
+/* Træk for at opdatere: glasring der fyldes, mens man trækker */
+.facet-ptr {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-flydende);
+  color: hsl(var(--primary-strong));
+}
+html.sollys .facet-ptr { background: hsl(var(--card)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .facet-flash, .facet-drag-overlay, .facet-unfold { animation: none !important; }
+  .facet-drag-overlay { transform: none; }
+  .facet-list-thumb, .facet-drop-target { transition: none !important; }
+}
+html.sollys .facet-flash { animation: none; outline: 3px solid hsl(var(--primary)); }

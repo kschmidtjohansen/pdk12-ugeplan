@@ -26,15 +26,15 @@ const ListSkeleton: React.FC<ListSkeletonProps> = ({
         {Array.from({ length: rowCount }).map((_, i) => (
           <div
             key={i}
-            className="rounded-xl border border-border/50 bg-card p-4 space-y-3"
+            className="facet-card p-4 space-y-3"
             style={rowHeight ? { height: rowHeight } : undefined}
           >
             <div className="flex items-center justify-between gap-4">
-              <div className="h-4 bg-muted animate-pulse rounded" style={{ width: '35%' }} />
-              <div className="h-3 w-20 bg-muted animate-pulse rounded" />
+              <div className="h-4 facet-skeleton" style={{ width: '35%' }} />
+              <div className="h-3 w-20 facet-skeleton" />
             </div>
-            <div className="h-3 bg-muted animate-pulse rounded" style={{ width: '85%' }} />
-            <div className="h-3 bg-muted animate-pulse rounded" style={{ width: '60%' }} />
+            <div className="h-3 facet-skeleton" style={{ width: '85%' }} />
+            <div className="h-3 facet-skeleton" style={{ width: '60%' }} />
           </div>
         ))}
       </div>
@@ -46,15 +46,15 @@ const ListSkeleton: React.FC<ListSkeletonProps> = ({
       {Array.from({ length: rowCount }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-4 p-3 rounded-lg border border-border/50 bg-card"
+          className="facet-card flex items-center gap-4 p-3"
           style={rowHeight ? { height: rowHeight } : undefined}
         >
-          <div className="h-10 w-10 rounded-md bg-muted animate-pulse shrink-0" />
+          <div className="h-10 w-10 facet-skeleton shrink-0" />
           <div className="flex-1 space-y-2 min-w-0">
-            <div className="h-3.5 bg-muted animate-pulse rounded" style={{ width: '70%' }} />
-            <div className="h-3 bg-muted animate-pulse rounded" style={{ width: '40%' }} />
+            <div className="h-3.5 facet-skeleton" style={{ width: '70%' }} />
+            <div className="h-3 facet-skeleton" style={{ width: '40%' }} />
           </div>
-          <div className="h-3 w-16 bg-muted animate-pulse rounded shrink-0" />
+          <div className="h-3 w-16 facet-skeleton shrink-0" />
         </div>
       ))}
     </div>

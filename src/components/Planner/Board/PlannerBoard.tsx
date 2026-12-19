@@ -9,6 +9,7 @@ import { initials } from '@/lib/employeeToday';
 import { loadTone, type BoardRow } from '@/lib/plannerBoard';
 import { assignmentTypeInfo } from './assignmentType';
 import { DailyResourceLabels, DailyResourcesPanel } from '../DailyResources';
+import { useFlashingIds } from '@/lib/changeFlash';
 
 interface Props {
   rows: BoardRow[];
@@ -28,6 +29,7 @@ const PlannerBoard: React.FC<Props> = ({ rows, days, today, selectedId, onSelect
   const { t, currentLanguage } = useTranslation();
   const da = currentLanguage === 'da';
   const locale = da ? daLocale : undefined;
+  const flashing = useFlashingIds();
   const cols = { gridTemplateColumns: `10.5rem repeat(${days.length}, minmax(0, 1fr))` };
 
   return (
@@ -73,7 +75,8 @@ const PlannerBoard: React.FC<Props> = ({ rows, days, today, selectedId, onSelect
                     return (
                       <button key={a.id} type="button" onClick={() => onSelect(a)} aria-pressed={on}
                         aria-label={`${t(key)}: ${a.title}, ${t5(a.fromTime)}–${t5(a.toTime)}${a.published ? '' : da ? ', ikke publiceret' : ', not published'}`}
-                        className={cn('flex rounded-xl border bg-card p-2 text-left shadow-flade transition-[box-shadow,transform] duration-140 ease-facet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        data-flash={flashing.has(a.id) ? 'true' : undefined}
+                        className={cn(flashing.has(a.id) && 'facet-flash', 'flex rounded-xl border bg-card p-2 text-left shadow-flade transition-[box-shadow,transform] duration-140 ease-facet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                           a.published ? 'border-border/70' : 'border-dashed border-muted-foreground/50',
                           on ? '-translate-y-0.5 ring-2 ring-primary' : bad ? 'ring-[1.5px] ring-destructive' : 'hover:-translate-y-0.5')}>
                         <span className="flex min-w-0 flex-1 flex-col gap-px">

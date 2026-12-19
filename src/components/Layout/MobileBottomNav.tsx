@@ -85,8 +85,9 @@ const MobileBottomNav: React.FC = () => {
                     </span>
                     {!!badge && badge > 0 && (
                       <span
+                        key={badge}
                         aria-label={isDa ? `${badge} nye beskeder` : `${badge} new messages`}
-                        className="absolute -right-2 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold tabular-nums text-destructive-foreground"
+                        className="facet-pop absolute -right-2 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold tabular-nums text-destructive-foreground"
                       >
                         {badge > 9 ? '9+' : badge}
                       </span>
