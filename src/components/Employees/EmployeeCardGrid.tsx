@@ -1,5 +1,5 @@
 import React from 'react';
-import { Car } from 'lucide-react';
+import { Car, Mail, Phone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Employee } from '@/types/employee';
 import { TONE_CHIP, TONE_RING, initials, type TodayStatus } from '@/lib/employeeToday';
@@ -21,24 +21,24 @@ interface Props {
   info: Map<string, EmployeeCardInfo>;
   selectedId: string | null;
   onSelect: (employee: Employee) => void;
+  /** Show phone and e-mail at the bottom of the card (same rule as the detail panel). */
+  showContact?: boolean;
+  da?: boolean;
 }
 
 /** Lærredets medarbejderkort: avatar, navn, stilling, dagens status og bil. Klik åbner detaljepanelet. */
-const EmployeeCardGrid: React.FC<Props> = ({ employees, info, selectedId, onSelect }) => (
+const EmployeeCardGrid: React.FC<Props> = ({ employees, info, selectedId, onSelect, showContact = true, da = true }) => (
   <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {employees.map(e => {
       const i = info.get(e.id);
       const selected = e.id === selectedId;
       return (
-        <li key={e.id}>
+        <li key={e.id} className={cn('facet-card facet-lift flex h-full flex-col overflow-hidden', selected && 'ring-2 ring-primary')}>
           <button
             type="button"
             onClick={() => onSelect(e)}
             aria-pressed={selected}
-            className={cn(
-              'facet-card facet-lift flex h-full w-full flex-col gap-3 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              selected && 'ring-2 ring-primary',
-            )}
+            className="flex w-full flex-1 flex-col gap-3 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <span className="flex items-center gap-3">
               <LoadRing percent={i?.load ?? 0} label={i?.loadLabel ?? `${i?.load ?? 0} %`}>
@@ -62,6 +62,22 @@ const EmployeeCardGrid: React.FC<Props> = ({ employees, info, selectedId, onSele
               </span>
             </span>
           </button>
+          {showContact && (e.phone || e.email) && (
+            <span className="flex min-w-0 flex-col border-t border-border/60 px-2 py-1 text-[13px]">
+              {e.phone && (
+                <a href={`tel:${e.phone.replace(/\s/g, '')}`} aria-label={`${da ? 'Ring til' : 'Call'} ${e.name}: ${e.phone}`}
+                  className="flex min-h-10 items-center gap-2 rounded-lg px-2 font-medium tabular-nums text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Phone aria-hidden className="h-4 w-4 shrink-0 text-primary-strong" />{e.phone}
+                </a>
+              )}
+              {e.email && (
+                <a href={`mailto:${e.email}`} aria-label={`${da ? 'Skriv til' : 'E-mail'} ${e.name}: ${e.email}`}
+                  className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg px-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Mail aria-hidden className="h-4 w-4 shrink-0 text-primary-strong" /><span className="truncate">{e.email}</span>
+                </a>
+              )}
+            </span>
+          )}
         </li>
       );
     })}

@@ -12,7 +12,7 @@ import type { CarData } from './types';
 
 afterEach(cleanup);
 
-const car = { id: 'c1', name: 'VW Crafter', car_number: '07', is_available: true } as unknown as CarData;
+const car = { id: 'c1', name: 'VW Crafter', car_number: '07', number_plate: 'DK 12 345', is_available: true } as unknown as CarData;
 const trips = new Map<string, CarTrip[]>([['c1', [
   { id: 'a1', from: '07:00', to: '10:00', place: 'Kolding', names: ['Mogens'], now: false, done: true },
   { id: 'a2', from: '11:00', to: '14:00', place: 'Fredericia', names: [], now: true, done: false },
@@ -35,5 +35,14 @@ describe('Bilkortet der vender', () => {
   it('viser ingen vende-knap uden ture', () => {
     render(<CarCardGrid cars={[car]} today={new Map()} trips={new Map()} isAdmin={false} onEdit={vi.fn()} onDelete={vi.fn()} onToggleAvailability={vi.fn()} />);
     expect(screen.queryByRole('button', { name: /Dagens ture/ })).toBeNull();
+  });
+});
+
+describe('Bilkortets nummer og nummerplade', () => {
+  it('viser bilnummer og nummerplade på forsiden og bagsiden', () => {
+    render(<CarCardGrid cars={[car]} today={new Map()} trips={trips} isAdmin={false} onEdit={vi.fn()} onDelete={vi.fn()} onToggleAvailability={vi.fn()} />);
+    expect(screen.getByLabelText('Nummerplade DK 12 345').textContent).toBe('DK 12 345');
+    expect(screen.getAllByText(/BIL 07/).length).toBeGreaterThan(0);
+    expect(screen.getByText('· DK 12 345')).toBeTruthy();
   });
 });

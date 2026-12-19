@@ -67,7 +67,10 @@ const CarCardGrid: React.FC<Props> = ({ cars, today, trips, isAdmin, onEdit, onD
               </span>
               <span className={cn('truncate rounded-full px-2.5 py-1 text-[11px] font-semibold', TONE_CHIP[chip.tone])}>{chip.label}</span>
             </div>
-            <p className="-mt-1 text-xs text-muted-foreground">{car.name}</p>
+            <div className="-mt-1 flex min-w-0 items-center justify-between gap-2">
+              <p className="truncate text-xs text-muted-foreground">{car.name}</p>
+              {car.number_plate && <span className="facet-plate" aria-label={`${da ? 'Nummerplade' : 'Number plate'} ${car.number_plate}`}>{car.number_plate}</span>}
+            </div>
             <div className="min-h-[2.5rem] text-sm">
               {kind === 'unavailable' ? (
                 <><p className="font-semibold text-foreground">–</p><p className="truncate text-xs text-muted-foreground">{car.notes || (da ? 'Ingen note' : 'No note')}</p></>
@@ -102,7 +105,7 @@ const CarCardGrid: React.FC<Props> = ({ cars, today, trips, isAdmin, onEdit, onD
           {dayTrips.length > 0 && (
             <div className="facet-flip-face facet-flip-back facet-card flex flex-col gap-2 overflow-hidden p-4" {...hiddenFace(!isFlipped)}>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-primary-strong"><CarIcon aria-hidden className="h-3.5 w-3.5" />BIL {number}</span>
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-xs font-bold text-primary-strong"><CarIcon aria-hidden className="h-3.5 w-3.5" />BIL {number}{car.number_plate && <span className="truncate font-medium text-muted-foreground">· {car.number_plate}</span>}</span>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{da ? 'Dagens ture' : "Today's trips"}</span>
               </div>
               <ol className={cn("-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto px-1", dayTrips.length > 2 && "facet-fade-bottom")}>

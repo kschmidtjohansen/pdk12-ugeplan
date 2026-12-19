@@ -329,7 +329,7 @@ const EmployeesPage: React.FC = () => {
             action={employees.length ? { label: da ? 'Ryd filtre' : 'Clear filters', onClick: resetFilters } : undefined} />
         ) : (
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
-            <EmployeeCardGrid employees={filteredEmployees} info={cardInfo} selectedId={wide ? panelEmployee?.id ?? null : selectedId} onSelect={e => setSelectedId(e.id)} />
+            <EmployeeCardGrid employees={filteredEmployees} info={cardInfo} selectedId={wide ? panelEmployee?.id ?? null : selectedId} onSelect={e => setSelectedId(e.id)} da={da} />
             {wide && panelEmployee && <div className="sticky top-20">{renderPanel(panelEmployee)}</div>}
           </div>
         )}
