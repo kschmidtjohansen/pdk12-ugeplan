@@ -32,7 +32,7 @@ import { format } from 'date-fns';
 import { SlidingSegments } from '@/components/ui/sliding-segments';
 import CarCardGrid from '@/components/Cars/CarCardGrid';
 import { useAssignmentDataOptimized } from '@/hooks/assignment/useAssignmentDataOptimized';
-import { carStatusKind, carsToday } from '@/lib/carToday';
+import { carStatusKind, carsToday, carTrips } from '@/lib/carToday';
 
 const VIEW_KEY = 'pp-cars-view';
 import type { CarUnavailability } from '@/services/carUnavailabilityService';
@@ -88,6 +88,7 @@ const CarsPage: React.FC = () => {
   const todayStr = format(now, 'yyyy-MM-dd');
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const today = useMemo(() => carsToday(assignments, todayStr, nowMinutes), [assignments, todayStr, nowMinutes]);
+  const trips = useMemo(() => carTrips(assignments, todayStr, nowMinutes), [assignments, todayStr, nowMinutes]);
   const kindOf = React.useCallback((c: Car) => carStatusKind(c.is_available !== false, today.get(c.id)), [today]);
 
   const filteredCars = useMemo(() => {
@@ -157,7 +158,7 @@ const CarsPage: React.FC = () => {
                     description={cars.length ? (da ? 'Prøv en anden status eller søgning.' : 'Try another status or search.') : undefined}
                     variant={cars.length ? 'filtered' : 'empty'} action={cars.length ? { label: da ? 'Ryd filtre' : 'Clear filters', onClick: resetFilters } : undefined} />
                 ) : view === 'cards' ? (
-                  <CarCardGrid cars={filteredCars} today={today} isAdmin={isAdmin} onEdit={handleEdit} onDelete={handleDelete}
+                  <CarCardGrid cars={filteredCars} today={today} trips={trips} isAdmin={isAdmin} onEdit={handleEdit} onDelete={handleDelete}
                     onToggleAvailability={handleToggleAvailability} onSchedule={handleScheduleUnavailability}
                     onEditNote={(car) => { setNoteCar(car); setNoteDialogOpen(true); }} />
                 ) : (

@@ -5,11 +5,15 @@ import type { Employee } from '@/types/employee';
 import { TONE_CHIP, TONE_RING, initials, type TodayStatus } from '@/lib/employeeToday';
 import TempExpiryBadge from './TempExpiryBadge';
 import LoanBadge from './loans/LoanBadge';
+import LoadRing from './LoadRing';
 
 export interface EmployeeCardInfo {
   status: TodayStatus;
   /** "BIL 07" for the car of the current or next assignment today. */
   carLabel?: string;
+  /** Booked share of today's norm time in percent (ring around the avatar). */
+  load?: number;
+  loadLabel?: string;
 }
 
 interface Props {
@@ -37,9 +41,11 @@ const EmployeeCardGrid: React.FC<Props> = ({ employees, info, selectedId, onSele
             )}
           >
             <span className="flex items-center gap-3">
-              <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 text-sm font-bold', TONE_RING[i?.status.tone ?? 'muted'], TONE_CHIP[i?.status.tone ?? 'muted'])}>
-                {e.avatar_url ? <img src={e.avatar_url} alt="" className="h-full w-full object-cover" /> : initials(e.name)}
-              </span>
+              <LoadRing percent={i?.load ?? 0} label={i?.loadLabel ?? `${i?.load ?? 0} %`}>
+                <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 text-sm font-bold', TONE_RING[i?.status.tone ?? 'muted'], TONE_CHIP[i?.status.tone ?? 'muted'])}>
+                  {e.avatar_url ? <img src={e.avatar_url} alt="" className="h-full w-full object-cover" /> : initials(e.name)}
+                </span>
+              </LoadRing>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5">
                   <span className="truncate font-semibold text-foreground">{e.name}</span>

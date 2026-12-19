@@ -23,3 +23,13 @@ describe('carToday', () => {
     expect(carStatusKind(true, undefined)).toBe('free');
   });
 });
+
+describe('carTrips', () => {
+  it('samler alle dagens ture pr. bil i tidsorden og markerer nu og færdig', async () => {
+    const { carTrips } = await import('./carToday');
+    const a = (id: string, from: string, to: string, car: string, loc: string) => ({ id, date: '2026-12-21', fromTime: from, toTime: to, cars: [car], location: loc, assignedEmployees: [{ id: 'e', name: 'Mogens' }] }) as never;
+    const map = carTrips([a('2', '12:00', '15:00', 'c1', 'Fredericia, x'), a('1', '07:00', '10:00', 'c1', 'Kolding, y'), a('3', '09:00', '11:00', 'c2', 'Vejle')], '2026-12-21', 10 * 60 + 30);
+    expect(map.get('c1')!.map(t => [t.from, t.place, t.done, t.now])).toEqual([['07:00', 'Kolding', true, false], ['12:00', 'Fredericia', false, false]]);
+    expect(map.get('c2')![0]).toMatchObject({ now: true, names: ['Mogens'] });
+  });
+});

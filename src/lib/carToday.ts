@@ -42,3 +42,20 @@ export const carsToday = (assignments: Assignment[], date: string, nowMinutes: n
 export type CarStatusKind = 'unavailable' | 'missing' | 'inuse' | 'free';
 export const carStatusKind = (available: boolean, today?: CarToday): CarStatusKind =>
   !available ? 'unavailable' : today && !today.done ? (today.missingCrew ? 'missing' : 'inuse') : 'free';
+
+export interface CarTrip { id: string; from: string; to: string; place: string; names: string[]; now: boolean; done: boolean }
+
+/** All of a car's trips on `date`, in time order (the back of the car card). */
+export const carTrips = (assignments: Assignment[], date: string, nowMinutes: number): Map<string, CarTrip[]> => {
+  const out = new Map<string, CarTrip[]>();
+  assignments.filter(a => a.date === date).forEach(a => carIdsOf(a).forEach(id => {
+    const trip: CarTrip = {
+      id: a.id, from: t5(a.fromTime), to: t5(a.toTime), place: shortPlace(a.location) || a.title || '',
+      names: (a.assignedEmployees ?? []).map(e => e.name).filter(Boolean),
+      now: mins(a.fromTime) <= nowMinutes && nowMinutes < mins(a.toTime), done: mins(a.toTime) <= nowMinutes,
+    };
+    out.set(id, [...(out.get(id) ?? []), trip]);
+  }));
+  out.forEach(list => list.sort((x, y) => mins(x.from) - mins(y.from)));
+  return out;
+};

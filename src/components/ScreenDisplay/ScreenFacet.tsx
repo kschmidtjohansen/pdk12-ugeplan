@@ -322,7 +322,11 @@ export const ScreenSignage: React.FC<{
           className={cn('h-[0.6em] rounded-full transition-all duration-200 ease-facet', i === index ? 'w-[2em] bg-primary' : 'w-[0.6em] bg-primary-strong/30')}
         />
       ))}
-      <span className="ml-[0.3em]">
+      <svg key={`${index}-${startedAt}`} aria-hidden viewBox="0 0 20 20" className="ml-[0.3em] h-[1.3em] w-[1.3em] -rotate-90">
+        <circle cx="10" cy="10" r="8" fill="none" strokeWidth="2.5" className="stroke-primary/20" />
+        <circle cx="10" cy="10" r="8" fill="none" strokeWidth="2.5" strokeLinecap="round" className="facet-screen-countdown stroke-primary" style={{ animationDuration: `${pageSeconds}s` }} />
+      </svg>
+      <span>
         {t('screenDisplay.page', { n: index + 1, m: pages.length })} · {t('screenDisplay.nextIn', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
       </span>
     </nav>
@@ -339,10 +343,10 @@ export const ScreenSignage: React.FC<{
       {!page ? <EmptyDay /> : (
         <div key={index} className="facet-screen-page flex min-h-0 flex-1 flex-col">
           {page.kind === 'crews' && (
-            <div className="grid flex-1 grid-cols-3 content-start gap-[1.1em]">{page.crews.map(c => <CrewCard key={c.car ?? 'none'} crew={c} />)}</div>
+            <div className="facet-screen-stagger grid flex-1 grid-cols-3 content-start gap-[1.1em]">{page.crews.map(c => <CrewCard key={c.car ?? 'none'} crew={c} />)}</div>
           )}
           {page.kind === 'tasks' && (
-            <ol className="flex flex-col gap-[0.6em]">{page.tasks.map(a => <TaskRow key={a.id} a={a} />)}</ol>
+            <ol className="facet-screen-stagger flex flex-col gap-[0.6em]">{page.tasks.map(a => <TaskRow key={a.id} a={a} />)}</ol>
           )}
           {page.kind === 'absent' && (
             <ul className="grid grid-cols-3 content-start gap-[1em] text-[1.4em]">

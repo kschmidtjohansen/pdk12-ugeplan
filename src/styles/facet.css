@@ -790,3 +790,69 @@ html.sollys .facet-ptr { background: hsl(var(--card)); -webkit-backdrop-filter: 
   .facet-list-thumb, .facet-drop-target { transition: none !important; }
 }
 html.sollys .facet-flash { animation: none; outline: 3px solid hsl(var(--primary)); }
+
+/* ---------- Bevægelse, runde 4 (dec. 2026) ---------- */
+
+/* Ny opgave i trin: linjen fyldes, når man når et trin */
+.facet-step-fill { transform: scaleX(0); transform-origin: left center; transition: transform var(--dur-slow) var(--ease-facet); }
+.facet-step-fill.is-on { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .facet-step-fill { transition: none; } }
+
+/* Belægningsring om avataren: tegner sig op én gang */
+@keyframes facet-ring-in { from { stroke-dashoffset: var(--ring-from); } }
+.facet-ring { animation: facet-ring-in 900ms var(--ease-facet) backwards; transition: stroke-dashoffset var(--dur-slow) var(--ease-facet); }
+
+/* Bilkort der vender: forsiden er bilen, bagsiden dagens ture */
+.facet-flip { perspective: 1200px; }
+.facet-flip-inner { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 520ms var(--ease-facet); }
+.facet-flip[data-flipped="true"] .facet-flip-inner { transform: rotateY(180deg); }
+.facet-flip-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.facet-flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .facet-ring { animation: none; transition: none; }
+  .facet-flip-inner { transition: none; }
+}
+html.sollys .facet-flip-inner { transition: none; }
+
+/* Fejring ved publicering: prikker der spreder sig fra fluebenet og toner ud */
+@keyframes facet-confetti {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1); opacity: 0; }
+}
+.facet-confetti {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 8px hsl(var(--primary) / 0.6);
+  animation: facet-confetti 900ms var(--ease-facet) forwards;
+}
+.facet-confetti:nth-child(3n) { background: hsl(var(--success)); }
+@keyframes facet-celebrate-out { 0%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+.facet-celebrate { animation: facet-celebrate-out 2200ms var(--ease-facet) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .facet-confetti { display: none; }
+  .facet-celebrate { animation: none; }
+}
+html.sollys .facet-confetti { display: none; }
+
+/* Skærmen: nedtællingsring til næste side, og kortene på en ny side kommer ind ét ad gangen */
+@keyframes facet-countdown { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 50.27; } }
+.facet-screen-countdown { stroke-dasharray: 50.27; animation-name: facet-countdown; animation-timing-function: linear; animation-fill-mode: forwards; }
+.facet-screen-stagger > * { animation: facet-screen-in var(--dur-slow) var(--ease-facet) backwards; }
+.facet-screen-stagger > :nth-child(2) { animation-delay: 60ms; }
+.facet-screen-stagger > :nth-child(3) { animation-delay: 120ms; }
+.facet-screen-stagger > :nth-child(4) { animation-delay: 180ms; }
+.facet-screen-stagger > :nth-child(5) { animation-delay: 240ms; }
+.facet-screen-stagger > :nth-child(6) { animation-delay: 300ms; }
+.facet-screen-stagger > :nth-child(n + 7) { animation-delay: 360ms; }
+@media (prefers-reduced-motion: reduce) {
+  .facet-screen-countdown { animation: none; }
+  .facet-screen-stagger > * { animation: none; }
+}
+/* Bagsidens liste toner ud forneden, så man kan se, der er mere at rulle til */
+.facet-fade-bottom { -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent); mask-image: linear-gradient(to bottom, black 78%, transparent); padding-bottom: 0.75rem; }
