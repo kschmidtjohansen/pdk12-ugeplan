@@ -118,6 +118,11 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Medarbejderpanel | understregning der glider, `.facet-grow-y` | Fanerne har en glidende streg; ugens søjler vokser op |
 | Hvad er nyt | `.facet-news-rail`, `-dot`, `.facet-new-badge`, `whatsNewSeen` | Tidslinje; "Nyt" siden sidste besøg (intet ved første besøg) |
 | Forbindelse | `OfflineFallback`, `.facet-net-banner` | Banner øverst uden net, som ikke spærrer appen (Min Dag kan vise det gemte); "Forbindelsen er tilbage" et øjeblik |
+| Sideindlæsning | `RouteLoadingFallback`, `.facet-route-progress` | Tynd linje i Polygon-blå over toppen; skelettet holder pladsen |
+| 404 og fejl | `NotFound`, `ErrorState`, `.facet-search`, `.facet-shake` | Glaskort med nål der leder; fejlikonet ryster én gang |
+| Søg om fri | `leaveSummary` | Levende opsummering: "5 hverdage (7 dage)" eller timer ved delvis fri |
+| Installér som app | `PwaInstallButton`, `.facet-bob`, `.facet-steps` | Kort med pil der vipper; trin på en linje |
+| Profilbillede | `.facet-spin`, `.facet-avatar-in` | Ring der drejer under upload; nyt billede toner ind med flueben |
 
 ## Værn
 

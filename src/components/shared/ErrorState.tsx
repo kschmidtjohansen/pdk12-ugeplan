@@ -31,11 +31,13 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   return (
     <div
       role="alert"
-      className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-10 text-center ${className ?? ''}`}
+      className={`facet-rise flex flex-col items-center justify-center gap-3 rounded-card border border-destructive/30 bg-destructive-soft/60 px-4 py-10 text-center ${className ?? ''}`}
     >
-      <AlertTriangle className="h-10 w-10 text-destructive" aria-hidden="true" />
+      <span aria-hidden="true" className="facet-shake flex h-14 w-14 items-center justify-center rounded-[1.1rem] bg-card text-destructive shadow-flade">
+        <AlertTriangle className="h-7 w-7" />
+      </span>
       <div className="space-y-1">
-        <h3 className="text-base font-medium text-foreground">
+        <h3 className="font-display text-base font-semibold text-foreground">
           {title || t('common.errorLoadingData')}
         </h3>
         {description && (
@@ -43,7 +45,7 @@ const ErrorState: React.FC<ErrorStateProps> = ({
         )}
       </div>
       {onRetry && (
-        <Button variant="outline" size="sm" onClick={onRetry} disabled={retrying}>
+        <Button variant="secondary" onClick={onRetry} disabled={retrying} className="min-h-11 rounded-full">
           <RefreshCw className={`h-4 w-4 mr-2 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
           {retrying ? t('common.retrying') : t('common.retry')}
         </Button>
