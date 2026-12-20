@@ -52,6 +52,7 @@ const WarehousePage = lazyWithRetry(() => import("./pages/WarehousePage"));
 const ChangeLogPage = lazyWithRetry(() => import("./pages/ChangeLogPage"));
 const AdminPage = lazyWithRetry(() => import("./pages/AdminPage"));
 const ScansPage = lazyWithRetry(() => import("./pages/ScansPage"));
+const CapturePage = lazyWithRetry(() => import("./pages/CapturePage"));
 const PasswordResetPage = lazyWithRetry(() => import("./pages/PasswordResetPage"));
 const ScreenDisplayPage = lazyWithRetry(() => import("./pages/ScreenDisplayPage"));
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
@@ -171,6 +172,7 @@ const AppContent = () => {
           <Route path="/changelog" element={<MainLayout><ChangeLogPage /></MainLayout>} />
           <Route path="/admin" element={<MainLayout><AdminPage /></MainLayout>} />
           <Route path="/3d-scanninger" element={<MainLayout><ScansPage /></MainLayout>} />
+          <Route path="/3d-scanninger/optag" element={<MainLayout><CapturePage /></MainLayout>} />
           
           {/* Special routes */}
           <Route path="/screen-display" element={<ScreenDisplayPage />} />

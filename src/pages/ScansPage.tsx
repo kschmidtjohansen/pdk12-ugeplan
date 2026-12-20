@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Rotate3d } from 'lucide-react';
-import { useScanAccessState, SCANS_URL } from '@/hooks/useScanAccess';
-import { useLocation } from 'react-router-dom';
+import { Rotate3d, ScanLine } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useScanAccessState, SCANS_URL, CAPTURE_ROUTE } from '@/hooks/useScanAccess';
+import { Link, useLocation } from 'react-router-dom';
 import { useDepartment } from '@/context/DepartmentContext';
 import { canOpenScanSettings, scanDepartmentOptions, scanSectionFromSearch } from '@/lib/scansNavigation';
 import { useAuth } from '@/context/AuthContext';
@@ -83,7 +84,9 @@ const ScansPage: React.FC<{ adminSettings?: boolean }> = ({ adminSettings = fals
     <div className={adminSettings ? 'h-[calc(100dvh-16rem)] min-h-[480px]' : '-mt-4 -mb-[calc(72px+env(safe-area-inset-bottom))] lg:-mb-4 h-[calc(100dvh-4rem-72px-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-4rem)] flex flex-col'}>
       {!adminSettings && <div className="shrink-0 px-3 pt-4 sm:px-6 lg:px-8 xl:px-12">
         <PageHeader title="3D-scanninger" eyebrow={eyebrow}
-          description={options.length > 1 ? 'Rundvisninger fra din afdeling og de afdelinger, I deler vagt med' : 'Rundvisninger fra din afdeling'} />
+          description={options.length > 1 ? 'Rundvisninger fra din afdeling og de afdelinger, I deler vagt med' : 'Rundvisninger fra din afdeling'}>
+          <Button asChild className="min-h-11"><Link to={CAPTURE_ROUTE}><ScanLine aria-hidden />Ny optagelse</Link></Button>
+        </PageHeader>
         <div className="facet-card flex flex-wrap items-center gap-2 px-4 py-2.5">
           <span className="text-xs font-semibold text-muted-foreground" id="scan-department-label">Afdelinger</span>
           {options.length <= 6 ? (

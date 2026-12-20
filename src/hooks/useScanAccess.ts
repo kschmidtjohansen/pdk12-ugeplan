@@ -6,6 +6,8 @@ import { useAuth } from '@/context/AuthContext';
 export const SCANS_URL = '/3d/index.html';
 /** PolyPlan's own page for 3D-scanninger (menu, top bar and login stay PolyPlan's). */
 export const SCANS_ROUTE = '/3d-scanninger';
+/** Ny optagelse til plantegning og 3D (CapturePage). */
+export const CAPTURE_ROUTE = '/3d-scanninger/optag';
 
 const HAS_ACCESS = new Set(['viewer', 'editor', 'admin']);
 

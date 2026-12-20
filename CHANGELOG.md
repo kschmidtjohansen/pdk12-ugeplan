@@ -1,3 +1,9 @@
+## 2026-12-20 – Ny optagelse til plantegning og 3D
+- 3D-scanninger har fået "Ny optagelse": en side, hvor man går rummene igennem med telefonen. Chrome på Android bruger AR med dybde; iPhone filmer og bruger bevægelsessensorerne.
+- Advarsler undervejs, hvis man går for hurtigt, står for tæt på væggen, drejer rundt på stedet, står stille, eller det er for mørkt. "Nyt rum" markerer, hvor et nyt rum begynder.
+- Plantegninger fra en optagelse står som ikke målfaste. På iPhone kan man skrive ét kendt mål, fx en dørbredde, så målene bliver bedre.
+- Optagelsen gemmes på telefonen og uploades i bidder, så en afbrudt upload fortsætter, hvor den slap. Upload og behandling slås til, når backenden er udrullet; indtil da kan optagelsen testes og gemmes på telefonen.
+
 ## 2026-12-20 – Animerede komponenter og Facet i alle hjørner
 - Ti runder med bevægelse efter Facets regler (egne komponenter, ingen nye pakker): glidende bundmenu, Min Dag-kort, login, tal der tæller op, swipe på telefonen, ny opgave i trin, fejring ved publicering og aflevering, dagskort med rute, notifikationer og "Kræver handling" der folder sig væk, filtre, sideindlæsning, 404, nu-linje i kalenderen, vagtbytte med nedtælling og skærmens morgenoverblik.
 - Nyt valg "Færre animationer" i brugermenuen; alle animationer følger også telefonens indstilling. Kort vibration på Android.
