@@ -21,3 +21,21 @@ describe('usePresence', () => {
     expect(result.current.map(p => p.item)).toEqual(['a']);
   });
 });
+
+describe('usePresence, flere der forsvinder lige efter hinanden', () => {
+  it('lader hver række folde væk til tiden og beholder rækkefølgen', async () => {
+    const { renderHook, act } = await import('@testing-library/react');
+    vi.useFakeTimers();
+    const key = (s: string) => s;
+    const { result, rerender } = renderHook(({ items }) => usePresence(items, key, 1000), { initialProps: { items: ['a', 'b', 'c'] } });
+    rerender({ items: ['b', 'c'] });
+    act(() => { vi.advanceTimersByTime(300); });
+    rerender({ items: ['c'] });
+    expect(result.current.map(p => `${p.item}${p.leaving ? '*' : ''}`)).toEqual(['a*', 'b*', 'c']);
+    act(() => { vi.advanceTimersByTime(700); });
+    expect(result.current.map(p => p.item)).toEqual(['b', 'c']);
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(result.current.map(p => p.item)).toEqual(['c']);
+    vi.useRealTimers();
+  });
+});

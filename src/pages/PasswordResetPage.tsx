@@ -292,7 +292,7 @@ const PasswordResetPage: React.FC = () => {
     return (
       <div className="min-h-dvh bg-muted/30">
         <div className="max-w-7xl mx-auto p-6 space-y-6">
-          <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
+          <div className="facet-card facet-rise p-8">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <h1 className="text-2xl font-semibold text-foreground">
@@ -303,14 +303,14 @@ const PasswordResetPage: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-4">
-                <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
+                <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 facet-float">
                   <KeyRound className="h-6 w-6 text-primary" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-card rounded-xl border border-border shadow-sm">
+          <div className="facet-card facet-rise [--i:2]">
             <div className="p-12">
               <Card className="border-0 shadow-none max-w-md mx-auto">
                 <CardHeader>
@@ -318,7 +318,7 @@ const PasswordResetPage: React.FC = () => {
                   <CardDescription className="text-center">{t('login.passwordReset.description')}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex justify-center">
-                  <div className="animate-spin h-8 w-8 border-4 border-primary rounded-full border-t-transparent"></div>
+                  <div role="status" aria-label={t('login.passwordReset.description')} className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
                 </CardContent>
               </Card>
             </div>
@@ -333,7 +333,7 @@ const PasswordResetPage: React.FC = () => {
     return (
       <div className="min-h-dvh bg-muted/30">
         <div className="max-w-7xl mx-auto p-6 space-y-6">
-          <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
+          <div className="facet-card facet-rise p-8">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <h1 className="text-2xl font-semibold text-foreground">
@@ -344,14 +344,14 @@ const PasswordResetPage: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-4">
-                <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
+                <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 facet-float">
                   <KeyRound className="h-6 w-6 text-primary" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-card rounded-xl border border-border shadow-sm">
+          <div className="facet-card facet-rise [--i:2]">
             <div className="p-12">
               <Card className="border-0 shadow-none max-w-md mx-auto">
                 <CardHeader>
@@ -417,7 +417,7 @@ const PasswordResetPage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-muted/30">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
-        <div className="bg-card rounded-xl border border-border p-8 shadow-sm">
+        <div className="facet-card facet-rise p-8">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
               <h1 className="text-2xl font-semibold text-foreground">
@@ -428,7 +428,7 @@ const PasswordResetPage: React.FC = () => {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
+              <div className="hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 facet-float">
                 <KeyRound className="h-6 w-6 text-primary" />
               </div>
             </div>
@@ -436,7 +436,7 @@ const PasswordResetPage: React.FC = () => {
         </div>
 
         {/* Password Reset Form */}
-        <div className="bg-card rounded-xl border border-border shadow-sm">
+        <div className="facet-card facet-rise [--i:2]">
           <div className="p-12">
             <Card className="border-0 shadow-none max-w-md mx-auto">
               <CardHeader>

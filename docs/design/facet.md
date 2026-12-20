@@ -132,6 +132,13 @@ til. Alt slås fra ved "Reducer bevægelse", og det der flytter sig, står still
 | Ugeplan-listen | `DaySection` | Pilen drejer, dagens indhold toner ind, "Publiceret" ved dagen efter publicering; konfliktmærker pulserer tre gange, ikke uendeligt |
 | Vagtbytte | `PendingSwapOffers`, `timeLeft`, `shareLeft` | Ring og tekst til udløb (gul de sidste to timer); "Vagten er din" ved godkendelse |
 | Skærmens morgenoverblik | `.facet-screen-stagger`, `.facet-crew-list` | Kortene kommer ind ét ad gangen; en holdrække vender, når holdet skifter |
+| Menuer og felter | `dropdown-menu`, `select`, `context-menu`, `popover`, `tooltip` | Facet-form (`rounded-card`, `shadow-flydende`), åbner på 200 ms med Facets kurve; popover følger mørk tilstand |
+| Bekræft-dialog | `alert-dialog`, `.facet-overlay` | Samme glas-baggrund og bevægelse som almindelige dialoger; lukkeknap 40 px |
+| Kontakter | `switch`, `checkbox`, `radio` | Kontakten bliver bredere, mens man trykker; fluebenet og prikken popper ind |
+| Fridage at godkende | `PendingApprovals`, `usePresence` | Rækken siger "Anna har fået fri" eller "Afvist" og folder sig væk; tallet tæller ned |
+| Kopiér-knap | `CopyButton` | Skifter til flueben og "Kopieret" i knap to sekunder; bruges ved skærmlinks. Et nyt skærmlink lyser op i listen |
+| 3D-scanninger | `ScansPage` | Rolig pladsholder med svævende ikon, til rundvisningerne er klar |
+| Glemt adgangskode | `PasswordResetPage` | Facet-kort, der kommer ind som på login |
 
 ## Værn
 

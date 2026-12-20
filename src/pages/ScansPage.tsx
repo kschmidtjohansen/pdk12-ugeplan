@@ -44,6 +44,8 @@ const ScansPage: React.FC<{ adminSettings?: boolean }> = ({ adminSettings = fals
   navigationRef.current = sendNavigation;
   useEffect(() => { navigationRef.current(); }, [section, chosenDepartment, adminSettings, location.key]);
   // the address at the time the page opened decides which tour the frame starts on
+  // The tours take a moment to start; a calm veil stands in until the frame says it is ready.
+  const [frameReady, setFrameReady] = useState(false);
   const [src] = useState(() => `${SCANS_URL}?embed=1${adminSettings ? '&admin=1' : window.location.hash}`);
 
   useEffect(() => {
@@ -107,15 +109,26 @@ const ScansPage: React.FC<{ adminSettings?: boolean }> = ({ adminSettings = fals
           <span className="text-[11px] text-muted-foreground sm:ml-2">Afdelinger, I deler vagt med, vises automatisk.{user?.role === 'super_admin' ? ' Som super admin kan du vælge alle afdelinger.' : ''}</span>
         </div>
       </div>}
-      <iframe
-        ref={frame}
-        src={src}
-        onLoad={() => { styleFrame(frame.current); navigationRef.current(); }}
-        title={adminSettings ? '3D-indstillinger' : '3D-scanninger'}
-        className="block h-full min-h-0 w-full flex-1 border-0 bg-background"
-        allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer"
-        allowFullScreen
-      />
+      <div className="relative h-full min-h-0 w-full flex-1">
+        <iframe
+          ref={frame}
+          src={src}
+          onLoad={() => { styleFrame(frame.current); navigationRef.current(); setFrameReady(true); }}
+          title={adminSettings ? '3D-indstillinger' : '3D-scanninger'}
+          className="absolute inset-0 block h-full w-full border-0 bg-background"
+          allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer"
+          allowFullScreen
+        />
+        <div aria-hidden={frameReady || undefined} role={frameReady ? undefined : 'status'}
+          className={cn('pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background transition-opacity duration-320 ease-facet',
+            frameReady ? 'opacity-0' : 'opacity-100')}>
+          <div className="facet-skeleton absolute inset-4 rounded-panel" />
+          <span className="facet-glass relative flex h-14 w-14 items-center justify-center rounded-full">
+            <Rotate3d className="facet-float h-6 w-6 text-primary" aria-hidden />
+          </span>
+          <span className="relative text-sm text-muted-foreground">{adminSettings ? 'Henter 3D-indstillinger …' : 'Henter rundvisninger …'}</span>
+        </div>
+      </div>
     </div>
   );
 };
