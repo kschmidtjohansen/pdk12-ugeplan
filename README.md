@@ -58,6 +58,7 @@
 - 📲 **Installerbar som app** (PWA) og **"Hvad er nyt"** med markering af nyheder siden sidste besøg
 - 🔍 **Søgning og kommandolinje** (Ctrl/⌘ + K), med **"Lignende opgaver"** på betydning, når GPU-serveren kører
 - 🎙️ **Indtal** noter som dansk tekst ved beskrivelse, beskeder, lager og biler (lyden gemmes ikke)
+- 🏠 **Findes opgaven allerede?** Ny opgave advarer om opgaver på samme adresse, og opgavedetaljer viser **"Tidligere opgaver her"**
 - 🔐 **Rollebaseret adgang**, RLS i databasen, audit-log og nulstilling af adgangskode
 - 🎭 **Demo-tilstand** med rolleskift og automatisk oprydning
 - 🌐 **Dansk og engelsk**
@@ -99,7 +100,7 @@
 - **Test**: Vitest og Testing Library
 - **Fejlrapportering**: Sentry
 - **Udgivelse**: Lovable, med GitHub Actions-tjek (Node 22, Bun)
-- **GPU-server** (`services/gpu-worker`): Python, FastAPI og PyTorch hos europæisk udbyder, med kommercielt tilladte modeller (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Røst, multilingual-e5)
+- **GPU-server** (`services/gpu-worker`): Python, FastAPI og PyTorch hos europæisk udbyder, med kommercielt tilladte modeller (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Depth Anything 3, Røst, multilingual-e5)
 
 ---
 
@@ -244,6 +245,7 @@ Dette projekt er licenseret under [MIT-licensen](./LICENSE). Copyright © 2026 K
 - 📲 **Installable app** (PWA) and **"What's new"** marking news since the last visit
 - 🔍 **Search and command bar** (Ctrl/⌘ + K), with **"Similar tasks"** by meaning when the GPU server runs
 - 🎙️ **Dictate** notes as Danish text for descriptions, messages, warehouse and cars (audio is not stored)
+- 🏠 **Already booked?** New tasks warn about tasks at the same address, and task details show **"Earlier tasks here"**
 - 🔐 **Role-based access**, database RLS, audit log and password reset
 - 🎭 **Demo mode** with role switching and automatic cleanup
 - 🌐 **Danish and English**
@@ -285,7 +287,7 @@ Dette projekt er licenseret under [MIT-licensen](./LICENSE). Copyright © 2026 K
 - **Tests**: Vitest and Testing Library
 - **Error reporting**: Sentry
 - **Publishing**: Lovable, with GitHub Actions checks (Node 22, Bun)
-- **GPU server** (`services/gpu-worker`): Python, FastAPI and PyTorch at a European provider, with commercially licensed models (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Røst, multilingual-e5)
+- **GPU server** (`services/gpu-worker`): Python, FastAPI and PyTorch at a European provider, with commercially licensed models (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Depth Anything 3, Røst, multilingual-e5)
 
 ---
 

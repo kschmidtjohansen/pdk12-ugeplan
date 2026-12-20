@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DuplicateHint from './DuplicateHint';
 import DictateButton from '@/components/shared/DictateButton';
 import { appendDictation } from '@/lib/ai/aiClient';
 import { useTranslation } from '@/context/TranslationContext';
@@ -258,6 +259,13 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
             placeholder={t('planner.enterLocation')}
           />
         </div>
+
+        {!isEditMode && (
+          <div className={hideFor(1)}>
+            <DuplicateHint title={title} location={location} departmentId={departmentId}
+              dates={selectedDates.map(d => format(d, 'yyyy-MM-dd'))} />
+          </div>
+        )}
 
         <div className={cn('space-y-2', hideFor(2))}>
           <Label>{t('planner.selectMultipleDates')}</Label>

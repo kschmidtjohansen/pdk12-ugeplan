@@ -11,6 +11,7 @@ vi.mock('@/hooks/assignment/useAssignmentFiles', () => ({ useAssignmentFiles: ()
 vi.mock('@/hooks/assignment/useAssignmentMessages', () => ({ useAssignmentMessages: () => ({ messages: [], exportMessages: vi.fn() }) }));
 vi.mock('@/components/Dashboard/StatusTimeline', () => ({ default: () => null }));
 vi.mock('@/components/Assignment/AssignmentMessagesPanel', () => ({ default: () => null }));
+vi.mock('@/components/Assignment/RelatedAssignmentsSection', () => ({ default: () => null }));
 vi.mock('@/components/Assignment/AssignmentFilesPanel', () => ({ default: () => null }));
 
 import AssignmentDetailsDialog from './AssignmentDetailsDialog';

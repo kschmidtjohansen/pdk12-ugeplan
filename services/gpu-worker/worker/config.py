@@ -21,6 +21,8 @@ class Settings:
     max_frames: int
     speech_model: str
     embed_model: str
+    # Geometri for iPhone-video: "mapanything" (standard) eller "da3" (DA3-BASE + DA3METRIC-LARGE).
+    video_geometry: str
 
 
 def load() -> Settings:
@@ -36,4 +38,5 @@ def load() -> Settings:
         max_frames=int(os.environ.get("MAX_FRAMES", "160")),
         speech_model=os.environ.get("SPEECH_MODEL", "CoRal-project/roest-v3-whisper-1.5b"),
         embed_model=os.environ.get("EMBED_MODEL", "intfloat/multilingual-e5-small"),
+        video_geometry="da3" if os.environ.get("VIDEO_GEOMETRY", "").strip().lower() == "da3" else "mapanything",
     )

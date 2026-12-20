@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useAssignmentDetailsId, closeAssignmentDetails } from '@/stores/assignmentDetailsStore';
+import RelatedAssignmentsSection from '@/components/Assignment/RelatedAssignmentsSection';
 import { useTranslation } from '@/context/TranslationContext';
 import { format, parseISO } from 'date-fns';
 import { Loader2, MapPin, Calendar, Clock, Hash, User, Users, Car as CarIcon } from 'lucide-react';
@@ -22,6 +23,7 @@ interface Row {
   responsible_user_id: string | null;
   car_ids: string[] | null;
   car_id: string | null;
+  department_id: string | null;
 }
 
 const AssignmentDetailsDialog: React.FC = () => {
@@ -49,7 +51,7 @@ const AssignmentDetailsDialog: React.FC = () => {
       setLoading(true);
       const { data } = await supabase
         .from('assignments')
-        .select('id,title,description,type,assignment_date,from_time,to_time,location,case_number,responsible_user_id,car_ids,car_id')
+        .select('id,title,description,type,assignment_date,from_time,to_time,location,case_number,responsible_user_id,car_ids,car_id,department_id')
         .eq('id', id)
         .maybeSingle();
       if (cancelled) return;
@@ -128,6 +130,9 @@ const AssignmentDetailsDialog: React.FC = () => {
             {row.description && (
               <div className="pt-2 border-t border-border/50 text-muted-foreground whitespace-pre-wrap">{row.description}</div>
             )}
+            <RelatedAssignmentsSection id={row.id} date={row.assignment_date} title={row.title} location={row.location}
+              description={row.description} departmentId={row.department_id}
+              className="max-h-[40vh] overflow-y-auto border-t border-border/50 pt-3" />
           </div>
         )}
 
