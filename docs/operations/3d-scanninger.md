@@ -304,3 +304,20 @@ Dette findes i "Ret hjørner".
 - **Mål er ikke rørte:** Gulv og Væg / lodret virker som før, inklusive sokkelreferencen der genbruges pr. billede.
 - **Aktiv viewer og eksport-bundle er ændret identisk**, så eksporterede rundvisninger får samme fravalg.
 - **Kontrol:** samme rundvisning i to kopier. Med flaget fra er "Tegn rum" og "Plantegning" i redigeringen og plantegningsknappen i værktøjslinjen væk; med flaget på er de der. Ingen fejl i konsollen i nogen af kopierne.
+
+## Ny optagelse fra telefonen (20-12-2026)
+
+- **Hvor:** 3D-scanninger → "Ny optagelse" (`/3d-scanninger/optag`, `src/pages/CapturePage.tsx`). Alle med adgang til 3D-scanninger må optage.
+- **To tilstande, valgt efter telefonen** (`src/lib/capture/plan.ts`):
+  - **AR med dybde** i Chrome på Android (ARCore via WebXR): telefonens placering i meter ca. 30 gange i sekundet, et dybdegitter på 24 × 18 punkter tre gange i sekundet og, hvor browseren giver adgang til kameraet, ét billede i sekundet (højst 900). Filer: `poses.json`, `depth.json`, `depth.bin`, `frames.json`, `frames/*.jpg`.
+  - **Video** på iPhone (Safari og Chrome bruger begge Safaris motor, som ikke kan AR): bagkameraet filmes (MP4 eller WebM, 5 Mbit/s) og bevægelsessensorerne logges. Filer: `video.mp4|webm`, `sensors.json`. Efter optagelsen kan man skrive ét kendt mål (fx en dørbredde), som sætter målestokken.
+- **Advarsler undervejs** (`src/lib/capture/warnings.ts`): for tæt på væggen (under 0,5 m, kun AR), for hurtigt, drejer på stedet, står stille, for mørkt, og i AR "mistede overblikket". Den vigtigste vises; telefonen vibrerer kort, når en ny advarsel kommer. "Nyt rum" sætter et mærke i optagelsen.
+- **Ikke målfast:** valgt plantegning viser "Ikke målfast. Mål og arealer er vejledende og skal kontrolleres på stedet." Behandlingen gemmer altid planen med `source: 'capture'`, `measured: false`, `notToScale: true`, uanset hvad GPU'en sender.
+- **Gemmes på telefonen først** (IndexedDB, `src/lib/capture/store.ts`), så en afbrudt upload kan fortsætte, også efter siden er lukket. Uploaden sender dele på 5 MB til den private bucket `p360-captures` under `<optagelsens id>/`, springer dele over, der allerede ligger der, og sender `manifest.json` til sidst. Derefter slettes kopien på telefonen.
+- **Indtil backenden er udrullet** viser siden "Upload er ikke slået til endnu", og optagelser kan kun gemmes på telefonen. Optagelsen og advarslerne kan derfor testes på telefonerne allerede nu.
+- **Backend (staged, ikke udrullet):**
+  1. `supabase/staged/sql/010_p360_captures.sql`: tabellen `p360_captures`, bucket `p360-captures` (privat, dele højst 10 MB) og politikker. Klienten kan kun oprette egne optagelser, skifte egen fra `uploading` til `uploaded` og uploade under egen optagelse. Rollback: `010_p360_captures_rollback.sql`.
+  2. `supabase/staged/functions/p360-capture`: `submit` sender en uploadet optagelse til GPU'en med signerede links (6 timer); `result` tager imod plan og 3D fra GPU'en og sletter den rå optagelse, når alt bestilt er lavet; `sweep` sletter rå data, der er blevet liggende, og opgiver uploads, der ikke er gjort færdige på 7 dage.
+  3. Secrets: `CAPTURE_GPU_URL`, `CAPTURE_GPU_TOKEN`, `CAPTURE_CALLBACK_SECRET`. Uden `CAPTURE_GPU_URL` venter optagelser som "Venter på behandling".
+- **GPU:** Lovable Cloud har ingen GPU-beregning, så behandlingen kører i Stockholm (AWS eu-north-1 eller evroc; vælges med IT). Første trin er altid sløring af personer og andet personhenførbart.
+- **Ikke lavet endnu:** selve behandlingen på GPU'en, og visning af planer fra optagelser i 3D-appen (plantegningen er stadig slået fra med `NO_PLAN = true`).
