@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { reducedMotion } from '@/lib/motion';
 
 export interface Presence<T> { item: T; leaving: boolean }
@@ -9,28 +9,52 @@ export interface Presence<T> { item: T; leaving: boolean }
  * (or ms = 0) they disappear at once.
  */
 export function usePresence<T>(items: T[], keyOf: (t: T) => string, ms = 900): Presence<T>[] {
-  const prev = useRef<T[]>(items);
-  const [leaving, setLeaving] = useState<Map<string, { item: T; index: number }>>(() => new Map());
+  const lastItems = useRef<T[]>(items);
+  // Keys in the order they were last shown, leaving ones included, so items that go one
+  // after another keep their places.
+  const shownOrder = useRef<string[]>(items.map(keyOf));
+  const leaving = useRef(new Map<string, T>());
+  // One timer per leaving item: a later change must not cancel an earlier item's fold-away.
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+
+  const current = new Set(items.map(keyOf));
+  if (lastItems.current !== items) {
+    // Worked out while rendering, so a leaver is never missing for even one frame.
+    const keep = !reducedMotion() && ms > 0;
+    lastItems.current.forEach(item => {
+      const k = keyOf(item);
+      if (!current.has(k) && keep) leaving.current.set(k, item);
+    });
+    lastItems.current = items;
+  }
+  current.forEach(k => leaving.current.delete(k));
 
   useEffect(() => {
-    const reduce = reducedMotion();
-    const now = new Set(items.map(keyOf));
-    const gone = prev.current.map((item, index) => ({ item, index })).filter(({ item }) => !now.has(keyOf(item)));
-    prev.current = items;
-    if (!gone.length || reduce || ms <= 0) return;
-    setLeaving(m => { const next = new Map(m); gone.forEach(g => next.set(keyOf(g.item), g)); return next; });
-    const id = setTimeout(() => {
-      setLeaving(m => { const next = new Map(m); gone.forEach(g => next.delete(keyOf(g.item))); return next; });
-    }, ms);
-    return () => clearTimeout(id);
-    // keyOf is expected to be stable in meaning; items drive the effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    leaving.current.forEach((_, k) => {
+      if (timers.current.has(k)) return;
+      timers.current.set(k, setTimeout(() => {
+        timers.current.delete(k);
+        leaving.current.delete(k);
+        refresh();
+      }, ms));
+    });
+    timers.current.forEach((id, k) => { if (!leaving.current.has(k)) { clearTimeout(id); timers.current.delete(k); } });
   }, [items, ms]);
 
+  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current.clear(); }, []);
+
   const out: Presence<T>[] = items.map(item => ({ item, leaving: false }));
-  const current = new Set(items.map(keyOf));
-  [...leaving.values()].sort((a, b) => a.index - b.index).forEach(({ item, index }) => {
-    if (!current.has(keyOf(item))) out.splice(Math.min(index, out.length), 0, { item, leaving: true });
-  });
+  // Each leaver goes back in front of whatever followed it last time, so it stays where it was.
+  const before = shownOrder.current;
+  [...leaving.current.entries()]
+    .sort(([a], [b]) => before.indexOf(a) - before.indexOf(b))
+    .forEach(([k, item]) => {
+      const from = before.indexOf(k);
+      const placed = out.map(o => keyOf(o.item));
+      const next = from < 0 ? -1 : before.slice(from + 1).map(n => placed.indexOf(n)).find(i => i >= 0) ?? -1;
+      out.splice(next < 0 ? out.length : next, 0, { item, leaving: true });
+    });
+  shownOrder.current = out.map(o => keyOf(o.item));
   return out;
 }

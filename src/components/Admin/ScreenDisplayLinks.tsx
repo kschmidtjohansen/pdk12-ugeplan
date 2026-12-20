@@ -1,6 +1,7 @@
+import CopyButton from '@/components/shared/CopyButton';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Monitor, Copy, Ban, Plus } from 'lucide-react';
+import { Monitor, Ban, Plus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +47,7 @@ const ScreenDisplayLinks: React.FC = () => {
       return (data as { token: string }).token;
     },
     onSuccess: (token) => {
-      setLabel(''); qc.invalidateQueries({ queryKey: key });
+      setLabel(''); setNewToken(token); qc.invalidateQueries({ queryKey: key });
       void navigator.clipboard?.writeText(screenUrl(window.location.origin, selectedDepartmentId!, token)).catch(() => {});
       toast.success('Skærmlinket er oprettet og kopieret');
     },
@@ -62,10 +63,8 @@ const ScreenDisplayLinks: React.FC = () => {
     onError: () => toast.error('Skærmlinket kunne ikke lukkes'),
   });
 
-  const copy = (token: string) => {
-    void navigator.clipboard?.writeText(screenUrl(window.location.origin, selectedDepartmentId!, token))
-      .then(() => toast.success('Linket er kopieret'), () => toast.error('Linket kunne ikke kopieres'));
-  };
+  // The link that was just created lights up once in the list.
+  const [newToken, setNewToken] = React.useState<string | null>(null);
 
   return (
     <Card>
@@ -94,7 +93,7 @@ const ScreenDisplayLinks: React.FC = () => {
             {list.data && list.data.length > 0 && (
               <ul className="divide-y divide-border rounded-md border border-border">
                 {list.data.map((l) => (
-                  <li key={l.token} className="flex flex-wrap items-center gap-3 px-3 py-2">
+                  <li key={l.token} className={`flex flex-wrap items-center gap-3 px-3 py-2 ${l.token === newToken ? 'facet-flash facet-rise' : ''}`}>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{l.label || 'Skærm uden navn'}</p>
                       <p className="text-xs text-muted-foreground">Oprettet {new Date(l.created_at).toLocaleDateString('da-DK')}</p>
@@ -103,7 +102,8 @@ const ScreenDisplayLinks: React.FC = () => {
                       <Badge variant="secondary">Lukket</Badge>
                     ) : (
                       <>
-                        <Button type="button" variant="outline" size="sm" onClick={() => copy(l.token)}><Copy className="h-4 w-4" />Kopiér link</Button>
+                        <CopyButton label="Kopiér link" copiedLabel="Kopieret" value={() => screenUrl(window.location.origin, selectedDepartmentId!, l.token)}
+                          onFailed={() => toast.error('Linket kunne ikke kopieres')} />
                         <Button type="button" variant="outline" size="sm" onClick={() => revoke.mutate(l.token)} disabled={revoke.isPending}><Ban className="h-4 w-4" />Luk</Button>
                       </>
                     )}

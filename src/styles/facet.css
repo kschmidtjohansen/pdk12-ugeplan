@@ -1043,3 +1043,15 @@ html.facet-calm .facet-screen-progress { animation: none !important; transform: 
 @keyframes facet-crew-flip { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } }
 .facet-crew-list > li { transform-origin: top center; animation: facet-crew-flip 520ms var(--ease-facet) backwards; }
 @media (prefers-reduced-motion: reduce) { .facet-crew-list > li { animation: none; } }
+
+/* ---------- Runde 10: grundkomponenterne (dec. 2026) ---------- */
+
+/* Menuer, vælgere, popovers og tooltips åbner på Facets kurve (gælder alle sider) */
+[data-radix-popper-content-wrapper] > [data-state][data-side] { animation-duration: var(--dur-medium); animation-timing-function: var(--ease-facet); }
+[data-radix-popper-content-wrapper] > [data-state="closed"][data-side] { animation-duration: var(--dur-fast); }
+/* Valgt menupunkt glider blødt */
+[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"] { transition: background-color var(--dur-fast) var(--ease-facet), color var(--dur-fast) var(--ease-facet); }
+/* Kontakten giver lidt efter, når man trykker */
+button[role="switch"]:active > span { width: 1.4rem; }
+button[role="switch"][data-state="checked"]:active > span { transform: translateX(1.1rem); }
+@media (prefers-reduced-motion: reduce) { button[role="switch"]:active > span { width: 1.25rem; } }

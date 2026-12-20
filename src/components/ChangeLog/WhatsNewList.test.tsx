@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/context/TranslationContext', () => ({ useTranslation: () => ({ currentLanguage: 'da' }) }));
@@ -18,7 +18,8 @@ describe('WhatsNewList', () => {
     const items = screen.getAllByRole('listitem');
     expect(items.map(li => li.getAttribute('data-new'))).toEqual(['true', null]);
     expect(items[0].textContent).toContain('Nyt');
-    expect(readSeen()).toBe('2026-12-19');
+    // markSeen runs in an effect, which can land a moment after the text shows under load.
+    await waitFor(() => expect(readSeen()).toBe('2026-12-19'));
   });
   it('viser ingen "Nyt" ved første besøg', async () => {
     render(<WhatsNewList />);
