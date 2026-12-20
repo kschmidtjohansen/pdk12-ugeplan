@@ -1,12 +1,12 @@
 
-# PDK12 Ugeplan
+# PolyPlan (PDK12 Ugeplan)
 
 ![GitHub repo size](https://img.shields.io/github/repo-size/kschmidtjohansen/pdk12-ugeplan?style=flat-square)
 ![Last commit](https://img.shields.io/github/last-commit/kschmidtjohansen/pdk12-ugeplan?style=flat-square)
 ![GitHub issues](https://img.shields.io/github/issues/kschmidtjohansen/pdk12-ugeplan?style=flat-square)
 ![GitHub license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
-> 🇩🇰 Scroll ned for dansk version  
+> 🇩🇰 Dansk version først
 > 🇬🇧 English version below
 
 ---
@@ -15,88 +15,110 @@
 
 ### 📌 Om projektet
 
-**PDK12 Ugeplan** er en digital planlægningsløsning til Polygon Skadeservice. Systemet giver et komplet overblik over ugens opgaver, firmabiler, bemanding, lager og ferieadministration — alt sammen i et brugervenligt interface med real-time opdateringer.
+**PolyPlan** (repoet hedder stadig PDK12 Ugeplan) er Polygon Skadeservices digitale planlægningsværktøj på [polyplan.dk](https://polyplan.dk). Det samler ugens opgaver, medarbejdere, firmabiler, vagter, fridage, lager, skærmvisning og 3D-scanninger ét sted, med opdateringer i realtid på telefon, tablet og computer.
 
 ---
 
 ### ✨ Funktioner
 
-- 📅 **Ugeplanlægning** med farvekodede statusser og real-time opdateringer
-- 👥 **Brugeradministration** med rollebaseret adgang (Administrator, Skadeleder, Servicemedarbejder, Vikar)
-- 🚗 **Bilhåndtering** med brændstofkort og trailer-tracking
-- 📦 **Lagerstyring** med sagsnummer-tracking og rengøringsstatus
-- 🏖️ **Ferieadministration** med godkendelsesworkflow og notifikationer
-- 🔔 **Real-time notifikationer** for opgaver og ferieansøgninger
-- 🎭 **Demo-mode** med automatisk data cleanup (15 minutter), rolleskift og `is_demo`-isolering
-- 🔒 **Avanceret sikkerhed** med RLS policies, audit logging og password reset
-- 🌐 **Flersproget interface** (Dansk/Engelsk) med komplet oversættelse
-- 📱 **Responsivt design** til mobil, tablet og desktop
-- 📊 **Dashboard** med interaktive metrics og opgaveoversigt
-- 📸 **Profilbilleder** med avatar upload og cropping
-- 🔄 **Automatisk cleanup** af demo data og udløbne brugere
-- 🔑 **Automatisk afdelingstildeling** ved login (ingen manuel vælger)
-- 📍 **Lokationsstyring** med inline-redigering i Admin-panelet
-- ⚡ **Optimistic UI** med automatisk rollback ved fejl
-- 🛡️ **Robust fejlhåndtering** med Error Boundaries på alle sider
-- 💾 **Intelligent caching** med TanStack Query og 5-minutters staleTime
-- 🏢 **Multi-afdeling og underafdeling** med bruger- og biltilknytning til flere afdelinger/underafdelinger
-- 📌 **DAWA adresse-autocomplete** med automatisk postnummer- og by-udfyldning via Danmarks Adressers Web API
-- 🗺️ **Nærhedsbaseret medarbejderforslag** med GPS-afstandsberegning (Haversine) — de 3 nærmeste inden for 15 km fremhæves med grøn tekst
-- 🧭 **Auto-fetch koordinater** ved redigering af opgaver — proximity-sortering virker også i edit-mode
+**Planlægning**
+- 📅 **Ugeplan** med fire visninger af samme uge: **Liste** (standard), **Kalender**, **Tavle** og **Kort**
+- 🖱️ **Træk og slip i kalenderen** på computer og telefon, med fortryd og de samme tjek for adgang og ledighed
+- 🧮 **Fuldt booket ud fra afdelingens normtid** pr. ugedag (standard 08–16 man–fre): fuldt booket, næsten fuld eller overarbejde
+- ⚠️ **Konflikter** for dobbeltbookinger og fravær, og **ikke-tildelte ressourcer** øverst i dagen
+- 🪜 **Ny opgave i trin** på telefonen
+- 📌 **DAWA-adresseopslag** og **forslag til nærmeste medarbejdere** (de 3 nærmeste inden for 15 km)
+- 📣 **Publicering** af ugen med automatisk publicering
+
+**Felten og Dashboard**
+- 📱 **Min Dag** til servicemedarbejdere: dagens opgaver som kort, navigation, noter, køretid fra forrige sag og offline-visning af det gemte
+- 🎯 **Kræver handling** på Dashboard: dagens konflikter, fridage til godkendelse, vagtbytte og opgaver uden mandskab
+- 🗺️ **Dagskort** med ruten og dagens tidslinje
+- 👋 **Fraværende i dag** og vagter fra partnerafdelinger med kontaktoplysninger
+
+**Medarbejdere, biler og vagter**
+- 👥 **Medarbejder- og bilkort** med dagens status, telefon og e-mail på medarbejdere, bilnummer og nummerplade på biler; tabel som alternativ
+- 🤝 **Medarbejderlån** mellem afdelinger, med godkendelse og automatisk udløb
+- 🚨 **Vagter** med vagtbytte (godkend/afslå, udløb) og **vagtrul-generator**, der opretter vagter for en hel periode
+- 🚗 **Bilhåndtering** med brændstofkort og trailere
+
+**Fridage og lager**
+- 🏖️ **Fridage** med obligatorisk fraværstype, deldage med klokkeslæt, godkendelse og samlet fraværsoverblik på en tidslinje
+- 📦 **Lager** med sagsnummer, rengøringsstatus og "Marker som afleveret"
+
+**Skærm og 3D**
+- 🖥️ **Skærmvisning** til TV i værkstedet via hemmelige skærmlinks pr. afdeling (Admin → Skærme), med morgenoverblik 07–09 og skiftende visning resten af dagen
+- 🧊 **3D-scanninger** inde i PolyPlan: 360°-rundvisninger og LiDAR-scanninger, mål på væg og gulv, billeder i Full HD/4K, video og delte links med Polygon-brand
+
+**Platform**
+- 🎨 **Facet-designet** (`docs/design/facet.md`): fælles farver, skrift, glas, lys og mørk tilstand, **Sollys** til udendørs brug
+- ✨ **Animationer** efter Facets regler, med valget **"Færre animationer"** i brugermenuen og kort vibration på Android
+- 🔔 **Notifikationer** i realtid, læst-status der huskes, og **push-beskeder**
+- 📲 **Installerbar som app** (PWA) og **"Hvad er nyt"** med markering af nyheder siden sidste besøg
+- 🔍 **Søgning og kommandolinje** (Ctrl/⌘ + K)
+- 🔐 **Rollebaseret adgang**, RLS i databasen, audit-log og nulstilling af adgangskode
+- 🎭 **Demo-tilstand** med rolleskift og automatisk oprydning
+- 🌐 **Dansk og engelsk**
 
 ---
 
 ### 🏢 Afdelings- og underafdelingsstruktur
 
-Systemet understøtter en hierarkisk organisationsstruktur:
-
 - **Afdelinger** (f.eks. 02 - Storkøbenhavn, 12 - Fredericia) er de overordnede enheder
-- **Underafdelinger** (f.eks. Fugt & Skimmel, Løsøre) er specialiserede teams inden for en afdeling
-- **Brugere** kan tilknyttes flere afdelinger og underafdelinger via checkboxes i Admin-panelet
-- **Biler** kan tilknyttes flere underafdelinger samtidigt
-- **Data-isolering**: Opgaver, biler, lager og fridage filtreres automatisk efter den valgte afdeling og underafdeling
-- **Super Admin** har global adgang og kan skifte frit mellem alle afdelinger
+- **Underafdelinger** (f.eks. Fugt & Skimmel, Løsøre) er specialiserede teams i en afdeling
+- **Brugere** kan tilknyttes flere afdelinger og underafdelinger, og kan lånes ud midlertidigt
+- **Biler** kan tilknyttes flere underafdelinger
+- **Vagtdeling**: Afdelinger kan dele vagtplan (f.eks. 12 med 06 og 16)
+- **Data-isolering**: Opgaver, biler, lager og fridage filtreres efter valgt afdeling
+- **IT Support** (super admin) har adgang til alle afdelinger
 
 ### 🔐 Roller og adgang
 
 | Rolle              | Funktioner                                                                     |
 |--------------------|--------------------------------------------------------------------------------|
-| Super Admin        | Global adgang til alle afdelinger og funktioner                                |
-| Administrator      | Fuld adgang til alle funktioner inkl. brugerhåndtering                         |
-| Skadeleder         | Kan oprette og redigere opgaver; feriegodkendelse kræver eksplicit tilladelse |
-| Servicemedarbejder | Kan se alle medarbejdere i afdelingen, se egne opgaver, anmode om ferie        |
+| IT Support         | Super admin: alle afdelinger og funktioner; opretter medarbejderlån direkte    |
+| Administrator      | Fuld adgang i afdelingen inkl. brugere, skærme og godkendelse af lån           |
+| Skadeleder         | Opretter og retter opgaver; godkendelse af fri kræver særskilt tilladelse      |
+| Servicemedarbejder | Min Dag, egne opgaver, kollegaer i afdelingen og ansøgning om fri              |
 | Vikar              | Midlertidig adgang med automatisk udløb                                        |
 
 ---
 
-### 🛠️ Teknologi Stack
+### 🛠️ Teknologi
 
-- **Frontend**: React 18 + TypeScript + Vite
-- **Backend**: Supabase (Database, Auth, Real-time, Edge Functions)
-- **Styling**: TailwindCSS + Shadcn/ui komponenter
-- **State Management**: React Query for data caching
-- **Routing**: React Router v6
-- **Internationalization**: Custom i18n system med da/en support
-- **Form Handling**: React Hook Form + Zod validation
-- **Charts**: Recharts for data visualisering
-- **Date Handling**: date-fns for datomanipulation
+- **Frontend**: React 18, TypeScript, Vite 5
+- **Backend**: Supabase (Postgres med RLS, Auth, Realtime, Edge Functions)
+- **Styling**: Tailwind CSS, shadcn/ui (Radix) og Facet-tokens
+- **Data**: TanStack Query 5
+- **Routing**: React Router 7
+- **Træk og slip**: dnd-kit; **kort**: Leaflet
+- **Formularer**: React Hook Form og Zod
+- **Datoer**: date-fns
+- **Test**: Vitest og Testing Library
+- **Fejlrapportering**: Sentry
+- **Udgivelse**: Lovable, med GitHub Actions-tjek (Node 22, Bun)
 
 ---
 
 ### 🚀 Installation
+
+Kræver Node 22.
 
 ```bash
 # Klon repository
 git clone https://github.com/kschmidtjohansen/pdk12-ugeplan.git
 cd pdk12-ugeplan
 
-# Installer dependencies
-npm install
+# Installer (CI bruger bun.lock; package-lock.json er forældet)
+bun install
 
 # Kør development server
 npm run dev
 
-# Build til production
+# Tjek som i CI
+npm run lint:ci
+npm run typecheck
+npm test
 npm run build
 ```
 
@@ -106,72 +128,62 @@ npm run build
 
 ```text
 /src
-  /components       → Reusable UI komponenter organiseret efter feature
-    /Admin          → Brugeradministration, system health, sikkerhed
+  /components       → UI-komponenter efter område
+    /Admin          → Brugere, roller, skærmlinks, lån, sikkerhed
     /Assignment     → Opgavedetaljer med filer og beskeder
-    /Auth           → Login, password reset, sikkerhedsheaders
-    /AutoPublish    → Automatisk publicering af opgaver
-    /Cars           → Bilhåndtering med dialogs og tabeller
-    /Dashboard      → Dashboard widgets, metrics og oversigter
-    /Demo           → Demo-tilstand med rolleskift
-    /Duty           → Vagtplanlægning og -bytte
-    /Employees      → Medarbejderhåndtering
-    /ErrorBoundary  → Fejlhåndtering på side- og dataniveau
-    /Layout         → Navigation, topbar, sidebars
-    /Notifications  → Notifikationskomponenter
-    /Planner        → Ugeplanlægning med opgavekort og filtre
+    /Auth           → Login og adgangskode
+    /Cars           → Biler (kort og tabel)
+    /ChangeLog      → "Hvad er nyt"
+    /Dashboard      → Dashboard, Min Dag, Kræver handling, dagskort
+    /Demo           → Demo-tilstand
+    /Duty           → Vagter, vagtbytte og vagtrul
+    /Employees      → Medarbejdere (kort og tabel)
+    /ErrorBoundary  → Fejlhåndtering
+    /Layout         → Sidemenu, topbjælke, bundmenu, kommandolinje
+    /Planner        → Ugeplan: Liste, Kalender, Tavle, Kort
     /Profile        → Profilbillede og adgangskode
-    /ScreenDisplay  → Skærmvisning af ugeplaner
-    /Security       → Sikkerhedsstatus-panel
-    /Vacation       → Ferieadministration med godkendelse
-    /Warehouse      → Lagerstyring
-    /shared         → Genbrugelige komponenter (loading, empty states)
-    /ui             → Shadcn UI komponenter (buttons, dialogs, etc.)
-  /config           → Konfigurationsfiler (sikkerhed)
-  /context          → React contexts (Auth, Translation, Notifications, Security)
-  /hooks            → Custom React hooks organiseret efter feature
-    /assignment     → Hooks til opgavehåndtering
-    /car            → Hooks til bilhåndtering
-    /data           → Hooks til samlet datahåndtering
-    /duty           → Hooks til vagthåndtering
-    /employee       → Hooks til medarbejderhåndtering
-    /notifications  → Hooks til notifikationssystem
-    /vacation       → Hooks til feriehåndtering
-    /warehouse      → Hooks til lagerhåndtering
-  /integrations     → Supabase client og RPC helpers
-  /lib              → Utility-funktioner (cn/tailwind-merge)
-  /services         → Business logic og data services
-  /translations     → i18n oversættelser (da/en)
-  /types            → TypeScript type definitions
-  /utils            → Helper functions (dateUtils, validation, security)
-  /pages            → Route pages (Dashboard, Planner, Cars, etc.)
+    /Pwa            → Installér som app og push
+    /ScreenDisplay  → Skærmvisning
+    /Vacation       → Fridage og godkendelse
+    /Warehouse      → Lager
+    /branding       → PolyPlan-logo
+    /shared         → Fælles komponenter (tomme sider, fejring, kopiér-knap m.m.)
+    /ui             → shadcn-komponenter i Facet-udseende
+  /context          → Auth, afdeling, oversættelse, notifikationer, ugeplan
+  /hooks            → Hooks efter område (assignment, duty, planner, ui m.fl.)
+  /lib              → Rene hjælpere (plannerBoard, workHours, dutyRotation, motion m.fl.)
+  /security         → Adgangsregler, også brugt af edge functions
+  /styles           → facet.css og skærm/3D-tilpasninger
+  /integrations     → Supabase-klient
+  /pages            → Sider (Dashboard, Ugeplan, 3D-scanninger m.fl.)
+  /translations     → Dansk og engelsk
+/public/3d          → 3D-scanningernes app (bygges uden for repoet)
 /supabase
-  /functions        → Edge functions (admin operations, cleanup)
-  /migrations       → Database migrations med version control
+  /functions        → Edge functions
+  /migrations       → Databasemigreringer
+  /staged           → Serverændringer, der venter på gennemgang (deployes ikke automatisk)
+/docs               → Design (Facet), drift, sikkerhed, beredskab og planer
 ```
 
 ---
 
-### 🚀 Deployment
+### 🚀 Udgivelse og drift
 
-Denne app er deployed på **Lovable Cloud** med **Supabase** backend.
+Appen udgives via **Lovable** på [polyplan.dk](https://polyplan.dk) med **Supabase** som backend. `Live` er produktionsgrenen; Lovable arbejder på `Development`.
 
-**Demo Adgang:**
+- **Nøgler**: Browseren bruger kun Supabases publishable key. Hemmelige nøgler findes aldrig i kode, `.env` eller SQL (se `docs/security/supabase-noegler.md`).
+- **Drift og beredskab**: Se `docs/operations/`, bl.a. `it-handover-emergency-plan.md`, `3d-scanninger.md` og `medarbejderlaan.md`.
+- **Design**: Alle nye skærme følger `docs/design/facet.md`.
+
+**Demo-adgang:**
 - Email: test@polygongroup.com
 - Adgangskode: [Kontakt administrator]
-
-**Nøglefunktioner:**
-- **Real-time samarbejde**: Flere brugere kan arbejde samtidigt
-- **Automatisk cleanup**: Demo data ryddes automatisk hvert 15. minut
-- **Sikkerhed**: Row-level security policies sikrer data isolation
-- **Performance**: Optimeret med caching, circuit breakers og effektive queries
-- **Skalerbarhed**: Bygget til at håndtere voksende teams og datamængder
 
 ---
 
 ### 📋 Ændringslog
 
-Se [CHANGELOG.md](./CHANGELOG.md) for detaljeret version history.
+Se [CHANGELOG.md](./CHANGELOG.md). Den vises også i appen under "Hvad er nyt".
 
 ---
 
@@ -185,88 +197,110 @@ Dette projekt er licenseret under [MIT-licensen](./LICENSE). Copyright © 2026 K
 
 ### 📌 About the Project
 
-**PDK12 Ugeplan** is a comprehensive digital planning solution for Polygon Skadeservice. The system provides complete overview of weekly tasks, company vehicles, staffing, warehouse inventory, and vacation management — all in a user-friendly interface with real-time updates.
+**PolyPlan** (the repository is still called PDK12 Ugeplan) is Polygon Skadeservice's planning tool at [polyplan.dk](https://polyplan.dk). It brings the week's tasks, employees, company cars, on-call duties, time off, warehouse, screen display and 3D scans together, with real-time updates on phone, tablet and desktop.
 
 ---
 
 ### ✨ Features
 
-- 📅 **Weekly Planning** with color-coded statuses and real-time updates
-- 👥 **User Management** with role-based access control (Administrator, Supervisor, Employee, Temp)
-- 🚗 **Vehicle Management** with fuel cards and trailer tracking
-- 📦 **Warehouse Inventory** with case number tracking and cleaning status
-- 🏖️ **Vacation Management** with approval workflow and notifications
-- 🔔 **Real-time Notifications** for tasks and vacation requests
-- 🎭 **Demo Mode** with automatic data cleanup (15 minutes), role switching and `is_demo` isolation
-- 🔒 **Advanced Security** with RLS policies, audit logging, and password reset
-- 🌐 **Multi-language Interface** (Danish/English) with complete translations
-- 📱 **Responsive Design** for mobile, tablet, and desktop
-- 📊 **Dashboard** with interactive metrics and task overview
-- 📸 **Profile Pictures** with avatar upload and cropping
-- 🔄 **Automatic Cleanup** of demo data and expired users
-- 🔑 **Automatic Department Assignment** on login (no manual selector)
-- 📍 **Location Management** with inline editing in Admin panel
-- ⚡ **Optimistic UI** with automatic rollback on failure
-- 🛡️ **Robust Error Handling** with Error Boundaries on all pages
-- 💾 **Intelligent Caching** with TanStack Query and 5-minute staleTime
-- 🏢 **Multi-department and sub-department** with user and vehicle assignment to multiple departments/sub-departments
-- 📌 **DAWA Address Autocomplete** with automatic postcode and city population via Denmark's Address Web API
-- 🗺️ **Proximity-based Employee Suggestions** with GPS distance calculation (Haversine) — top 3 nearest within 15 km highlighted in green
-- 🧭 **Auto-fetch Coordinates** when editing assignments — proximity sorting works in edit mode too
+**Planning**
+- 📅 **Weekly plan** with four views of the same week: **List** (default), **Calendar**, **Board** and **Map**
+- 🖱️ **Drag and drop in the calendar** on desktop and phone, with undo and the same access and availability checks
+- 🧮 **Fully booked against the department's working hours** per weekday (default 08–16 Mon–Fri)
+- ⚠️ **Conflicts** for double bookings and absence, and **unassigned resources** at the top of each day
+- 🪜 **New task in steps** on the phone
+- 📌 **DAWA address lookup** and **nearest-employee suggestions** (top 3 within 15 km)
+- 📣 **Publishing** the week, including auto-publish
+
+**Field and Dashboard**
+- 📱 **My Day** for field staff: today's tasks as cards, navigation, notes, drive time from the previous job and offline view of saved data
+- 🎯 **Needs action** on the Dashboard: today's conflicts, time off to approve, duty swaps and tasks without crew
+- 🗺️ **Day map** with the route and today's timeline
+- 👋 **Absent today** and duties from partner departments with contact details
+
+**Employees, cars and duties**
+- 👥 **Employee and car cards** with today's status, phone and email for employees, car number and number plate for cars; table view as an option
+- 🤝 **Employee loans** between departments, with approval and automatic expiry
+- 🚨 **On-call duties** with swaps (approve/decline, expiry) and a **rotation generator** that creates duties for a whole period
+- 🚗 **Vehicle management** with fuel cards and trailers
+
+**Time off and warehouse**
+- 🏖️ **Time off** with a required absence type, part days with times, approval and a combined absence timeline
+- 📦 **Warehouse** with case number, cleaning status and "Mark as delivered"
+
+**Screens and 3D**
+- 🖥️ **Screen display** for workshop TVs via secret per-department screen links (Admin → Screens), with a morning overview 07–09 and a rotating display the rest of the day
+- 🧊 **3D scans** inside PolyPlan: 360° tours and LiDAR scans, wall and floor measurements, Full HD/4K images, video and branded shared links
+
+**Platform**
+- 🎨 **Facet design** (`docs/design/facet.md`): shared colours, type, glass, light and dark mode, and **Sunlight** mode for outdoor use
+- ✨ **Animations** following Facet's rules, with a **"Fewer animations"** option in the user menu and short vibration on Android
+- 🔔 **Real-time notifications**, remembered read state and **push notifications**
+- 📲 **Installable app** (PWA) and **"What's new"** marking news since the last visit
+- 🔍 **Search and command bar** (Ctrl/⌘ + K)
+- 🔐 **Role-based access**, database RLS, audit log and password reset
+- 🎭 **Demo mode** with role switching and automatic cleanup
+- 🌐 **Danish and English**
 
 ---
 
 ### 🏢 Department & Sub-department Structure
 
-The system supports a hierarchical organizational structure:
-
 - **Departments** (e.g., 02 - Greater Copenhagen, 12 - Fredericia) are the top-level units
-- **Sub-departments** (e.g., Moisture & Mold, Movables) are specialized teams within a department
-- **Users** can be assigned to multiple departments and sub-departments via checkboxes in the Admin panel
-- **Vehicles** can be assigned to multiple sub-departments simultaneously
-- **Data isolation**: Tasks, vehicles, warehouse items, and vacations are automatically filtered by the selected department and sub-department
-- **Super Admin** has global access and can freely switch between all departments
+- **Sub-departments** (e.g., Moisture & Mold, Movables) are specialised teams within a department
+- **Users** can belong to several departments and sub-departments, and can be loaned out temporarily
+- **Vehicles** can belong to several sub-departments
+- **Shared duty**: Departments can share an on-call plan (e.g., 12 with 06 and 16)
+- **Data isolation**: Tasks, vehicles, warehouse items and time off are filtered by the selected department
+- **IT Support** (super admin) has access to all departments
 
 ### 🔐 Roles & Access
 
 | Role             | Permissions                                                                    |
 |------------------|--------------------------------------------------------------------------------|
-| Super Admin      | Global access to all departments and features                                 |
-| Administrator    | Full access to all features including user management                          |
-| Supervisor       | Can create and edit tasks; vacation approval requires an explicit grant       |
-| Employee         | Can view all employees in department, view own tasks, request vacation          |
-| Temp             | Temporary access with automatic expiration                                     |
+| IT Support       | Super admin: all departments and features; creates employee loans directly     |
+| Administrator    | Full access in the department incl. users, screens and loan approval           |
+| Supervisor       | Creates and edits tasks; approving time off requires a separate grant          |
+| Employee         | My Day, own tasks, colleagues in the department and time-off requests          |
+| Temp             | Temporary access with automatic expiry                                         |
 
 ---
 
 ### 🛠️ Tech Stack
 
-- **Frontend**: React 18 + TypeScript + Vite
-- **Backend**: Supabase (Database, Auth, Real-time, Edge Functions)
-- **Styling**: TailwindCSS + Shadcn/ui components
-- **State Management**: React Query for data caching
-- **Routing**: React Router v6
-- **Internationalization**: Custom i18n system with da/en support
-- **Form Handling**: React Hook Form + Zod validation
-- **Charts**: Recharts for data visualization
-- **Date Handling**: date-fns for date manipulation
+- **Frontend**: React 18, TypeScript, Vite 5
+- **Backend**: Supabase (Postgres with RLS, Auth, Realtime, Edge Functions)
+- **Styling**: Tailwind CSS, shadcn/ui (Radix) and Facet tokens
+- **Data**: TanStack Query 5
+- **Routing**: React Router 7
+- **Drag and drop**: dnd-kit; **maps**: Leaflet
+- **Forms**: React Hook Form and Zod
+- **Dates**: date-fns
+- **Tests**: Vitest and Testing Library
+- **Error reporting**: Sentry
+- **Publishing**: Lovable, with GitHub Actions checks (Node 22, Bun)
 
 ---
 
 ### 🚀 Getting Started
+
+Requires Node 22.
 
 ```bash
 # Clone repository
 git clone https://github.com/kschmidtjohansen/pdk12-ugeplan.git
 cd pdk12-ugeplan
 
-# Install dependencies
-npm install
+# Install (CI uses bun.lock; package-lock.json is outdated)
+bun install
 
 # Run development server
 npm run dev
 
-# Build for production
+# Checks as in CI
+npm run lint:ci
+npm run typecheck
+npm test
 npm run build
 ```
 
@@ -276,72 +310,62 @@ npm run build
 
 ```text
 /src
-  /components       → Reusable UI components organized by feature
-    /Admin          → User management, system health, security
-    /Assignment     → Assignment details with files and messages
-    /Auth           → Login, password reset, security headers
-    /AutoPublish    → Auto-publishing of assignments
-    /Cars           → Vehicle management with dialogs and tables
-    /Dashboard      → Dashboard widgets, metrics and overviews
-    /Demo           → Demo mode with role switching
-    /Duty           → Duty scheduling and swapping
-    /Employees      → Employee management
-    /ErrorBoundary  → Page and data-level error boundaries
-    /Layout         → Navigation, topbar, sidebars
-    /Notifications  → Notification components
-    /Planner        → Weekly planning with task cards and filters
+  /components       → UI components by area
+    /Admin          → Users, roles, screen links, loans, security
+    /Assignment     → Task details with files and messages
+    /Auth           → Login and password
+    /Cars           → Cars (cards and table)
+    /ChangeLog      → "What's new"
+    /Dashboard      → Dashboard, My Day, Needs action, day map
+    /Demo           → Demo mode
+    /Duty           → Duties, swaps and rotation
+    /Employees      → Employees (cards and table)
+    /ErrorBoundary  → Error handling
+    /Layout         → Sidebar, top bar, bottom nav, command bar
+    /Planner        → Weekly plan: List, Calendar, Board, Map
     /Profile        → Profile picture and password
-    /ScreenDisplay  → Screen display of weekly plans
-    /Security       → Security status panel
-    /Vacation       → Vacation management with approval
-    /Warehouse      → Inventory management
-    /shared         → Reusable components (loading, empty states)
-    /ui             → Shadcn UI components (buttons, dialogs, etc.)
-  /config           → Configuration files (security)
-  /context          → React contexts (Auth, Translation, Notifications, Security)
-  /hooks            → Custom React hooks organized by feature
-    /assignment     → Hooks for assignment handling
-    /car            → Hooks for vehicle handling
-    /data           → Hooks for unified data handling
-    /duty           → Hooks for duty handling
-    /employee       → Hooks for employee handling
-    /notifications  → Hooks for notification system
-    /vacation       → Hooks for vacation handling
-    /warehouse      → Hooks for warehouse handling
-  /integrations     → Supabase client and RPC helpers
-  /lib              → Utility functions (cn/tailwind-merge)
-  /services         → Business logic and data services
-  /translations     → i18n translations (da/en)
-  /types            → TypeScript type definitions
-  /utils            → Helper functions (dateUtils, validation, security)
-  /pages            → Route pages (Dashboard, Planner, Cars, etc.)
+    /Pwa            → Install as app and push
+    /ScreenDisplay  → Screen display
+    /Vacation       → Time off and approval
+    /Warehouse      → Warehouse
+    /branding       → PolyPlan logo
+    /shared         → Shared components (empty states, celebration, copy button etc.)
+    /ui             → shadcn components styled with Facet
+  /context          → Auth, department, translation, notifications, planner
+  /hooks            → Hooks by area (assignment, duty, planner, ui etc.)
+  /lib              → Pure helpers (plannerBoard, workHours, dutyRotation, motion etc.)
+  /security         → Access rules, also used by edge functions
+  /styles           → facet.css and screen/3D adjustments
+  /integrations     → Supabase client
+  /pages            → Pages (Dashboard, Planner, 3D scans etc.)
+  /translations     → Danish and English
+/public/3d          → The 3D scans app (built outside this repo)
 /supabase
-  /functions        → Edge functions (admin operations, cleanup)
-  /migrations       → Database migrations with version control
+  /functions        → Edge functions
+  /migrations       → Database migrations
+  /staged           → Server changes awaiting review (never auto-deployed)
+/docs               → Design (Facet), operations, security, emergency plan and roadmaps
 ```
 
 ---
 
-### 🚀 Deployment
+### 🚀 Publishing and Operations
 
-This app is deployed on **Lovable Cloud** with **Supabase** backend.
+The app is published via **Lovable** at [polyplan.dk](https://polyplan.dk) with **Supabase** as backend. `Live` is the production branch; Lovable works on `Development`.
+
+- **Keys**: The browser only uses Supabase's publishable key. Secret keys never appear in code, `.env` or SQL (see `docs/security/supabase-noegler.md`).
+- **Operations and emergency plan**: See `docs/operations/`, e.g. `it-handover-emergency-plan.md`, `3d-scanninger.md` and `medarbejderlaan.md`.
+- **Design**: All new screens follow `docs/design/facet.md`.
 
 **Demo Access:**
 - Email: test@polygongroup.com
 - Password: [Contact administrator]
 
-**Key Features:**
-- **Real-time Collaboration**: Multiple users can work simultaneously
-- **Automatic Cleanup**: Demo data is automatically cleaned up every 15 minutes
-- **Security**: Row-level security policies ensure data isolation
-- **Performance**: Optimized with caching, circuit breakers, and efficient queries
-- **Scalability**: Built to handle growing teams and data volumes
-
 ---
 
 ### 📋 Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md) for detailed version history.
+See [CHANGELOG.md](./CHANGELOG.md). It is also shown in the app under "What's new".
 
 ---
 
