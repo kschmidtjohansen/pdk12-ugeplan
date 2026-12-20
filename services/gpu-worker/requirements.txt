@@ -1,0 +1,13 @@
+# Kører på GPU-serveren (Docker-billedet har PyTorch med CUDA i forvejen).
+fastapi==0.118.*
+uvicorn[standard]==0.37.*
+python-multipart==0.0.20
+pydantic==2.*
+requests==2.32.*
+numpy<2.3
+opencv-python-headless==4.10.0.84
+trimesh==4.*
+transformers>=4.57,<5
+accelerate>=1.0
+# MapAnything (Apache 2.0-model: facebook/map-anything-apache), fastlåst til en commit
+mapanything @ git+https://github.com/facebookresearch/map-anything.git@b9e220cd778b8559e8a868a553bc6890e684ae94

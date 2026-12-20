@@ -1,4 +1,6 @@
 import React from 'react';
+import DictateButton from '@/components/shared/DictateButton';
+import { appendDictation } from '@/lib/ai/aiClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,7 +161,10 @@ const WarehouseFormDialog: React.FC<WarehouseFormDialogProps> = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">{t('warehouse.fields.notes')}</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="notes">{t('warehouse.fields.notes')}</Label>
+              <DictateButton onText={text => setValue('notes', appendDictation(watch('notes') ?? '', text), { shouldDirty: true })} />
+            </div>
             <Textarea
               id="notes"
               placeholder={t('warehouse.placeholders.notes')}

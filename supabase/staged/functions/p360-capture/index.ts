@@ -3,14 +3,16 @@
 //
 //   action "submit"  (bruger-JWT): ejeren sender en uploadet optagelse til behandling på GPU'en.
 //   action "result"  (GPU'en, hemmelighed i x-capture-secret): resultat eller fejl for en optagelse.
-//   action "sweep"   (planlagt job, samme hemmelighed): sletter rå data, der er blevet liggende.
+//   action "sweep"   (planlagt job, samme hemmelighed): sender ventende optagelser igen og sletter rå data,
+//                    der er blevet liggende.
 //
 // Regler (Kasper 20-12-2026): rå optagelse gemmes, til både 3D og plantegning er lavet, og slettes så.
 // GPU'en skal sløre personer og andet personhenførbart, før noget gemmes eller sendes tilbage.
 // Plantegninger herfra er altid ikke målfaste: source 'capture', measured false (sættes her, ikke af GPU'en).
 //
-// Hemmeligheder (Edge Function secrets): CAPTURE_GPU_URL, CAPTURE_GPU_TOKEN, CAPTURE_CALLBACK_SECRET.
-// Uden CAPTURE_GPU_URL venter optagelser som 'uploaded' ("Venter på behandling").
+// Hemmeligheder (Edge Function secrets): GPU_WORKER_URL (fx https://gpu.polyplan.dk), GPU_WORKER_TOKEN,
+// CAPTURE_CALLBACK_SECRET. GPU-serveren ligger i services/gpu-worker. Uden GPU_WORKER_URL venter optagelser
+// som 'uploaded' ("Venter på behandling"). 3D-modellen gemmes i bucket p360 under captures/<id>/model.glb.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
@@ -25,6 +27,7 @@ const envKey = (json: string, legacy: string): string => {
 };
 
 const BUCKET = 'p360-captures';
+const RESULT_BUCKET = 'p360';
 /** Must match PART_SIZE in src/lib/capture/plan.ts (test-enforced). */
 const PART_SIZE = 5 * 1024 * 1024;
 const SIGNED_URL_SECONDS = 6 * 60 * 60;
@@ -82,6 +85,49 @@ async function deleteRaw(sb: SupabaseClient, id: string): Promise<void> {
   await sb.from('p360_captures').update({ raw_deleted_at: new Date().toISOString() }).eq('id', id);
 }
 
+type CaptureRow = { id: string; created_by: string; status: string; mode: string; purpose: string };
+
+/** Sends an uploaded capture to the GPU server. Used by "submit" and by "sweep" (retry). */
+async function dispatch(sb: SupabaseClient, row: CaptureRow): Promise<{ status: number; body: Record<string, unknown> }> {
+  const id = row.id;
+  const { data: file } = await sb.storage.from(BUCKET).download(`${id}/manifest.json`);
+  const manifest = file ? JSON.parse(await file.text()) as { files?: { name: string; size: number }[] } : null;
+  if (!manifest?.files?.length) return { status: 409, body: { error: 'manifest_missing' } };
+
+  const gpu = (Deno.env.get('GPU_WORKER_URL') ?? '').replace(/\/+$/, '');
+  if (!gpu) return { status: 202, body: { queued: false } };
+
+  const paths = ['manifest.json', ...manifest.files.flatMap(f => partPaths(id, f).map(p => p.slice(id.length + 1)))];
+  const { data: signed, error: signError } = await sb.storage.from(BUCKET).createSignedUrls(paths.map(p => `${id}/${p}`), SIGNED_URL_SECONDS);
+  if (signError || !signed) return { status: 500, body: { error: 'sign_failed' } };
+
+  // where the GPU server may put the 3D model (one-time signed upload)
+  const uploads: Record<string, { path: string; url: string }> = {};
+  if (row.purpose !== 'plan') {
+    const path = `captures/${id}/model.glb`;
+    const { data: up, error: upError } = await sb.storage.from(RESULT_BUCKET).createSignedUploadUrl(path, { upsert: true });
+    if (upError || !up) return { status: 500, body: { error: 'sign_failed' } };
+    uploads.model = { path, url: up.signedUrl };
+  }
+
+  const res = await fetch(`${gpu}/jobs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('GPU_WORKER_TOKEN') ?? ''}` },
+    body: JSON.stringify({
+      id, mode: row.mode, purpose: row.purpose,
+      // blur always first; nothing unblurred may be stored or returned (the server refuses otherwise)
+      steps: ['blur', ...(row.purpose !== 'model' ? ['plan'] : []), ...(row.purpose !== 'plan' ? ['model'] : [])],
+      files: signed.map((s, i) => ({ path: paths[i], url: s.signedUrl })),
+      uploads,
+      callback: `${Deno.env.get('SUPABASE_URL')}/functions/v1/p360-capture`,
+    }),
+  }).catch(() => null);
+  if (!res?.ok) return { status: 502, body: { error: 'gpu_unavailable' } };
+  const job = await res.json().catch(() => ({})) as { jobId?: unknown };
+  await sb.from('p360_captures').update({ status: 'processing', job_id: typeof job.jobId === 'string' ? job.jobId.slice(0, 200) : null }).eq('id', id);
+  return { status: 200, body: { queued: true } };
+}
+
 async function submit(req: Request, body: Record<string, unknown>): Promise<Response> {
   const sb = service();
   const auth = req.headers.get('Authorization') ?? '';
@@ -91,36 +137,11 @@ async function submit(req: Request, body: Record<string, unknown>): Promise<Resp
   const id = String(body.id ?? '');
   if (!UUID.test(id)) return json(400, { error: 'bad_id' });
 
-  const { data: row } = await sb.from('p360_captures').select('id,created_by,status,mode,purpose,tour_id,address,dept').eq('id', id).maybeSingle();
+  const { data: row } = await sb.from('p360_captures').select('id,created_by,status,mode,purpose').eq('id', id).maybeSingle();
   if (!row || row.created_by !== who.user.id) return json(404, { error: 'not_found' });
   if (row.status !== 'uploaded') return json(409, { error: 'not_ready', status: row.status });
-
-  const { data: file } = await sb.storage.from(BUCKET).download(`${id}/manifest.json`);
-  const manifest = file ? JSON.parse(await file.text()) as { files?: { name: string; size: number }[] } : null;
-  if (!manifest?.files?.length) return json(409, { error: 'manifest_missing' });
-
-  const gpu = Deno.env.get('CAPTURE_GPU_URL');
-  if (!gpu) return json(202, { queued: false });
-
-  const paths = ['manifest.json', ...manifest.files.flatMap(f => partPaths(id, f).map(p => p.slice(id.length + 1)))];
-  const { data: signed, error: signError } = await sb.storage.from(BUCKET).createSignedUrls(paths.map(p => `${id}/${p}`), SIGNED_URL_SECONDS);
-  if (signError || !signed) return json(500, { error: 'sign_failed' });
-
-  const res = await fetch(gpu, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('CAPTURE_GPU_TOKEN') ?? ''}` },
-    body: JSON.stringify({
-      id, mode: row.mode, purpose: row.purpose,
-      // blur always first; nothing unblurred may be stored or returned
-      steps: ['blur', ...(row.purpose !== 'model' ? ['plan'] : []), ...(row.purpose !== 'plan' ? ['model'] : [])],
-      files: signed.map((s, i) => ({ path: paths[i], url: s.signedUrl })),
-      callback: `${Deno.env.get('SUPABASE_URL')}/functions/v1/p360-capture`,
-    }),
-  }).catch(() => null);
-  if (!res?.ok) return json(502, { error: 'gpu_unavailable' });
-  const job = await res.json().catch(() => ({})) as { jobId?: unknown };
-  await sb.from('p360_captures').update({ status: 'processing', job_id: typeof job.jobId === 'string' ? job.jobId.slice(0, 200) : null }).eq('id', id);
-  return json(200, { queued: true });
+  const out = await dispatch(sb, row as CaptureRow);
+  return json(out.status, out.body);
 }
 
 async function result(body: Record<string, unknown>): Promise<Response> {
@@ -144,7 +165,16 @@ async function result(body: Record<string, unknown>): Promise<Response> {
     out.plan = { ...(body.plan as Record<string, unknown>), source: 'capture', measured: false, notToScale: true };
     planDone = true;
   }
-  if (body.model && typeof body.model === 'object') { out.model = body.model; modelDone = true; }
+  const model = body.model as { path?: unknown; bytes?: unknown; points?: unknown } | undefined;
+  if (model && typeof model === 'object' && model.path === `captures/${id}/model.glb`) {
+    // only the path we signed ourselves, and only if the file is really there
+    const { data: found } = await sb.storage.from(RESULT_BUCKET).list(`captures/${id}`, { search: 'model.glb' });
+    if (found?.some(f => f.name === 'model.glb')) {
+      out.model = { path: model.path, bytes: Number(model.bytes) || 0, points: Number(model.points) || 0 };
+      modelDone = true;
+    }
+  }
+  if (body.stats && typeof body.stats === 'object') out.stats = body.stats;
   const complete = (row.purpose === 'model' || planDone) && (row.purpose === 'plan' || modelDone);
 
   await sb.from('p360_captures').update({ result: out, plan_done: planDone, model_done: modelDone, status: complete ? 'done' : 'processing', error: null }).eq('id', id);
@@ -156,6 +186,11 @@ async function result(body: Record<string, unknown>): Promise<Response> {
 async function sweep(): Promise<Response> {
   const sb = service();
   const cutoff = new Date(Date.now() - ABANDONED_UPLOAD_DAYS * 864e5).toISOString();
+  // optagelser, der venter (GPU'en var nede ved upload): send dem igen
+  const { data: waiting } = await sb.from('p360_captures').select('id,created_by,status,mode,purpose').eq('status', 'uploaded').limit(10);
+  let resent = 0;
+  for (const r of waiting ?? []) if ((await dispatch(sb, r as CaptureRow)).status === 200) resent++;
+
   const [{ data: done }, { data: abandoned }] = await Promise.all([
     sb.from('p360_captures').select('id').eq('status', 'done').is('raw_deleted_at', null).limit(50),
     sb.from('p360_captures').select('id').eq('status', 'uploading').lt('created_at', cutoff).is('raw_deleted_at', null).limit(50),
@@ -165,7 +200,7 @@ async function sweep(): Promise<Response> {
     await deleteRaw(sb, r.id);
     await sb.from('p360_captures').update({ status: 'failed', error: 'Uploaden blev ikke gjort færdig.' }).eq('id', r.id);
   }
-  return json(200, { emptied: (done?.length ?? 0) + (abandoned?.length ?? 0) });
+  return json(200, { resent, emptied: (done?.length ?? 0) + (abandoned?.length ?? 0) });
 }
 
 Deno.serve(async (req) => {

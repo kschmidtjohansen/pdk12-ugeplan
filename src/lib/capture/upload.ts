@@ -20,6 +20,8 @@ export interface CaptureRow {
   bytes: number;
   error: string | null;
   plan_done: boolean;
+  /** Set by the server: { plan?, model?, stats? }. The plan is never to scale. */
+  result: { plan?: unknown; model?: { path: string } } | null;
   model_done: boolean;
   created_at: string;
 }
@@ -38,7 +40,7 @@ export async function listMyCaptures(): Promise<CaptureRow[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
   const { data, error } = await db().from('p360_captures')
-    .select('id,tour_id,address,dept,mode,purpose,status,bytes,error,plan_done,model_done,created_at')
+    .select('id,tour_id,address,dept,mode,purpose,status,bytes,error,plan_done,model_done,result,created_at')
     .eq('created_by', user.id).order('created_at', { ascending: false }).limit(20);
   return error ? [] : (data as CaptureRow[]);
 }

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import DictateButton from '@/components/shared/DictateButton';
+import { appendDictation } from '@/lib/ai/aiClient';
 import { useTranslation } from '@/context/TranslationContext';
 import { usePermissions } from '@/context/AuthContext';
 import { Input } from '@/components/ui/input';
@@ -340,7 +342,10 @@ const AssignmentFormFields: React.FC<AssignmentFormFieldsProps> = ({
         </div>
 
         <div className={cn('space-y-2', hideFor(1))}>
-          <Label htmlFor="description">{t('planner.assignmentDescription')}</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="description">{t('planner.assignmentDescription')}</Label>
+            <DictateButton onText={text => setDescription(appendDictation(description, text))} />
+          </div>
           <Textarea
             id="description"
             value={description}

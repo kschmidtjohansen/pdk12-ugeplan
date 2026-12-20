@@ -1,3 +1,10 @@
+## 2026-12-20 – Egen europæisk GPU-server: plantegning, sløring, indtaling og søgning
+- Ny GPU-server i `services/gpu-worker` (Python), der skal køre hos en europæisk udbyder (anbefalet Elastx i Stockholm). Den laver plantegning og 3D-punktsky fra optagelser, slører altid ansigter, nummerplader, personer og skærme først og sletter sine arbejdsfiler efter hvert job. Kun modeller, der må bruges kommercielt (Apache 2.0, MIT og Røsts erhvervslicens).
+- "Dine optagelser" viser plantegningen fra en færdig optagelse med rum, "ca."-arealer, døre og banneret "Ikke målfast".
+- "Indtal" ved beskrivelse, beskeder, lagernoter og bilnoter: en kort indtalt note bliver til dansk tekst. Lyden gemmes ikke.
+- Hurtigsøgningen (Ctrl/⌘ + K) får "Lignende opgaver", der finder opgaver med samme betydning, fx "fugt i kælderrum" ved søgning på "vandskade i kælder". Kun opgaver, man i forvejen må se.
+- Alt er slået fra, indtil GPU-serveren kører og `polyplan-ai` (ny, staged) og `011_ai_search.sql` (staged) er udrullet. Vejledning: `docs/operations/gpu-worker.md`.
+
 ## 2026-12-20 – Ny optagelse til plantegning og 3D
 - 3D-scanninger har fået "Ny optagelse": en side, hvor man går rummene igennem med telefonen. Chrome på Android bruger AR med dybde; iPhone filmer og bruger bevægelsessensorerne.
 - Advarsler undervejs, hvis man går for hurtigt, står for tæt på væggen, drejer rundt på stedet, står stille, eller det er for mørkt. "Nyt rum" markerer, hvor et nyt rum begynder.
