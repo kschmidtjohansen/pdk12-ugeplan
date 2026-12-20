@@ -12,6 +12,7 @@ import { fullAddress, navigationUrl } from '@/lib/navigation';
 import AssignmentMessagesPanel from '@/components/Assignment/AssignmentMessagesPanel';
 import AssignmentFilesPanel from '@/components/Assignment/AssignmentFilesPanel';
 import StatusTimeline from '@/components/Dashboard/StatusTimeline';
+import RelatedAssignmentsSection from '@/components/Assignment/RelatedAssignmentsSection';
 import { useAssignmentFiles } from '@/hooks/assignment/useAssignmentFiles';
 import { useAssignmentMessages } from '@/hooks/assignment/useAssignmentMessages';
 import { useDepartment } from '@/context/DepartmentContext';
@@ -40,7 +41,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
    siblingAssignmentIds
  }) => {
   const { t, currentLanguage } = useTranslation();
-  const { isChatEnabled, isFilesEnabled } = useDepartment();
+  const { isChatEnabled, isFilesEnabled, selectedDepartmentId } = useDepartment();
   const { canEdit } = usePermissions();
   const [showFiles, setShowFiles] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -286,6 +287,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
                 </div>
 
                  <StatusTimeline assignmentId={assignment.id} />
+
+                 <RelatedAssignmentsSection id={assignment.id} date={assignment.date} title={assignment.title || ''}
+                   location={assignment.location || ''} description={assignment.description}
+                   departmentId={assignment.departmentId ?? selectedDepartmentId} exclude={siblingAssignmentIds} />
                </div>
 
                {/* Files section - collapsible at the bottom of left column (inside scroll area) */}

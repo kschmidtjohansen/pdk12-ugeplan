@@ -106,3 +106,14 @@ def test_afviser_uden_ansigtssloring(client, monkeypatch):
     c = TestClient(app_module.app)
     r = c.post("/jobs", json=job(), headers={"Authorization": "Bearer hemmelig"})
     assert r.status_code == 503 and r.json()["detail"] == "face_blur_missing"
+
+
+def test_videogeometri_vaelges_med_miljoe(client, monkeypatch):
+    c, app_module = client
+    assert c.get("/health").json()["videoGeometry"] == "mapanything"
+    monkeypatch.setenv("VIDEO_GEOMETRY", "DA3")
+    importlib.reload(app_module)
+    assert TestClient(app_module.app).get("/health").json()["videoGeometry"] == "da3"
+    monkeypatch.setenv("VIDEO_GEOMETRY", "noget-andet")
+    importlib.reload(app_module)
+    assert TestClient(app_module.app).get("/health").json()["videoGeometry"] == "mapanything"

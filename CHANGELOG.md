@@ -1,3 +1,9 @@
+## 2026-12-20 – Findes opgaven allerede? Tidligere opgaver på adressen
+- Ny opgave: når adressen er skrevet, viser formularen nylige og kommende opgaver på samme adresse (samme dag markeres) og, når søgning på betydning er slået til, opgaver der minder om. Det er kun en advarsel; intet blokeres.
+- Opgavedetaljer: ny sektion "Tidligere opgaver her" med andre opgaver på samme adresse (uden opgavens egne dage), "Kommende på adressen" og "Lignende opgaver". Et klik åbner opgaven.
+- Bruger den eksisterende søgning med brugerens egne rettigheder; adressen sammenlignes på vej, husnummer og postnummer, så nabohuse ikke tæller med.
+- GPU-serveren kan nu regne iPhone-video med Depth Anything 3 (DA3-BASE og DA3METRIC-LARGE, begge Apache 2.0) i stedet for MapAnything (`VIDEO_GEOMETRY=da3`), så de to kan sammenlignes ved lasertest.
+
 ## 2026-12-20 – Egen europæisk GPU-server: plantegning, sløring, indtaling og søgning
 - Ny GPU-server i `services/gpu-worker` (Python), der skal køre hos en europæisk udbyder (anbefalet Elastx i Stockholm). Den laver plantegning og 3D-punktsky fra optagelser, slører altid ansigter, nummerplader, personer og skærme først og sletter sine arbejdsfiler efter hvert job. Kun modeller, der må bruges kommercielt (Apache 2.0, MIT og Røsts erhvervslicens).
 - "Dine optagelser" viser plantegningen fra en færdig optagelse med rum, "ca."-arealer, døre og banneret "Ikke målfast".
