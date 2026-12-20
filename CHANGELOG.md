@@ -1,3 +1,14 @@
+## 2026-12-20 – Animerede komponenter og Facet i alle hjørner
+- Ti runder med bevægelse efter Facets regler (egne komponenter, ingen nye pakker): glidende bundmenu, Min Dag-kort, login, tal der tæller op, swipe på telefonen, ny opgave i trin, fejring ved publicering og aflevering, dagskort med rute, notifikationer og "Kræver handling" der folder sig væk, filtre, sideindlæsning, 404, nu-linje i kalenderen, vagtbytte med nedtælling og skærmens morgenoverblik.
+- Nyt valg "Færre animationer" i brugermenuen; alle animationer følger også telefonens indstilling. Kort vibration på Android.
+- Menuer, felter, dialoger og kontakter i Facet-form; popover følger nu mørk tilstand. Fridage til godkendelse viser "har fået fri" eller "Afvist", før rækken forsvinder. Kopiér-knap med flueben ved skærmlinks.
+- Offline-overlayet er erstattet af et banner, så Min Dag kan vise det gemte.
+- Rettet: flere hurtige godkendelser kunne efterlade et tomt hul i listen.
+- README opdateret med alt siden 13. november.
+
+## 2026-12-19 – Kontakt på medarbejder- og bilkort
+- Medarbejderkort viser telefon og e-mail som links; bilkort viser bilnummer og nummerplade.
+
 ## 2026-12-18 – Vagtrul-generator på Vagter
 - Ny handling "Opret vagtrul" på /duty (kun `canManageDuty`, ikke i demo): guide i fire trin – periode og vagttype, hverdage (to personer pr. ugedag, der skifter hver anden uge regnet fra periodens første uge), weekend-omgang (fredag/lørdag–søndag i fast rækkefølge) og forhåndsvisning uge for uge, hvor enkelte dage kan rettes.
 - Ren beregning i `src/lib/dutyRotation.ts`; data og oprettelse i `src/hooks/duty/useDutyRotation.ts` (indsætter i `on_call_duties` i bidder af 200 under de eksisterende RLS-regler, samme afdeling/underafdeling som "Tildel vagt"). Dage, der allerede har en vagt af typen, springes over (skadeledervagt tjekkes på tværs af de afdelinger, vagten deles med), og tjekket gentages lige før oprettelsen, så rullet kan køres igen uden dubletter. Ferie/fri (godkendt og afventende) vises som advarsel og blokerer ikke. Én samlet notifikation pr. person.
