@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Camera, Check, CloudUpload, Footprints, Info, RotateCcw, Ruler, ScanLine, Smartphone, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Camera, ChevronDown, Check, CloudUpload, Footprints, Info, RotateCcw, Ruler, ScanLine, Smartphone, Trash2 } from 'lucide-react';
 import PageHeader from '@/components/Layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SlidingSegments } from '@/components/ui/sliding-segments';
 import RecordingHud from '@/components/Capture/RecordingHud';
+import CapturePlanView from '@/components/Capture/CapturePlanView';
+import { readPlan } from '@/lib/capture/planView';
 import { useScanAccessState, SCANS_ROUTE } from '@/hooks/useScanAccess';
 import { useDepartment } from '@/context/DepartmentContext';
 import { arSupported, startArRecording } from '@/lib/capture/arRecorder';
@@ -92,6 +94,7 @@ const CapturePage: React.FC = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState(false);
   const [toDelete, setToDelete] = useState<StoredCapture | null>(null);
+  const [openPlan, setOpenPlan] = useState<string | null>(null);
 
   const recorder = useRef<Recorder | null>(null);
   const preview = useRef<HTMLVideoElement>(null);
@@ -420,18 +423,31 @@ const CapturePage: React.FC = () => {
                 </div>
               </li>
             ))}
-            {(remote.data ?? []).map(c => (
-              <li key={c.id} className="flex items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{c.address || 'Uden adresse'}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {MODE_TEXT[c.mode].title} · {PURPOSE_TEXT[c.purpose]} · {new Date(c.created_at).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })}
-                    {c.status === 'failed' && c.error ? ` · ${c.error}` : ''}
-                  </p>
-                </div>
-                <StatusChip status={c.status} />
-              </li>
-            ))}
+            {(remote.data ?? []).map(c => {
+              const plan = c.status === 'done' || c.plan_done ? readPlan(c.result?.plan) : null;
+              const shown = openPlan === c.id;
+              return (
+                <li key={c.id} className="space-y-3 px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{c.address || 'Uden adresse'}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {MODE_TEXT[c.mode].title} · {PURPOSE_TEXT[c.purpose]} · {new Date(c.created_at).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })}
+                        {c.status === 'failed' && c.error ? ` · ${c.error}` : ''}
+                      </p>
+                    </div>
+                    <StatusChip status={c.status} />
+                  </div>
+                  {plan && (
+                    <Button size="sm" variant="outline" className="min-h-10 w-full justify-between" aria-expanded={shown} onClick={() => setOpenPlan(shown ? null : c.id)}>
+                      {shown ? 'Skjul plantegning' : 'Vis plantegning'}
+                      <ChevronDown aria-hidden className={cn('transition-transform duration-200 ease-facet', shown && 'rotate-180')} />
+                    </Button>
+                  )}
+                  {plan && shown && <CapturePlanView plan={plan} address={c.address} />}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

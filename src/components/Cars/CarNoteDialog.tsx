@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import DictateButton from '@/components/shared/DictateButton';
+import { appendDictation } from '@/lib/ai/aiClient';
 import {
   Dialog,
   DialogContent,
@@ -65,7 +67,10 @@ const CarNoteDialog: React.FC<CarNoteDialogProps> = ({ open, onOpenChange, car, 
         </DialogHeader>
 
         <div className="space-y-2">
-          <Label htmlFor="car-note">{t('cars.notes')}</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="car-note">{t('cars.notes')}</Label>
+            <DictateButton onText={text => setNote(appendDictation(note, text).slice(0, 1000))} />
+          </div>
           <Textarea
             id="car-note"
             value={note}

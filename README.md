@@ -49,13 +49,15 @@
 **Skærm og 3D**
 - 🖥️ **Skærmvisning** til TV i værkstedet via hemmelige skærmlinks pr. afdeling (Admin → Skærme), med morgenoverblik 07–09 og skiftende visning resten af dagen
 - 🧊 **3D-scanninger** inde i PolyPlan: 360°-rundvisninger og LiDAR-scanninger, mål på væg og gulv, billeder i Full HD/4K, video og delte links med Polygon-brand
+- 📱 **Ny optagelse** med telefonen (AR i Chrome på Android, video på iPhone) til plantegning og 3D; plantegninger fra en optagelse er altid ikke målfaste (slås til med GPU-serveren)
 
 **Platform**
 - 🎨 **Facet-designet** (`docs/design/facet.md`): fælles farver, skrift, glas, lys og mørk tilstand, **Sollys** til udendørs brug
 - ✨ **Animationer** efter Facets regler, med valget **"Færre animationer"** i brugermenuen og kort vibration på Android
 - 🔔 **Notifikationer** i realtid, læst-status der huskes, og **push-beskeder**
 - 📲 **Installerbar som app** (PWA) og **"Hvad er nyt"** med markering af nyheder siden sidste besøg
-- 🔍 **Søgning og kommandolinje** (Ctrl/⌘ + K)
+- 🔍 **Søgning og kommandolinje** (Ctrl/⌘ + K), med **"Lignende opgaver"** på betydning, når GPU-serveren kører
+- 🎙️ **Indtal** noter som dansk tekst ved beskrivelse, beskeder, lager og biler (lyden gemmes ikke)
 - 🔐 **Rollebaseret adgang**, RLS i databasen, audit-log og nulstilling af adgangskode
 - 🎭 **Demo-tilstand** med rolleskift og automatisk oprydning
 - 🌐 **Dansk og engelsk**
@@ -97,6 +99,7 @@
 - **Test**: Vitest og Testing Library
 - **Fejlrapportering**: Sentry
 - **Udgivelse**: Lovable, med GitHub Actions-tjek (Node 22, Bun)
+- **GPU-server** (`services/gpu-worker`): Python, FastAPI og PyTorch hos europæisk udbyder, med kommercielt tilladte modeller (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Røst, multilingual-e5)
 
 ---
 
@@ -162,6 +165,7 @@ npm run build
   /functions        → Edge functions
   /migrations       → Databasemigreringer
   /staged           → Serverændringer, der venter på gennemgang (deployes ikke automatisk)
+/services/gpu-worker → GPU-server til plantegning, 3D, sløring, indtaling og søgning (Python)
 /docs               → Design (Facet), drift, sikkerhed, beredskab og planer
 ```
 
@@ -172,7 +176,7 @@ npm run build
 Appen udgives via **Lovable** på [polyplan.dk](https://polyplan.dk) med **Supabase** som backend. `Live` er produktionsgrenen; Lovable arbejder på `Development`.
 
 - **Nøgler**: Browseren bruger kun Supabases publishable key. Hemmelige nøgler findes aldrig i kode, `.env` eller SQL (se `docs/security/supabase-noegler.md`).
-- **Drift og beredskab**: Se `docs/operations/`, bl.a. `it-handover-emergency-plan.md`, `3d-scanninger.md` og `medarbejderlaan.md`.
+- **Drift og beredskab**: Se `docs/operations/`, bl.a. `it-handover-emergency-plan.md`, `3d-scanninger.md`, `gpu-worker.md` og `medarbejderlaan.md`.
 - **Design**: Alle nye skærme følger `docs/design/facet.md`.
 
 **Demo-adgang:**
@@ -231,13 +235,15 @@ Dette projekt er licenseret under [MIT-licensen](./LICENSE). Copyright © 2026 K
 **Screens and 3D**
 - 🖥️ **Screen display** for workshop TVs via secret per-department screen links (Admin → Screens), with a morning overview 07–09 and a rotating display the rest of the day
 - 🧊 **3D scans** inside PolyPlan: 360° tours and LiDAR scans, wall and floor measurements, Full HD/4K images, video and branded shared links
+- 📱 **New capture** with the phone (AR in Chrome on Android, video on iPhone) for floor plans and 3D; floor plans from a capture are always marked not to scale (enabled with the GPU server)
 
 **Platform**
 - 🎨 **Facet design** (`docs/design/facet.md`): shared colours, type, glass, light and dark mode, and **Sunlight** mode for outdoor use
 - ✨ **Animations** following Facet's rules, with a **"Fewer animations"** option in the user menu and short vibration on Android
 - 🔔 **Real-time notifications**, remembered read state and **push notifications**
 - 📲 **Installable app** (PWA) and **"What's new"** marking news since the last visit
-- 🔍 **Search and command bar** (Ctrl/⌘ + K)
+- 🔍 **Search and command bar** (Ctrl/⌘ + K), with **"Similar tasks"** by meaning when the GPU server runs
+- 🎙️ **Dictate** notes as Danish text for descriptions, messages, warehouse and cars (audio is not stored)
 - 🔐 **Role-based access**, database RLS, audit log and password reset
 - 🎭 **Demo mode** with role switching and automatic cleanup
 - 🌐 **Danish and English**
@@ -279,6 +285,7 @@ Dette projekt er licenseret under [MIT-licensen](./LICENSE). Copyright © 2026 K
 - **Tests**: Vitest and Testing Library
 - **Error reporting**: Sentry
 - **Publishing**: Lovable, with GitHub Actions checks (Node 22, Bun)
+- **GPU server** (`services/gpu-worker`): Python, FastAPI and PyTorch at a European provider, with commercially licensed models (EgoBlur, SAM 2.1, RT-DETRv2, MapAnything, Røst, multilingual-e5)
 
 ---
 
@@ -344,6 +351,7 @@ npm run build
   /functions        → Edge functions
   /migrations       → Database migrations
   /staged           → Server changes awaiting review (never auto-deployed)
+/services/gpu-worker → GPU server for floor plans, 3D, blurring, dictation and search (Python)
 /docs               → Design (Facet), operations, security, emergency plan and roadmaps
 ```
 
@@ -354,7 +362,7 @@ npm run build
 The app is published via **Lovable** at [polyplan.dk](https://polyplan.dk) with **Supabase** as backend. `Live` is the production branch; Lovable works on `Development`.
 
 - **Keys**: The browser only uses Supabase's publishable key. Secret keys never appear in code, `.env` or SQL (see `docs/security/supabase-noegler.md`).
-- **Operations and emergency plan**: See `docs/operations/`, e.g. `it-handover-emergency-plan.md`, `3d-scanninger.md` and `medarbejderlaan.md`.
+- **Operations and emergency plan**: See `docs/operations/`, e.g. `it-handover-emergency-plan.md`, `3d-scanninger.md`, `gpu-worker.md` and `medarbejderlaan.md`.
 - **Design**: All new screens follow `docs/design/facet.md`.
 
 **Demo Access:**

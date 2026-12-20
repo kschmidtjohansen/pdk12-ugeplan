@@ -11,6 +11,7 @@ import { openAssignmentDetails } from '@/stores/assignmentDetailsStore';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useSlidingHighlight } from '@/hooks/useSlidingHighlight';
+import { semanticSearch, useAiStatus, wantsSemantic, type SemanticRow } from '@/lib/ai/aiClient';
 
 interface Item {
   id: string;
@@ -33,6 +34,9 @@ const CommandPalette: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [rows, setRows] = useState<SearchRow[]>([]);
+  const [similar, setSimilar] = useState<SemanticRow[]>([]);
+  const ai = useAiStatus();
+  const simRef = useRef(0);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const reqRef = useRef(0);
@@ -47,7 +51,7 @@ const CommandPalette: React.FC = () => {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('open-command-palette', onOpen); };
   }, []);
 
-  useEffect(() => { if (!open) { setQuery(''); setRows([]); setActive(0); } }, [open]);
+  useEffect(() => { if (!open) { setQuery(''); setRows([]); setSimilar([]); setActive(0); } }, [open]);
 
   useEffect(() => {
     const q = query.trim();
@@ -62,6 +66,18 @@ const CommandPalette: React.FC = () => {
     }, 250);
     return () => clearTimeout(h);
   }, [query, open, selectedDepartmentId]);
+
+  // Søgning på betydning ("vandskade i kælder" finder også "fugt i kælderrum"). Kun når den er slået til.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || !ai.search || !selectedDepartmentId || !wantsSemantic(q)) { setSimilar([]); return; }
+    const id = ++simRef.current;
+    const h = setTimeout(async () => {
+      const found = await semanticSearch(q, selectedDepartmentId).catch(() => []);
+      if (id === simRef.current) setSimilar(found);
+    }, 450);
+    return () => clearTimeout(h);
+  }, [query, open, ai.search, selectedDepartmentId]);
 
   const items = useMemo<Item[]>(() => {
     const go = (path: string) => () => { setOpen(false); navigate(path); };
@@ -93,10 +109,22 @@ const CommandPalette: React.FC = () => {
       };
     });
 
+    const similarGroup = da ? 'Lignende opgaver' : 'Similar tasks';
+    const seen = new Set(rows.map(r => r.id));
+    const alike: Item[] = similar.filter(r => !seen.has(r.id)).slice(0, 5).map(r => {
+      let date = '';
+      try { date = format(parseISO(r.assignment_date), 'dd-MM-yyyy'); } catch { /* ugyldig dato */ }
+      return {
+        id: `s-${r.id}`, group: similarGroup, label: r.title, icon: FileText,
+        hint: [r.case_number, r.location, date].filter(Boolean).join(' · '),
+        run: () => { setOpen(false); openAssignmentDetails(r.id); },
+      };
+    });
+
     const q = query.trim().toLowerCase();
     const match = (i: Item) => !q || i.label.toLowerCase().includes(q);
-    return [...tasks, ...pages.filter(match), ...depts.filter(match)];
-  }, [rows, query, da, t, navigate, isDutyEnabled, isWarehouseEnabled, isEffectiveAdmin, canViewDuty, canViewWarehouse, userDepartments, selectedDepartmentId, switchDepartment]);
+    return [...tasks, ...alike, ...pages.filter(match), ...depts.filter(match)];
+  }, [rows, similar, query, da, t, navigate, isDutyEnabled, isWarehouseEnabled, isEffectiveAdmin, canViewDuty, canViewWarehouse, userDepartments, selectedDepartmentId, switchDepartment]);
 
   useEffect(() => { setActive(a => Math.min(a, Math.max(items.length - 1, 0))); }, [items.length]);
 

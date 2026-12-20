@@ -1,0 +1,9 @@
+# Til test uden GPU (CI og lokalt): kun de rene dele.
+numpy<2.3
+opencv-python-headless==4.10.0.84
+trimesh==4.*
+fastapi==0.118.*
+httpx==0.28.*
+python-multipart==0.0.20
+requests==2.32.*
+pytest==8.*

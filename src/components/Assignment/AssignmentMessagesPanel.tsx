@@ -1,4 +1,6 @@
  import React, { useState, useRef, useEffect } from 'react';
+import DictateButton from '@/components/shared/DictateButton';
+import { appendDictation } from '@/lib/ai/aiClient';
  import { useTranslation } from '@/context/TranslationContext';
  import { useAssignmentMessages, AssignmentMessage } from '@/hooks/assignment/useAssignmentMessages';
  import { Button } from '@/components/ui/button';
@@ -273,6 +275,8 @@ const AssignmentMessagesPanel: React.FC<AssignmentMessagesPanelProps> = ({
              className="min-h-[70px] max-h-[120px] resize-none text-sm"
              disabled={sending}
            />
+           <div className="flex flex-col justify-end gap-1">
+           <DictateButton disabled={sending} onText={text => setNewMessage(prev => appendDictation(prev, text))} className="h-10 w-10 justify-center px-0 [&>span]:sr-only" />
            <Button
              onClick={handleSend}
              disabled={!newMessage.trim() || sending}
@@ -282,6 +286,7 @@ const AssignmentMessagesPanel: React.FC<AssignmentMessagesPanelProps> = ({
            >
              <Send className="h-4 w-4" />
            </Button>
+           </div>
          </div>
        </div>
 
