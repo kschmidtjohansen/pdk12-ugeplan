@@ -5,6 +5,7 @@
 - **Vikar-udløb:** triggeren `guard_profile_temporary_fields` på `profiles` bevarer `is_temporary`/`expires_at`, når andre end administrator/super_admin opdaterer.
 - `policies.ts` har nu også en test-sikret kopi i `supabase/functions/_shared/` til de live funktioner. Begge funktioner er deployet.
 - Rettet ældre typefejl i `src/lib/capture/arRecorder.ts` (ImageData-buffer).
+- Fjernet eksplicit JSX-generic på `SlidingSegments` i `CapturePage.tsx`, som brød preview-bygningen (`build:dev`).
 
 ## 2026-12-20 – Egen europæisk GPU-server: plantegning, sløring, indtaling og søgning
 - Ny GPU-server i `services/gpu-worker` (Python), der skal køre hos en europæisk udbyder (anbefalet Elastx i Stockholm). Den laver plantegning og 3D-punktsky fra optagelser, slører altid ansigter, nummerplader, personer og skærme først og sletter sine arbejdsfiler efter hvert job. Kun modeller, der må bruges kommercielt (Apache 2.0, MIT og Røsts erhvervslicens).

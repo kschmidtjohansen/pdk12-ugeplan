@@ -290,7 +290,7 @@ const CapturePage: React.FC = () => {
 
           <section className="facet-card facet-rise space-y-3 p-4 [--i:2]" aria-labelledby="cap-use">
             <h2 id="cap-use" className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">Brug til</h2>
-            <SlidingSegments<CapturePurpose> ariaLabel="Brug optagelsen til" value={purpose} onChange={setPurpose}
+            <SlidingSegments ariaLabel="Brug optagelsen til" value={purpose} onChange={(v) => setPurpose(v as CapturePurpose)}
               segments={(['both', 'plan', 'model'] as const).map(k => ({ key: k, label: PURPOSE_TEXT[k] }))} className="w-full justify-between [&>button]:flex-1 [&>button]:justify-center" />
             {purpose !== 'model' && (
               <p className="flex items-start gap-2 rounded-card bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
