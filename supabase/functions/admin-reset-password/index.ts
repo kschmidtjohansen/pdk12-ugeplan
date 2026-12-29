@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { authorizePasswordReset } from '../_shared/policies.ts'
 
 // Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
 // de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
@@ -293,6 +294,62 @@ serve(async (req) => {
             status: 400, 
             headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
           }
+        );
+      }
+
+      // Hvem må nulstille hvis adgangskode? Afgøres på serveren ud fra roller og afdelinger.
+      const loadDeptIds = async (id: string): Promise<string[]> => {
+        const [access, profile] = await Promise.all([
+          supabaseService.from('user_access').select('department_id').eq('user_id', id),
+          supabaseService.from('profiles').select('home_department_id').eq('id', id).maybeSingle(),
+        ]);
+        if (access.error || profile.error) throw new Error('department_lookup_failed');
+        const ids = new Set<string>();
+        for (const r of access.data ?? []) if (r.department_id) ids.add(r.department_id as string);
+        if (profile.data?.home_department_id) ids.add(profile.data.home_department_id as string);
+        return [...ids];
+      };
+
+      let resetDecision;
+      try {
+        const [targetRoleRes, callerDeptIds, targetDeptIds] = await Promise.all([
+          supabaseService.from('user_roles').select('role').eq('user_id', userId),
+          loadDeptIds(user.id),
+          loadDeptIds(userId),
+        ]);
+        if (targetRoleRes.error) throw new Error('role_lookup_failed');
+        resetDecision = authorizePasswordReset({
+          callerId: user.id,
+          callerRoles: roles,
+          callerDeptIds,
+          targetId: userId,
+          targetRoles: (targetRoleRes.data ?? []).map((r: { role: string }) => r.role),
+          targetDeptIds,
+        });
+      } catch (_lookupError) {
+        console.error(`[admin-reset-password:${requestId}] Authorization lookup failed`);
+        return new Response(
+          JSON.stringify({ error: 'Kunne ikke kontrollere rettigheder. Prøv igen.' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!resetDecision.ok) {
+        console.error(`[admin-reset-password:${requestId}] Reset denied: ${resetDecision.code}`);
+        try {
+          await supabaseService.rpc('log_security_event_safe', {
+            event_type: 'password_reset_denied',
+            event_message: 'Admin password reset denied by policy',
+            event_details: { admin_id: user.id, target_user_id: userId, reason: resetDecision.code, request_id: requestId },
+            severity: 'warning'
+          });
+        } catch (_logError) { /* logging må ikke ændre svaret */ }
+        const message = resetDecision.code === 'wrong_department'
+          ? 'Du kan kun nulstille adgangskoden for medarbejdere i dine egne afdelinger'
+          : 'Kun IT Support kan nulstille adgangskoden for administratorer og IT Support';
+        return new Response(
+          JSON.stringify({ error: message, code: resetDecision.code }),
+          { status: resetDecision.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
 

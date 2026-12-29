@@ -5,6 +5,26 @@ import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { carIdsForSubDepartment, carIdsLinkedInDepartment } from '@/services/data/carScope';
 import { sortCarsByNumber } from '@/utils/sortCars';
 
+/**
+ * Brændstofkort-koder ligger i car_fuel_cards (ikke i cars), så kun dem med
+ * rettigheden kan læse dem. Databasen afgør adgangen; uden rettighed er svaret tomt.
+ */
+async function fetchFuelCodes(carId?: string): Promise<Map<string, string> | null> {
+  let query = supabase.from('car_fuel_cards').select('car_id, fuel_card_code');
+  if (carId) query = query.eq('car_id', carId);
+  const { data, error } = await query;
+  if (error) return null;
+  return new Map((data || []).map((r) => [r.car_id, r.fuel_card_code]));
+}
+
+async function saveFuelCode(carId: string, code: string | null | undefined): Promise<void> {
+  const value = code?.trim() || '';
+  const { error } = value
+    ? await supabase.from('car_fuel_cards').upsert({ car_id: carId, fuel_card_code: value }, { onConflict: 'car_id' })
+    : await supabase.from('car_fuel_cards').delete().eq('car_id', carId);
+  if (error) throw error;
+}
+
 export class CarSecurityService {
   static async fetchCars(canViewFuelCardCode: boolean, departmentId?: string, subDepartmentId?: string | null, excludeSubDepartmentCars = false): Promise<CarData[]> {
     try {
@@ -38,6 +58,15 @@ export class CarSecurityService {
         const linked = await carIdsLinkedInDepartment(departmentId, cars.map(c => c.id));
         cars = cars.filter(c => !linked.has(c.id));
       }
+      if (canViewFuelCardCode && cars.length > 0) {
+        const codes = await fetchFuelCodes();
+        // Kunne koderne ikke hentes, står feltet som "ukendt" (undefined), så en
+        // redigering af bilen ikke kommer til at slette en eksisterende kode.
+        cars = cars.map((c) => ({
+          ...c,
+          fuel_card_code: codes ? codes.get(c.id) ?? null : (undefined as unknown as string | null),
+        }));
+      }
       return sortCarsByNumber(cars);
     } catch (error) {
       if (import.meta.env.DEV) console.error('[CarSecurityService] Error fetching cars:', error);
@@ -63,8 +92,6 @@ export class CarSecurityService {
   static async createCar(carData: Partial<CarData>, canViewFuelCardCode: boolean): Promise<CarData> {
     try {
       const isDemoMode = sessionStorage.getItem('demo-mode') === 'true';
-      const { data: canViewFuel } = await supabase.rpc('can_view_fuel_codes');
-      
       if (!carData.name || !carData.car_number || !carData.number_plate) {
         throw new Error('Name, car number, and number plate are required');
       }
@@ -87,7 +114,7 @@ export class CarSecurityService {
 
       if (import.meta.env.DEV) console.log('[CarSecurityService] Creating car with data:', insertData);
 
-      insertData.fuel_card_code = carData.fuel_card_code?.trim() || null;
+      const newFuelCode = canViewFuelCardCode ? carData.fuel_card_code?.trim() || '' : '';
 
       const dbClient = getSchemaClient(isDemoMode);
       const { data, error } = await dbClient.from('cars').insert(insertData).select().single();
@@ -105,11 +132,13 @@ export class CarSecurityService {
       await supabase.rpc('log_security_event_safe', {
         event_type: 'car_creation_success',
         event_message: `Successfully created car: ${data.name}`,
-        event_details: { car_id: data.id, car_name: data.name, created_by_admin: canViewFuel },
+        event_details: { car_id: data.id, car_name: data.name, created_by_admin: canViewFuelCardCode },
         severity: 'info'
       });
-      
-      return data;
+
+      if (newFuelCode) await saveFuelCode(data.id, newFuelCode);
+
+      return { ...data, fuel_card_code: newFuelCode || null };
     } catch (error) {
       if (import.meta.env.DEV) console.error('[CarSecurityService] Error creating car:', error);
       throw error;
@@ -119,8 +148,6 @@ export class CarSecurityService {
   static async updateCar(carId: string, carData: Partial<CarData>, canViewFuelCardCode: boolean): Promise<CarData> {
     try {
       const isDemoMode = sessionStorage.getItem('demo-mode') === 'true';
-      const { data: canViewFuel } = await supabase.rpc('can_view_fuel_codes');
-      
       // VIGTIGT: department_id medtages IKKE i updateData.
       // CarFormData indeholder ikke department_id, og vi må aldrig overskrive
       // den eksisterende værdi med NULL. department_id sættes kun ved oprettelse.
@@ -141,10 +168,6 @@ export class CarSecurityService {
 
       if (import.meta.env.DEV) console.log('[CarSecurityService] Updating car with data:', updateData, 'for carId:', carId);
 
-      if (canViewFuel && carData.fuel_card_code !== undefined) {
-        updateData.fuel_card_code = carData.fuel_card_code;
-      }
-
       const dbClient = getSchemaClient(isDemoMode);
       const { data, error } = await dbClient.from('cars').update(updateData).eq('id', carId).select().single();
 
@@ -161,11 +184,15 @@ export class CarSecurityService {
       await supabase.rpc('log_security_event_safe', {
         event_type: 'car_update_success',
         event_message: `Successfully updated car: ${data.name}`,
-        event_details: { car_id: data.id, car_name: data.name, updated_by_admin: canViewFuel },
+        event_details: { car_id: data.id, car_name: data.name, updated_by_admin: canViewFuelCardCode },
         severity: 'info'
       });
-      
-      return data;
+
+      if (!canViewFuelCardCode) return data;
+      // undefined/null fra formularen betyder "ikke rørt"; en tom tekst betyder "slet koden".
+      if (typeof carData.fuel_card_code === 'string') await saveFuelCode(carId, carData.fuel_card_code);
+      const codes = await fetchFuelCodes(carId);
+      return { ...data, fuel_card_code: codes ? codes.get(carId) ?? null : carData.fuel_card_code ?? null };
     } catch (error) {
       if (import.meta.env.DEV) console.error('[CarSecurityService] Error updating car:', error);
       throw error;

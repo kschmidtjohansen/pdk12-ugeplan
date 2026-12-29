@@ -2,8 +2,9 @@
  * Pure, dependency-free authorization policies for PolyPlan Edge Functions.
  *
  * This file is the single source of truth. A byte-identical copy lives in
- * `supabase/staged/functions/_shared/policies.ts` (enforced by a test) so the
- * staged Edge Functions can import it once they are rolled out manually.
+ * `supabase/staged/functions/_shared/policies.ts` and in
+ * `supabase/functions/_shared/policies.ts` (both enforced by a test) so the
+ * staged and the live Edge Functions import the same rules.
  * Do NOT import anything here — it must run unchanged in Deno and Vitest.
  */
 
@@ -72,6 +73,49 @@ export function authorizeRoleChange(input: {
   // An administrator may not strip their own administrator role by accident.
   if (input.callerId === input.targetId && !requested.includes('administrator')) {
     return deny(403, 'cannot_demote_self');
+  }
+  if (input.targetDeptIds.length > 0 && !sharesDepartment(input.callerDeptIds, input.targetDeptIds)) {
+    return deny(403, 'wrong_department');
+  }
+  return allow;
+}
+
+/**
+ * The IT Support (super_admin) role is only granted, removed or overwritten by
+ * an existing super_admin. Used by the live admin-user-role function.
+ */
+export function guardSuperAdminRoleChange(input: {
+  callerRoles: readonly string[];
+  targetCurrentRoles: readonly string[];
+  requestedRoles: readonly unknown[];
+}): Decision {
+  if (input.callerRoles.includes('super_admin')) return allow;
+  if (input.requestedRoles.includes('super_admin')) return deny(403, 'super_admin_required');
+  if (input.targetCurrentRoles.includes('super_admin')) return deny(403, 'super_admin_required');
+  return allow;
+}
+
+/**
+ * Password reset on behalf of someone else (admin-reset-password).
+ * - super_admin caller: anyone.
+ * - administrator caller: own account, or a non-administrator colleague in a shared
+ *   department (or with no department yet). Never a super_admin or another
+ *   administrator, because the new password would let the caller sign in as them.
+ * - everyone else: denied.
+ */
+export function authorizePasswordReset(input: {
+  callerId: string;
+  callerRoles: readonly string[];
+  callerDeptIds: readonly string[];
+  targetId: string;
+  targetRoles: readonly string[];
+  targetDeptIds: readonly string[];
+}): Decision {
+  if (input.callerRoles.includes('super_admin')) return allow;
+  if (!input.callerRoles.includes('administrator')) return deny(403, 'admin_required');
+  if (input.callerId === input.targetId) return allow;
+  if (input.targetRoles.includes('super_admin') || input.targetRoles.includes('administrator')) {
+    return deny(403, 'super_admin_required');
   }
   if (input.targetDeptIds.length > 0 && !sharesDepartment(input.callerDeptIds, input.targetDeptIds)) {
     return deny(403, 'wrong_department');

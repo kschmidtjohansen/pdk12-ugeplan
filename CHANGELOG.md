@@ -1,3 +1,11 @@
+## 2026-12-29 – Fire sikkerhedsfund lukket
+- **Brændstofkort-koder:** ny tabel `car_fuel_cards` (RLS: læs = `can_access_fuel_codes()` + adgang til bilen; skriv kræver desuden `is_admin_or_skadeleder()`). 114 koder flyttet; `cars.fuel_card_code` bevares som tomt legacy-felt, og triggeren `cars_move_fuel_code` flytter en ikke-tom værdi over (tom værdi ignoreres). `carSecurityService` læser/skriver koder via den nye tabel. `can_access_fuel_codes()` følger klientreglen: super_admin, ellers personlig `view_fuel_codes` til/fra, ellers administrator.
+- **IT Support-rollen:** `admin-user-role` afviser ikke-super_admin, der tildeler super_admin eller ændrer en super_admins roller (`guardSuperAdminRoleChange`).
+- **Nulstil adgangskode:** `admin-reset-password` bruger `authorizePasswordReset`: administrator kun for ikke-administratorer i egne afdelinger (eller egen konto); super_admin for alle. Afvisninger logges.
+- **Vikar-udløb:** triggeren `guard_profile_temporary_fields` på `profiles` bevarer `is_temporary`/`expires_at`, når andre end administrator/super_admin opdaterer.
+- `policies.ts` har nu også en test-sikret kopi i `supabase/functions/_shared/` til de live funktioner. Begge funktioner er deployet.
+- Rettet ældre typefejl i `src/lib/capture/arRecorder.ts` (ImageData-buffer).
+
 ## 2026-12-20 – Egen europæisk GPU-server: plantegning, sløring, indtaling og søgning
 - Ny GPU-server i `services/gpu-worker` (Python), der skal køre hos en europæisk udbyder (anbefalet Elastx i Stockholm). Den laver plantegning og 3D-punktsky fra optagelser, slører altid ansigter, nummerplader, personer og skærme først og sletter sine arbejdsfiler efter hvert job. Kun modeller, der må bruges kommercielt (Apache 2.0, MIT og Røsts erhvervslicens).
 - "Dine optagelser" viser plantegningen fra en færdig optagelse med rum, "ca."-arealer, døre og banneret "Ikke målfast".

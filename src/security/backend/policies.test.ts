@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   authorizeAbsenceCleanup,
   authorizeCreateRoles,
+  authorizePasswordReset,
+  guardSuperAdminRoleChange,
   authorizeRoleChange,
   decidePushPreference,
   effectivePermission,
@@ -23,6 +25,44 @@ describe('staged Edge copy', () => {
     const a = readFileSync(resolve(__dirname, 'policies.ts'), 'utf8');
     const b = readFileSync(resolve(__dirname, '../../../supabase/staged/functions/_shared/policies.ts'), 'utf8');
     expect(b).toBe(a);
+  });
+  it('live Edge copy is byte-identical too', () => {
+    const a = readFileSync(resolve(__dirname, 'policies.ts'), 'utf8');
+    const b = readFileSync(resolve(__dirname, '../../../supabase/functions/_shared/policies.ts'), 'utf8');
+    expect(b).toBe(a);
+  });
+});
+
+describe('guardSuperAdminRoleChange (live admin-user-role)', () => {
+  it('administrator cannot grant super_admin, also not to themselves', () => {
+    expect(guardSuperAdminRoleChange({ callerRoles: ['administrator'], targetCurrentRoles: ['administrator'], requestedRoles: ['administrator', 'super_admin'] }))
+      .toEqual({ ok: false, status: 403, code: 'super_admin_required' });
+  });
+  it('administrator cannot overwrite the roles of a super_admin', () => {
+    expect(guardSuperAdminRoleChange({ callerRoles: ['administrator'], targetCurrentRoles: ['super_admin'], requestedRoles: ['vikar'] }).ok).toBe(false);
+  });
+  it('administrator can still change ordinary roles; super_admin can grant super_admin', () => {
+    expect(guardSuperAdminRoleChange({ callerRoles: ['administrator'], targetCurrentRoles: ['vikar'], requestedRoles: ['skadeleder'] }).ok).toBe(true);
+    expect(guardSuperAdminRoleChange({ callerRoles: ['super_admin'], targetCurrentRoles: [], requestedRoles: ['super_admin'] }).ok).toBe(true);
+  });
+});
+
+describe('authorizePasswordReset (admin-reset-password)', () => {
+  const base = { callerId: U1, callerRoles: ['administrator'], callerDeptIds: [D14], targetId: U2, targetRoles: ['servicemedarbejder'], targetDeptIds: [D14] };
+  it('administrator can reset a colleague in a shared department and their own password', () => {
+    expect(authorizePasswordReset(base).ok).toBe(true);
+    expect(authorizePasswordReset({ ...base, targetId: U1, targetRoles: ['administrator'] }).ok).toBe(true);
+  });
+  it('administrator cannot reset a super_admin or another administrator', () => {
+    expect(authorizePasswordReset({ ...base, targetRoles: ['super_admin'] })).toEqual({ ok: false, status: 403, code: 'super_admin_required' });
+    expect(authorizePasswordReset({ ...base, targetRoles: ['administrator'] })).toEqual({ ok: false, status: 403, code: 'super_admin_required' });
+  });
+  it('administrator cannot reset someone in another department', () => {
+    expect(authorizePasswordReset({ ...base, targetDeptIds: [D03] })).toEqual({ ok: false, status: 403, code: 'wrong_department' });
+  });
+  it('other roles are denied; super_admin may reset anyone', () => {
+    expect(authorizePasswordReset({ ...base, callerRoles: ['skadeleder'] })).toEqual({ ok: false, status: 403, code: 'admin_required' });
+    expect(authorizePasswordReset({ ...base, callerRoles: ['super_admin'], targetRoles: ['super_admin'], targetDeptIds: [D03] }).ok).toBe(true);
   });
 });
 
