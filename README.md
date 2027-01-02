@@ -112,7 +112,7 @@ Kræver Node 22.
 git clone https://github.com/kschmidtjohansen/pdk12-ugeplan.git
 cd pdk12-ugeplan
 
-# Installer (CI bruger bun.lock; package-lock.json er forældet)
+# Installer (bun.lock er den eneste låsefil)
 bun install
 
 # Kør development server
@@ -298,7 +298,7 @@ Requires Node 22.
 git clone https://github.com/kschmidtjohansen/pdk12-ugeplan.git
 cd pdk12-ugeplan
 
-# Install (CI uses bun.lock; package-lock.json is outdated)
+# Install (bun.lock is the only lockfile)
 bun install
 
 # Run development server

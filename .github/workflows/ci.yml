@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: "22"
 
-      # Lovable holder bun.lock opdateret; package-lock.json er forældet og må ikke bruges her.
+      # bun.lock er den eneste låsefil; Lovable holder den opdateret.
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
