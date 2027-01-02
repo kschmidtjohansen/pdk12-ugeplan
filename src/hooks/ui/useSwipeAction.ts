@@ -1,7 +1,22 @@
-import { useRef, useState, type TouchEvent } from 'react';
+import { useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { haptic } from '@/lib/motion';
 
 export const SWIPE_THRESHOLD = 96;
+/** Strimlen ved skærmkanten hører til telefonens egen tilbage-bevægelse (iOS/Android). */
+export const EDGE_ZONE = 20;
+
+export const isEdgeStart = (x: number, width: number, zone = EDGE_ZONE) => x < zone || x > width - zone;
+
+/** Følger fingeren op til tærsklen; derefter bliver kortet tungere, så det ikke flyver ud af skærmen. */
+export function rubberBand(dx: number, threshold = SWIPE_THRESHOLD): number {
+  const a = Math.abs(dx);
+  if (a <= threshold) return dx;
+  const extra = a - threshold;
+  return Math.sign(dx) * (threshold + extra / (1 + extra / 50));
+}
+
+/** Browseren må kun scrolle lodret på et kort, der kan swipes; det vandrette træk er kortets. */
+const PAN_Y: CSSProperties = { touchAction: 'pan-y pinch-zoom' }; // zoom med to fingre virker stadig
 
 /** Afgør swipe-retning ud fra bevægelse; lodret scroll vinder altid. */
 export function resolveSwipe(dx: number, dy: number, threshold = SWIPE_THRESHOLD): 'left' | 'right' | null {
@@ -23,7 +38,8 @@ export function useSwipeAction({ enabled, onRight, onLeft }: Options) {
   const handlers = enabled ? {
     onTouchStart: (e: TouchEvent) => {
       const t = e.touches[0];
-      start.current = { x: t.clientX, y: t.clientY };
+      const edge = isEdgeStart(t.clientX, window.innerWidth || Infinity);
+      start.current = e.touches.length === 1 && !edge ? { x: t.clientX, y: t.clientY } : null;
       locked.current = null;
       swiped.current = false;
     },
@@ -35,7 +51,7 @@ export function useSwipeAction({ enabled, onRight, onLeft }: Options) {
       if (!locked.current && (Math.abs(mx) > 8 || Math.abs(my) > 8)) locked.current = Math.abs(mx) > Math.abs(my) ? 'h' : 'v';
       if (locked.current !== 'h') return;
       if ((mx > 0 && !onRight) || (mx < 0 && !onLeft)) return setDx(0);
-      const next = Math.max(-140, Math.min(140, mx));
+      const next = rubberBand(mx);
       // A small buzz the moment letting go will do the action.
       const ready = Math.abs(next) >= SWIPE_THRESHOLD;
       if (ready && !armed.current) haptic('tap');
@@ -57,5 +73,5 @@ export function useSwipeAction({ enabled, onRight, onLeft }: Options) {
   /** Bruges i onClick for at undgå at et swipe også åbner opgaven. */
   const consumeSwipe = () => { const s = swiped.current; swiped.current = false; return s; };
 
-  return { dx, handlers, consumeSwipe };
+  return { dx, handlers, consumeSwipe, style: enabled ? PAN_Y : undefined };
 }
