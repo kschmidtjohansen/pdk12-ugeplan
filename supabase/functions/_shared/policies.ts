@@ -123,6 +123,27 @@ export function authorizePasswordReset(input: {
   return allow;
 }
 
+/**
+ * Deleting or (de)activating someone else (admin-user-delete, admin-user-status).
+ * Same reach as a password reset, but never one's own account: an administrator
+ * only manages non-administrator colleagues in a shared department (or with no
+ * department yet); only IT Support (super_admin) manages administrators and IT Support.
+ */
+export function authorizeUserManagement(input: {
+  callerId: string;
+  callerRoles: readonly string[];
+  callerDeptIds: readonly string[];
+  targetId: string;
+  targetRoles: readonly string[];
+  targetDeptIds: readonly string[];
+}): Decision {
+  if (!input.callerRoles.includes('super_admin') && !input.callerRoles.includes('administrator')) {
+    return deny(403, 'admin_required');
+  }
+  if (input.callerId === input.targetId) return deny(403, 'cannot_target_self');
+  return authorizePasswordReset(input);
+}
+
 /** User creation (admin-create-user): role part only. */
 export function authorizeCreateRoles(callerRoles: readonly string[], requested: readonly unknown[]): Decision {
   if (!requested.every(isKnownRole)) return deny(400, 'invalid_roles');
