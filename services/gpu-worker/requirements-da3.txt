@@ -1,0 +1,15 @@
+# Depth Anything 3 (kode og modellerne DA3-BASE og DA3METRIC-LARGE: Apache 2.0) til iPhone-video (VIDEO_GEOMETRY=da3).
+# Installeres med --no-deps i Dockerfile, fordi pakken ellers trækker værktøjer med, serveren ikke bruger
+# (gradio, open3d, xformers m.fl.). Her står kun det, der skal til for at køre modellerne.
+depth-anything-3==0.1.1
+einops
+omegaconf
+addict
+evo
+imageio
+moviepy==1.0.3
+pycolmap
+plyfile
+matplotlib
+safetensors
+e3nn

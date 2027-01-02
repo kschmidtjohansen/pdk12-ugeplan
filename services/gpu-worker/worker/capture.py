@@ -38,6 +38,8 @@ class Tools:
     allowed_download_prefix: str
     work_dir: str
     max_frames: int
+    # Valgfri geometri kun til video (DA3); ellers bruges recon (MapAnything).
+    video_recon: ReconFn | None = None
 
 
 def points_from_depth_grid(depth_mm: np.ndarray, width: int, height: int, proj: list[float], cam2world: np.ndarray) -> np.ndarray:
@@ -110,14 +112,18 @@ def _video_geometry(folder: str, manifest: dict, t: Tools, stats: dict):
     video = next((f["name"] for f in manifest["files"] if f["name"].startswith("video.")), None)
     if not video:
         raise ValueError("Optagelsen har ingen video.")
-    if not t.recon:
+    recon = t.video_recon or t.recon
+    if not recon:
         raise ValueError("3D-modellen er ikke indlæst på serveren.")
     imgs, times = video_frames(os.path.join(folder, video), t.max_frames)
     if len(imgs) < 8:
         raise ValueError("Videoen er for kort til en plantegning.")
     imgs = [t.blur(img)[0] for img in imgs]
     stats["frames"] = len(imgs)
-    out = t.recon.run(imgs)
+    out = recon.run(imgs)
+    stats["geometry"] = "da3" if t.video_recon else "mapanything"
+    if "scale" in out:
+        stats["da3Scale"] = round(float(out["scale"]), 4)
     c2w = out["cam2world"]
     return out["points"], out["colors"], c2w[:, :3, 3], np.array(times, float), up_from_cameras(c2w)
 

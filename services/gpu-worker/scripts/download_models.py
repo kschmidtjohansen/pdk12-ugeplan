@@ -14,6 +14,8 @@ MODELS = [
     "PekingU/rtdetr_v2_r18vd",  # Apache 2.0
     "CoRal-project/roest-v3-whisper-1.5b",  # tilpasset OpenRAIL: erhverv tilladt (ikke stemmesyntese/biometri)
     "intfloat/multilingual-e5-small",  # MIT
+    "depth-anything/DA3-BASE",  # Apache 2.0 (IKKE DA3-LARGE/GIANT/NESTED, som er CC BY-NC)
+    "depth-anything/DA3METRIC-LARGE",  # Apache 2.0
 ]
 
 if __name__ == "__main__":
