@@ -4,7 +4,7 @@ uvicorn[standard]==0.37.*
 python-multipart==0.0.20
 pydantic==2.*
 requests==2.32.*
-numpy<2.3
+numpy<2  # Depth Anything 3 kræver numpy 1.x
 opencv-python-headless==4.10.0.84
 trimesh==4.*
 transformers>=4.57,<5

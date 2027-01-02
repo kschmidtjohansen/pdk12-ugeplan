@@ -19,7 +19,7 @@ Alle kald undtagen `/health` kræver `Authorization: Bearer <WORKER_TOKEN>`.
 
 1. **Hent** filerne med de signerede links, som `p360-capture` sender. Kun links til PolyPlans Supabase Storage accepteres, og svaret må kun sendes til PolyPlans edge functions.
 2. **Slør** altid først: ansigter og nummerplader (EgoBlur), personer (RT-DETRv2 finder dem, SAM 2.1 tegner omridset) og skærme (tv, bærbar, telefon). Job, hvor sløring ikke er første trin, afvises. Uden EgoBlur-ansigtsmodellen tager serveren slet ikke imod optagelser (`503 face_blur_missing`); de bliver liggende som "Venter på behandling" og sendes igen af `sweep`.
-3. **Geometri** med MapAnything (Apache-udgaven). AR-optagelser fra Android bruger telefonens egne positioner og dybde i meter; video fra iPhone bruger kun billederne.
+3. **Geometri** med MapAnything (Apache-udgaven). AR-optagelser fra Android bruger telefonens egne positioner og dybde i meter; video fra iPhone bruger kun billederne. Video kan i stedet køre med Depth Anything 3 (`VIDEO_GEOMETRY=da3`, se nedenfor).
 4. **Plantegning** (`worker/floorplan.py`): gulv, vægge, rum langs gangvejen ("Nyt rum"-mærker), døre og loftshøjde. Er der skrevet ét kendt mål (fx dørbredde), skaleres planen, hvis målet passer nogenlunde. Planen er altid "ikke målfast"; `p360-capture` sætter det på serveren.
 5. **3D-model** som punktsky (GLB), uploadet direkte til `p360/captures/<id>/model.glb` med et signeret upload-link.
 6. **Ryd op:** arbejdsmappen slettes efter hvert job, også ved fejl. `p360-capture` sletter den rå optagelse, når alt bestilt er lavet.
@@ -36,8 +36,10 @@ Kun modeller, der må bruges kommercielt:
 | `facebook/map-anything-apache` | geometri | Apache 2.0 |
 | `CoRal-project/roest-v3-whisper-1.5b` | dansk tale til tekst | tilpasset OpenRAIL: erhverv tilladt, ikke stemmesyntese eller biometrisk identifikation |
 | `intfloat/multilingual-e5-small` | søgning på betydning | MIT |
+| `depth-anything/DA3-BASE` | iPhone-video: dybde og kameraets vej (kun med `VIDEO_GEOMETRY=da3`) | Apache 2.0 |
+| `depth-anything/DA3METRIC-LARGE` | iPhone-video: målestok i meter (kun med `VIDEO_GEOMETRY=da3`) | Apache 2.0 |
 
-Brug **ikke** `facebook/map-anything` (uden `-apache`), SpatialLM eller Depth Anything 3 Large/Giant/Nested: de er CC BY-NC (ikke kommercielt). Se også projektdokumentet "huggingface-modeller".
+Brug **ikke** `facebook/map-anything` (uden `-apache`), SpatialLM eller Depth Anything 3 Large/Giant/Nested (DA3-LARGE, DA3-GIANT, DA3NESTED): de er CC BY-NC (ikke kommercielt). Se også projektdokumentet "huggingface-modeller".
 
 ## Miljøvariabler
 
@@ -51,6 +53,7 @@ Brug **ikke** `facebook/map-anything` (uden `-apache`), SpatialLM eller Depth An
 | `HF_HOME` | sat i Dockerfile | `/models/hf` |
 | `MAX_FRAMES` | nej | Højst antal billeder pr. optagelse (160). |
 | `WORK_DIR` | nej | Midlertidig mappe (`/tmp/polyplan-jobs`). |
+| `VIDEO_GEOMETRY` | nej | `mapanything` (standard) eller `da3` til iPhone-video. AR fra Android bruger altid MapAnything og telefonens egne mål. |
 
 Ingen hemmelighed må stå i koden, i Docker-billedet eller i chatten. Lav nøglerne på serveren, fx `openssl rand -hex 32`, og skriv dem direkte ind i serverens miljø og i Supabase → Edge Functions → Secrets.
 
@@ -74,6 +77,15 @@ Ingen hemmelighed må stå i koden, i Docker-billedet eller i chatten. Lav nøgl
    `/etc/polyplan-gpu.env` (kun læsbar for root) indeholder variablerne ovenfor.
 6. **HTTPS foran:** Caddy eller nginx med et certifikat på fx `gpu.polyplan.dk`, der sender videre til `127.0.0.1:8080`. Åbn kun port 443 i firewallen.
 7. **Tjek:** `curl https://gpu.polyplan.dk/health` skal give `"ok": true, "gpu": true, "faceBlur": true`.
+
+## MapAnything eller Depth Anything 3 til iPhone-video
+
+iPhone kan ikke AR i browseren, så planen fra en iPhone-video regnes kun ud fra billederne. Der er to muligheder:
+
+- **MapAnything** (standard): én model, der giver punkter i meter direkte.
+- **Depth Anything 3** (`VIDEO_GEOMETRY=da3`): DA3-BASE finder dybde og kameraets vej, og DA3METRIC-LARGE sætter målestokken i meter. Det er samme fremgangsmåde som DA3's egen "Nested"-model, der ikke må bruges, fordi den er CC BY-NC.
+
+Sådan vælges: optag de samme tre rum med en iPhone, kør dem med hver indstilling, og mål rummene med laser. Brug den, der rammer tættest. Svaret til PolyPlan har `stats.geometry` (`mapanything` eller `da3`) og ved DA3 `stats.da3Scale`, så resultaterne kan holdes adskilt. `/health` viser den aktive indstilling som `videoGeometry`. Skift ved at rette `VIDEO_GEOMETRY` i `/etc/polyplan-gpu.env` og genstarte containeren. Planen er "ikke målfast" uanset valget; et kendt mål (fx dørbredde) gør den mere præcis.
 
 ## Slå til i PolyPlan
 

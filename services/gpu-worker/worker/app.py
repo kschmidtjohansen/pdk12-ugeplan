@@ -56,6 +56,9 @@ def model(name: str):
             elif name == "recon":
                 from .geometry import Reconstructor
                 _models[name] = Reconstructor()
+            elif name == "da3":
+                from .da3 import DA3Reconstructor
+                _models[name] = DA3Reconstructor()
             elif name == "speech":
                 from .speech import Transcriber
                 _models[name] = Transcriber(settings.speech_model)
@@ -100,7 +103,7 @@ def health() -> dict:
         gpu = bool(torch.cuda.is_available())
     except Exception:  # noqa: BLE001
         gpu = False
-    return {"ok": True, "gpu": gpu, "faceBlur": bool(settings.egoblur_face), "queue": jobs.qsize()}
+    return {"ok": True, "gpu": gpu, "faceBlur": bool(settings.egoblur_face), "videoGeometry": settings.video_geometry, "queue": jobs.qsize()}
 
 
 @app.post("/jobs", status_code=202, dependencies=[Depends(require_token)])
@@ -177,6 +180,7 @@ def _loop() -> None:
         try:
             tools = Tools(
                 blur=model("blur"), recon=model("recon"), get=_get, put=_put,
+                video_recon=model("da3") if settings.video_geometry == "da3" else None,
                 allowed_download_prefix=settings.allowed_download_prefix,
                 work_dir=settings.work_dir, max_frames=settings.max_frames,
             )

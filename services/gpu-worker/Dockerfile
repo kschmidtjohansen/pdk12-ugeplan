@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git libg
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# Depth Anything 3 uden dens værktøjsafhængigheder (se requirements-da3.txt)
+COPY requirements-da3.txt .
+RUN grep -v '^depth-anything-3' requirements-da3.txt | pip install --no-cache-dir -r /dev/stdin \
+    && pip install --no-cache-dir --no-deps "$(grep '^depth-anything-3' requirements-da3.txt)"
 
 COPY worker ./worker
 COPY scripts ./scripts
