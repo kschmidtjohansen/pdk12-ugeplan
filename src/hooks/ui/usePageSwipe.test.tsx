@@ -68,3 +68,15 @@ describe('useSlideOnChange', () => {
     expect(animate.mock.calls[1][0][0].transform).toBe('translateX(-24px)');
   });
 });
+
+describe('usePageSwipe ved skærmkanten', () => {
+  it('skifter ikke uge, når swipet starter helt ude ved kanten (telefonens tilbage-bevægelse)', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    const onLeft = vi.fn(), onRight = vi.fn();
+    render(<Page onLeft={onLeft} onRight={onRight} />);
+    const el = screen.getByTestId('text');
+    fireEvent.touchStart(el, { touches: [{ clientX: 6, clientY: 300 }] });
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: 160, clientY: 305 }] });
+    expect(onRight).not.toHaveBeenCalled();
+  });
+});

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject, type TouchEvent } from 'react';
 import { haptic, reducedMotion } from '@/lib/motion';
-import { resolveSwipe } from './useSwipeAction';
+import { isEdgeStart, resolveSwipe } from './useSwipeAction';
 
 export const PAGE_SWIPE_THRESHOLD = 80;
 
@@ -26,7 +26,8 @@ export function usePageSwipe({ enabled, onLeft, onRight }: { enabled: boolean; o
   return {
     onTouchStart: (e: TouchEvent) => {
       const t = e.touches[0];
-      start.current = e.touches.length === 1 && !isSwipeBlocked(e.target as Element) ? { x: t.clientX, y: t.clientY } : null;
+      const edge = isEdgeStart(t.clientX, window.innerWidth || Infinity);
+      start.current = e.touches.length === 1 && !edge && !isSwipeBlocked(e.target as Element) ? { x: t.clientX, y: t.clientY } : null;
     },
     onTouchEnd: (e: TouchEvent) => {
       if (!start.current) return;
