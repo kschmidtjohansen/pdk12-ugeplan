@@ -166,7 +166,7 @@ const AssignmentCardBody: React.FC<AssignmentCardProps & { employees: Employee[]
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <div className="relative h-full w-full" data-swipe-action={swipeEnabled ? '' : undefined}>
+        <div className={cn('relative h-full w-full', swipe.dx !== 0 && 'overflow-hidden rounded-card')} data-swipe-action={swipeEnabled ? '' : undefined}>
         {swipe.dx !== 0 && (() => {
           // The action grows while you pull and pops when letting go will do it.
           const ready = Math.abs(swipe.dx) >= SWIPE_THRESHOLD;
@@ -195,7 +195,7 @@ const AssignmentCardBody: React.FC<AssignmentCardProps & { employees: Employee[]
           )}
           onClick={handleCardClick}
           {...swipe.handlers}
-          style={swipe.dx ? { transform: `translateX(${swipe.dx}px)` } : undefined}
+          style={swipe.dx ? { ...swipe.style, transform: `translateX(${swipe.dx}px)` } : swipe.style}
           tabIndex={onViewDetails ? 0 : undefined}
           onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onViewDetails?.(); } }}
           aria-busy={isLoading}
@@ -205,7 +205,8 @@ const AssignmentCardBody: React.FC<AssignmentCardProps & { employees: Employee[]
               data-select-checkbox
               className={cn(
                 'absolute top-2 left-2 z-30 transition-opacity',
-                selected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+                // Only mice show it on hover: on a phone a tap leaves :hover stuck, and the box covered the case number.
+                selected || selectionActive ? 'opacity-100' : 'opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:pointer-events-none'
               )}
               onClick={(e) => { e.stopPropagation(); onToggleSelect(assignment.id, e); }}
             >
