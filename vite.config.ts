@@ -37,7 +37,8 @@ export default defineConfig(({ mode }) => ({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true,
+        // Keep console.error/warn so faults in the field can still be read; drop the chatter.
+        pure_funcs: ['console.log', 'console.debug', 'console.info'],
         drop_debugger: true
       }
     },

@@ -40,17 +40,9 @@ export const useNotifications = () => useContext(NotificationContext);
 export const NotificationProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  // Use a try-catch wrapper to prevent provider initialization errors from cascading
-  let notificationHookData;
-  
-  try {
-    // Use the notification hook to get all notification functionality
-    notificationHookData = useNotificationsHook();
-  } catch (error) {
-    // If there's an error during hook initialization, use default values
-    if (import.meta.env.DEV) console.warn('[NotificationProvider] Error initializing notification hook, using defaults:', error);
-    notificationHookData = defaultContext;
-  }
+  // Hooks must run in the same order on every render, so no try/catch around them;
+  // useAuth never throws, and render errors are caught by GlobalErrorBoundary.
+  const notificationHookData = useNotificationsHook();
   
   return (
     <NotificationContext.Provider value={notificationHookData}>

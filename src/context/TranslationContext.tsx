@@ -127,6 +127,9 @@ export const TranslationProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 };
 
+/** Like useTranslation, but returns undefined outside the provider instead of throwing (always the same hook call). */
+export const useOptionalTranslation = () => useContext(TranslationContext);
+
 export const useTranslation = () => {
   const context = useContext(TranslationContext);
   if (context === undefined) {
