@@ -197,14 +197,15 @@ const AssignmentMessagesPanel: React.FC<AssignmentMessagesPanelProps> = ({
                      </span>
                         
                         {/* Reply button */}
-                       <div className="flex items-center gap-1 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                       <div className="hover-reveal flex items-center gap-1 ml-auto">
                          <Tooltip>
                            <TooltipTrigger asChild>
                              <Button
                                variant="ghost"
                                size="sm"
-                               className="h-7 px-2"
+                               className="touch-target h-7 px-2"
                                onClick={() => setReplyingTo(msg)}
+                               aria-label={t('planner.messages.reply')}
                              >
                                <Reply className="h-3.5 w-3.5" />
                              </Button>

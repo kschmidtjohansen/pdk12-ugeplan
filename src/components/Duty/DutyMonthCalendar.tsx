@@ -406,7 +406,7 @@ export const DutyMonthCalendar = ({
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); setDutyToDelete(duty); }}
-                            className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 rounded bg-background/80 hover:bg-destructive/10 text-destructive p-0.5 transition-opacity"
+                            className="hover-reveal absolute top-0.5 right-0.5 rounded bg-background/80 hover:bg-destructive/10 text-destructive p-0.5 [@media(hover:none)]:hidden"
                             title={t('duty.remove')}
                             aria-label={t('duty.remove')}
                           >
