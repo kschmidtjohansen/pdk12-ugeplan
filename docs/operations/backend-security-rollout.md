@@ -1,6 +1,8 @@
 # Backend-sikkerhed – rollout (Punkt 1)
 
-Status: **STAGED – INTET ER LIVE.** Ingen Edge Function, migration, SQL, secret eller data er ændret i
+Status: **ARKIVERET 02-01-2027.** Pakken blev aldrig udrullet, og hullerne er siden lukket direkte i de live funktioner og migrationer; se `supabase/staged/archive/README.md` og `docs/operations/staged-status.md`. Teksten nedenfor er historik.
+
+Oprindelig status: **STAGED – INTET ER LIVE.** Ingen Edge Function, migration, SQL, secret eller data er ændret i
 produktion. De eksisterende filer i `supabase/functions/` er urørte, så Lovable ikke auto-deployer.
 Baseret på HEAD `ac2d194a38d1438ae4ef50f483e81c51a9ca8d1b`.
 
