@@ -2,7 +2,7 @@ import React from 'react';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/context/TranslationContext', () => ({ useTranslation: () => ({ currentLanguage: 'da' }) }));
+vi.mock('@/context/TranslationContext', () => ({ useTranslation: () => ({ currentLanguage: 'da' }), useOptionalTranslation: () => ({ currentLanguage: 'da' }) }));
 import OfflineFallback, { BACK_ONLINE_MS } from './OfflineFallback';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });

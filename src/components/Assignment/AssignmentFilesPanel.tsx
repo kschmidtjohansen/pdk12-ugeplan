@@ -408,7 +408,7 @@ const AssignmentFilesPanel: React.FC<AssignmentFilesPanelProps> = ({
                       variant="ghost"
                       size="sm"
                       onClick={() => downloadFolder(folder)}
-                      className="h-7 text-xs opacity-0 group-hover:opacity-100 hover:opacity-100"
+                      className="hover-reveal touch-target h-7 text-xs"
                     >
                       <Download className="h-3 w-3 mr-1" />
                       Download
@@ -761,7 +761,7 @@ const FileItem: React.FC<FileItemProps> = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="hover-reveal touch-target h-5 w-5"
                   onClick={() => setEditingComment(true)}
                   aria-label={t('common.edit') || 'Rediger kommentar'}
                 >
@@ -772,7 +772,7 @@ const FileItem: React.FC<FileItemProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-5 px-1 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                className="hover-reveal touch-target h-5 px-1 text-xs text-muted-foreground"
                 onClick={() => setEditingComment(true)}
               >
                 <MessageSquare className="h-3 w-3 mr-1" />
@@ -784,11 +784,11 @@ const FileItem: React.FC<FileItemProps> = ({
       </div>
       
       {/* Actions */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pt-1">
+      <div className="hover-reveal flex items-center gap-1 pt-1">
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="touch-target h-8 w-8"
           onClick={() => onDownload(file)}
           title={t('planner.files.downloadFile')}
           aria-label={t('planner.files.downloadFile') || 'Download fil'}
@@ -798,7 +798,7 @@ const FileItem: React.FC<FileItemProps> = ({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-destructive hover:text-destructive"
+          className="touch-target h-8 w-8 text-destructive hover:text-destructive"
           onClick={handleDelete}
           disabled={deleting}
           title={t('planner.files.deleteFile')}

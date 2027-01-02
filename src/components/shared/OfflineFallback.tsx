@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RefreshCw, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTranslation } from '@/context/TranslationContext';
+import { useOptionalTranslation } from '@/context/TranslationContext';
 import { cn } from '@/lib/utils';
 
 export const BACK_ONLINE_MS = 2500;
@@ -19,13 +19,8 @@ const OfflineFallback = () => {
   const [checking, setChecking] = useState(false);
   const wasOffline = useRef(isOffline);
 
-  let language: 'da' | 'en' = 'da';
-  try {
-    const { currentLanguage } = useTranslation();
-    language = (currentLanguage === 'en' ? 'en' : 'da');
-  } catch {
-    // Translation provider may not be ready — default to Danish
-  }
+  // Outside the translation provider: Danish.
+  const language: 'da' | 'en' = useOptionalTranslation()?.currentLanguage === 'en' ? 'en' : 'da';
 
   useEffect(() => {
     const onOnline = () => setIsOffline(false);

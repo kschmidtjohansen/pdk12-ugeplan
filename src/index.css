@@ -653,3 +653,13 @@
 /* List density (ListPageShell → data-density). Compact = tighter desktop table rows. */
 [data-density="compact"] td { padding-top: 0.375rem; padding-bottom: 0.375rem; }
 [data-density="compact"] thead th { height: 2rem; }
+
+/* Knapper, der kun dukker op ved hover, skjules kun hvor der er en mus; på touch er de altid synlige. */
+@media (hover: hover) {
+  .hover-reveal { opacity: 0; transition: opacity 140ms; }
+  .group:hover .hover-reveal, .hover-reveal:hover, .hover-reveal:focus-within, .hover-reveal:focus-visible { opacity: 1; }
+}
+/* Mindst 44 px trykflade for en finger, uden at ændre udseendet med mus. */
+@media (pointer: coarse) {
+  .touch-target { min-height: 44px; min-width: 44px; }
+}

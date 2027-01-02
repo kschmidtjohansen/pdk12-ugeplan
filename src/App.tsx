@@ -18,7 +18,7 @@ import { ThemeProvider } from "./components/theme-provider";
 import { SecurityProvider } from "./context/SecurityContext";
 import { AuthProvider } from "./context/AuthContext";
 import { DepartmentProvider } from "./context/DepartmentContext";
-import { TranslationProvider, useTranslation } from "./context/TranslationContext";
+import { TranslationProvider, useOptionalTranslation } from "./context/TranslationContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { ChangeLogProvider } from "./context/ChangeLogContext";
 import RouteLoadingFallback from "./components/shared/RouteLoadingFallback";
@@ -117,16 +117,8 @@ const App = () => {
 };
 
 const AppContent = () => {
-  // Safely check if translation is initialized
-  let isInitialized = false;
-  try {
-    const { isInitialized: translationReady } = useTranslation();
-    isInitialized = translationReady;
-  } catch (error) {
-    // Translation provider not ready yet
-    if (import.meta.env.DEV) console.warn('Translation provider not ready:', error);
-    isInitialized = false;
-  }
+  // Translation may not be ready yet; the hook is called on every render either way.
+  const isInitialized = useOptionalTranslation()?.isInitialized ?? false;
   
   // Don't render routes until translation is initialized
   if (!isInitialized) {

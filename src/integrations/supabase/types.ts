@@ -413,6 +413,39 @@ export type Database = {
           },
         ]
       }
+      car_fuel_cards: {
+        Row: {
+          car_id: string
+          created_at: string
+          fuel_card_code: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          car_id: string
+          created_at?: string
+          fuel_card_code: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          car_id?: string
+          created_at?: string
+          fuel_card_code?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "car_fuel_cards_car_id_fkey"
+            columns: ["car_id"]
+            isOneToOne: true
+            referencedRelation: "cars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       car_sub_departments: {
         Row: {
           car_id: string
@@ -2241,6 +2274,10 @@ export type Database = {
       }
       can_access_department_data: {
         Args: { _dept_id: string; _sub_dept_id?: string; _user_id?: string }
+        Returns: boolean
+      }
+      can_access_fuel_codes: {
+        Args: Record<PropertyKey, never>
         Returns: boolean
       }
       can_access_profile_field: {

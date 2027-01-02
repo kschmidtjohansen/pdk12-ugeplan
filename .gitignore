@@ -27,3 +27,6 @@ dist-ssr
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Kun bun.lock bruges; en npm-låsefil kommer ud af trit med den.
+package-lock.json

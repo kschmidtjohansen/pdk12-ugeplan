@@ -172,7 +172,7 @@ export async function startArRecording(opts: {
         const { rgba, w, h } = readCamera(tex, view.camera.width, view.camera.height);
         luminance = luminanceOf(rgba.subarray(0, Math.min(rgba.length, 4 * 4096)));
         encoder.width = w; encoder.height = h;
-        encCtx.putImageData(new ImageData(rgba, w, h), 0, 0);
+        encCtx.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
         const name = `frames/${String(frameNo++).padStart(6, '0')}.jpg`;
         frameIndex.push({ t, pose: poses.length - 1, name, w, h });
         encoding.push(new Promise<void>(res => encoder.toBlob(b => { if (b) frames.push({ name, type: 'image/jpeg', blob: b }); res(); }, 'image/jpeg', 0.85)));

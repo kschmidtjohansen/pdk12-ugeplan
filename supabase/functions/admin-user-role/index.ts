@@ -1,6 +1,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { guardSuperAdminRoleChange } from '../_shared/policies.ts'
 
 // Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
 // de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
@@ -216,6 +217,36 @@ serve(async (req) => {
     }
 
     console.log(`[${requestId}] Target user found`);
+
+    // IT Support-rollen (super_admin) må kun tildeles, fjernes eller overskrives af IT Support.
+    const { data: targetRoleRows, error: targetRoleError } = await supabaseAdmin
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', userId);
+
+    if (targetRoleError) {
+      console.error(`[${requestId}] Failed to load target roles:`, targetRoleError.message);
+      return new Response(
+        JSON.stringify({ error: 'Failed to verify target user' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const superAdminDecision = guardSuperAdminRoleChange({
+      callerRoles,
+      targetCurrentRoles: (targetRoleRows ?? []).map((r: { role: string }) => r.role),
+      requestedRoles: roles,
+    });
+    if (!superAdminDecision.ok) {
+      console.error(`[${requestId}] Role change denied: ${superAdminDecision.code}`);
+      return new Response(
+        JSON.stringify({
+          error: 'Kun IT Support kan tildele eller ændre IT Support-rollen',
+          code: superAdminDecision.code,
+        }),
+        { status: superAdminDecision.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Replace user's roles atomically: delete all, then insert the requested set
     const { error: delErr } = await supabaseAdmin

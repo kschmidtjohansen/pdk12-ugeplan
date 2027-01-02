@@ -1,3 +1,21 @@
+## 2027-01-02 – Runde 1 efter gennemgangen: udgivelse, sikkerhed og touch
+- TypeScript løftet til 5.9, så repoet og Lovable er enige; Lovables rettelse fra 29-12 typetjekker nu.
+- `react-router-dom` opdateret til 7.18.8 (lukker kendte sårbarheder i ruteopslag og omdirigering).
+- `package-lock.json` er fjernet; `bun.lock` er den eneste låsefil.
+- Siden kan ikke længere trækkes sidelæns ved swipe på opgavekort (samme rettelse som PR #54).
+- Knapper, der før kun kom frem ved musehover (beskeder, filer), er altid synlige på touch og har mindst 44 px trykflade. Hurtig-slet i vagtkalenderen findes kun med mus; på telefon slettes via vagten.
+- Fejlbeskeder (`console.error`/`console.warn`) bevares i produktionen, så fejl fra marken kan ses.
+- Tre hook-kald, der lå i `try/catch`, kaldes nu direkte.
+
+## 2026-12-29 – Fire sikkerhedsfund lukket
+- **Brændstofkort-koder:** ny tabel `car_fuel_cards` (RLS: læs = `can_access_fuel_codes()` + adgang til bilen; skriv kræver desuden `is_admin_or_skadeleder()`). 114 koder flyttet; `cars.fuel_card_code` bevares som tomt legacy-felt, og triggeren `cars_move_fuel_code` flytter en ikke-tom værdi over (tom værdi ignoreres). `carSecurityService` læser/skriver koder via den nye tabel. `can_access_fuel_codes()` følger klientreglen: super_admin, ellers personlig `view_fuel_codes` til/fra, ellers administrator.
+- **IT Support-rollen:** `admin-user-role` afviser ikke-super_admin, der tildeler super_admin eller ændrer en super_admins roller (`guardSuperAdminRoleChange`).
+- **Nulstil adgangskode:** `admin-reset-password` bruger `authorizePasswordReset`: administrator kun for ikke-administratorer i egne afdelinger (eller egen konto); super_admin for alle. Afvisninger logges.
+- **Vikar-udløb:** triggeren `guard_profile_temporary_fields` på `profiles` bevarer `is_temporary`/`expires_at`, når andre end administrator/super_admin opdaterer.
+- `policies.ts` har nu også en test-sikret kopi i `supabase/functions/_shared/` til de live funktioner. Begge funktioner er deployet.
+- Rettet ældre typefejl i `src/lib/capture/arRecorder.ts` (ImageData-buffer).
+- Fjernet eksplicit JSX-generic på `SlidingSegments` i `CapturePage.tsx`, som brød preview-bygningen (`build:dev`).
+
 ## 2026-12-20 – Findes opgaven allerede? Tidligere opgaver på adressen
 - Ny opgave: når adressen er skrevet, viser formularen nylige og kommende opgaver på samme adresse (samme dag markeres) og, når søgning på betydning er slået til, opgaver der minder om. Det er kun en advarsel; intet blokeres.
 - Opgavedetaljer: ny sektion "Tidligere opgaver her" med andre opgaver på samme adresse (uden opgavens egne dage), "Kommende på adressen" og "Lignende opgaver". Et klik åbner opgaven.

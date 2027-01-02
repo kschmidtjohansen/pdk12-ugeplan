@@ -1,0 +1,1 @@
+ALTER FUNCTION public.can_access_fuel_codes() SECURITY INVOKER;
