@@ -5,6 +5,7 @@ import {
   authorizeAbsenceCleanup,
   authorizeCreateRoles,
   authorizePasswordReset,
+  authorizeUserManagement,
   guardSuperAdminRoleChange,
   authorizeRoleChange,
   decidePushPreference,
@@ -204,5 +205,26 @@ describe('secrets and log hygiene', () => {
   });
   it('masks e-mail', () => {
     expect(maskEmail('kasper@polygon.dk')).toBe('k***@polygon.dk');
+  });
+});
+
+
+describe('authorizeUserManagement (admin-user-delete, admin-user-status)', () => {
+  const base = { callerId: U1, callerRoles: ['administrator'], callerDeptIds: [D14], targetId: U2, targetRoles: ['servicemedarbejder'], targetDeptIds: [D14] };
+  it('administrator kan slette eller deaktivere en kollega i egen afdeling og en bruger uden afdeling', () => {
+    expect(authorizeUserManagement(base).ok).toBe(true);
+    expect(authorizeUserManagement({ ...base, targetDeptIds: [] }).ok).toBe(true);
+  });
+  it('administrator kan ikke ramme en anden afdeling, IT Support, en anden administrator eller sig selv', () => {
+    expect(authorizeUserManagement({ ...base, targetDeptIds: ['other-dept'] })).toMatchObject({ ok: false, status: 403, code: 'wrong_department' });
+    expect(authorizeUserManagement({ ...base, targetRoles: ['super_admin'] })).toMatchObject({ ok: false, code: 'super_admin_required' });
+    expect(authorizeUserManagement({ ...base, targetRoles: ['administrator'] })).toMatchObject({ ok: false, code: 'super_admin_required' });
+    expect(authorizeUserManagement({ ...base, targetId: U1 })).toMatchObject({ ok: false, code: 'cannot_target_self' });
+  });
+  it('IT Support kan alt undtagen sig selv; andre roller kan intet', () => {
+    const it_ = { ...base, callerRoles: ['super_admin'], callerDeptIds: [], targetRoles: ['administrator'], targetDeptIds: ['other-dept'] };
+    expect(authorizeUserManagement(it_).ok).toBe(true);
+    expect(authorizeUserManagement({ ...it_, targetId: U1 })).toMatchObject({ ok: false, code: 'cannot_target_self' });
+    expect(authorizeUserManagement({ ...base, callerRoles: ['skadeleder'] })).toMatchObject({ ok: false, code: 'admin_required' });
   });
 });

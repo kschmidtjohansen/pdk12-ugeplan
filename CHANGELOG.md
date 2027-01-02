@@ -1,3 +1,8 @@
+## 2027-01-02 – Runde 2: brugerstyring, database og staged-oprydning
+- **Slet og deaktivér bruger** (`admin-user-delete`, `admin-user-status`) følger nu samme regler som nulstilling af adgangskode: en administrator kun for ikke-administratorer i egen afdeling (eller uden afdeling), aldrig IT Support, en anden administrator eller sig selv. Reglen `authorizeUserManagement` ligger i de test-sikrede `policies.ts`.
+- Staged `012_performance_demo_guard.sql` (venter på kørsel): 12 adgangsregler slår brugeren op én gang pr. forespørgsel, 7 fremmednøgler får indeks, og demodata kan kun ryddes af planlagte job, demobrugeren og IT Support.
+- Den forældede sikkerhedspakke fra 13-11 (staged `001` og fire edge functions) er flyttet til `supabase/staged/archive/`. `docs/operations/staged-status.md` viser status for alle staged filer.
+
 ## 2027-01-02 – Runde 1 efter gennemgangen: udgivelse, sikkerhed og touch
 - TypeScript løftet til 5.9, så repoet og Lovable er enige; Lovables rettelse fra 29-12 typetjekker nu.
 - `react-router-dom` opdateret til 7.18.8 (lukker kendte sårbarheder i ruteopslag og omdirigering).

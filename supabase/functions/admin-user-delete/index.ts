@@ -1,6 +1,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { authorizeUserManagement } from '../_shared/policies.ts'
 
 // Supabase-nøgler: de nye (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, navn "default") bruges først;
 // de gamle (service_role / anon) kun som reserve, indtil de slås fra. Se docs/security/supabase-noegler.md.
@@ -57,7 +58,7 @@ serve(async (req) => {
     const { data: roleRows } = await supabaseAdmin
       .from('user_roles')
       .select('role')
-      .eq('user_id', user.id)
+      .eq('user_id', user.id);
 
     const roles = (roleRows || []).map((r: { role: string }) => r.role)
 
@@ -75,6 +76,48 @@ serve(async (req) => {
         JSON.stringify({ error: 'Invalid user ID provided' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
+    }
+
+    // Hvem må slette eller deaktivere hvem? Afgøres på serveren ud fra roller og afdelinger
+    // (samme regler som nulstilling af adgangskode, men aldrig ens egen konto).
+    const loadDeptIds = async (id: string): Promise<string[]> => {
+      const [access, profile] = await Promise.all([
+        supabaseAdmin.from('user_access').select('department_id').eq('user_id', id),
+        supabaseAdmin.from('profiles').select('home_department_id').eq('id', id).maybeSingle(),
+      ]);
+      if (access.error || profile.error) throw new Error('department_lookup_failed');
+      const ids = new Set<string>();
+      for (const r of access.data ?? []) if (r.department_id) ids.add(r.department_id as string);
+      if (profile.data?.home_department_id) ids.add(profile.data.home_department_id as string);
+      return [...ids];
+    };
+    let decision;
+    try {
+      const [targetRoleRes, callerDeptIds, targetDeptIds] = await Promise.all([
+        supabaseAdmin.from('user_roles').select('role').eq('user_id', userId),
+        loadDeptIds(user.id),
+        loadDeptIds(userId),
+      ]);
+      if (targetRoleRes.error) throw new Error('role_lookup_failed');
+      decision = authorizeUserManagement({
+        callerId: user.id,
+        callerRoles: roles,
+        callerDeptIds,
+        targetId: userId,
+        targetRoles: (targetRoleRes.data ?? []).map((r: { role: string }) => r.role),
+        targetDeptIds,
+      });
+    } catch (_lookupError) {
+      return new Response(
+        JSON.stringify({ error: 'Kunne ikke kontrollere rettigheder. Prøv igen.' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    if (!decision.ok) {
+      return new Response(
+        JSON.stringify({ error: 'Du må ikke ændre denne bruger.', code: decision.code }),
+        { status: decision.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Log the deletion attempt
